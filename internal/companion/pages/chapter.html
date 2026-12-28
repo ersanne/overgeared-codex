@@ -1,0 +1,53 @@
+{{define "title"}}Chapter {{.Chapter.Number}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "lists.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Chapter}}
+<div class="page-head chapter-head">
+  {{template "icon" "book"}}<h1>Chapter {{.Number}}</h1>
+  <form action="/{{$v.Upto}}/chapters/{{.Number}}" class="go-to">
+    <label for="to">Go to chapter</label>
+    <input id="to" name="to" type="number" min="1" max="{{$v.Upto}}" required>
+    <button>Go</button>
+  </form>
+  {{template "pager" (on $v .)}}
+</div>
+<div class="hud paper">
+{{if not .Results}}
+<p class="empty">Chapter {{.Number}} has no results. Nothing has been extracted from it, so the codex cannot say what it holds.</p>
+{{else if not (or $v.Listed $v.Events)}}
+<p class="empty">Nothing is recorded for this chapter.</p>
+{{else}}
+{{if $v.Editable}}<p class="actions"><a class="btn" href="/{{$v.Upto}}/edit/event?chapter={{.Number}}">Add an event</a> <a class="btn" href="/{{$v.Upto}}/edit/entity?chapter={{.Number}}">Add a name</a>{{if .Untold}} <a class="btn" href="/{{$v.Upto}}/edit/narrator?chapter={{.Number}}">Who tells it</a>{{end}}</p>{{end}}
+<div class="in-short">
+<section>
+  <h2>What changed</h2>
+  {{if .Changed}}<ul class="changes">{{range .Changed}}{{template "change" (on $v .)}}{{end}}</ul>
+  {{else}}<p class="quiet">The chapter changes nothing for good.</p>{{end}}
+</section>
+{{if .Fights}}<section>
+  <h2>Fights</h2>
+  <ul class="fought">{{range firstOf 6 .Fights}}<li>{{template "bout" (on $v .)}} <a class="ch" href="#event-{{.Event}}">source</a></li>{{end}}</ul>
+  {{if gt (len .Fights) 6}}<p class="soft">{{add (len .Fights) -6}} more in the events</p>{{end}}
+</section>{{end}}
+</div>
+<div class="folds">
+<details class="fold"{{if $v.Editable}} open{{end}}><summary><span class="fold-name">Named here</span><span class="lead">{{range $i, $l := firstOf 5 $v.Listed}}{{if $i}}, {{end}}{{$l.Name}}{{end}}</span><span class="soft">{{plural (len $v.Listed) "name" "names"}}</span></summary>
+  {{if $v.Listed}}<div class="fold-body roster">
+    {{range byKind $v.Listed}}<div class="roster-kind">
+      <h3>{{many .Kind}} <span class="soft">{{len .Listed}}</span></h3>
+      {{template "listed" (on $v .Listed)}}
+    </div>{{end}}
+  </div>{{else}}<p class="quiet">The chapter lists no names.</p>{{end}}
+</details>
+<details class="fold"{{if $v.Editable}} open{{end}}><summary><span class="fold-name">Every event</span><span class="lead">as recorded{{if not $v.Quoteless}}, with the quotes{{end}}</span><span class="soft">{{plural (len $v.Events) "event" "events"}}</span></summary>
+  <div class="fold-body events">{{range $v.Events}}{{template "event" (on $v .)}}{{else}}<p class="quiet">No events are recorded.</p>{{end}}</div>
+</details>
+</div>
+<div class="chapter-foot">{{template "pager" (on $v .)}}</div>
+{{end}}
+</div>
+{{end}}{{end}}
+
+{{define "pager"}}{{$v := .V}}{{with .Item}}<nav class="pager" aria-label="Chapters">
+  {{if .Previous}}<a class="btn" href="/{{$v.Upto}}/chapters/{{.Previous}}" rel="prev">Previous <b>{{.Previous}}</b></a>{{else}}<span class="btn off">No earlier chapter</span>{{end}}
+  {{if .Next}}<a class="btn" href="/{{$v.Upto}}/chapters/{{.Next}}" rel="next">Next <b>{{.Next}}</b></a>{{else}}<span class="btn off">Last one shown</span>{{end}}
+</nav>{{end}}{{end}}

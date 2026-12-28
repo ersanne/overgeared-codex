@@ -1,0 +1,105 @@
+[tasks.build]
+description = "Build the ogcodex binary"
+run = "go build -o ogcodex ./cmd/ogcodex"
+
+[tasks.check]
+description = "Format check, vet and tests"
+run = [
+  'test -z "$(gofmt -l .)"',
+  "go vet ./...",
+  "go test ./...",
+]
+
+[tasks.import]
+description = "Import EPUB files: mise run import -- BOOK.epub..."
+run = "go run ./cmd/ogcodex import"
+
+[tasks.extract]
+description = "Extract chapters: mise run extract -- -chapters 1-10 [-model ID] [-effort LEVEL] [-out DIR] [-batch] [-previous] [-force]"
+run = "go run ./cmd/ogcodex extract"
+
+[tasks.fill]
+description = "Ask again about system messages that results lack: mise run fill -- -results data/runs/A [-send]"
+run = "go run ./cmd/ogcodex fill"
+
+[tasks.recheck]
+description = "Apply the current checks to stored results: mise run recheck -- -results data/runs/A [-list] [-write]"
+run = "go run ./cmd/ogcodex recheck"
+
+# The chapters that runs are compared on: two early ones, then five pairs
+# spread over the first 700 chapters, each with one chapter full of system
+# messages and one with few.
+[vars]
+eval_chapters = "2,3,32,52,116,126,264,377,401,496,563,576"
+# Chapters that no prompt is tuned on, drawn at random: one from each quarter
+# of the first 700, two of them full of system messages. Their answer key
+# stays apart, in data/gold-holdout.
+holdout_chapters = "47,261,477,653"
+
+[tasks.eval-extract]
+description = "Extract the eval chapters as a run: mise run eval-extract -- -out data/runs/NAME [-model ID] [-effort LEVEL]"
+run = "go run ./cmd/ogcodex extract -chapters {{vars.eval_chapters}}"
+
+[tasks.holdout-extract]
+description = "Extract the chapters no prompt was tuned on: mise run holdout-extract -- -out data/runs/holdout-NAME [-model ID]"
+run = "go run ./cmd/ogcodex extract -chapters {{vars.holdout_chapters}}"
+
+[tasks.build-db]
+description = "Load results into data/codex.db: mise run build-db -- -results data/runs/NAME"
+run = "go run ./cmd/ogcodex build"
+
+[tasks.resolve]
+description = "Ask a model which names belong together: mise run resolve -- [-send] [-model ID]"
+run = "go run ./cmd/ogcodex resolve"
+
+[tasks.names]
+description = "List entities and their names: mise run names -- -upto CHAPTER [-kind KIND] [-unsure]"
+run = "go run ./cmd/ogcodex names"
+
+[tasks.decide]
+description = "Settle two names yourself: mise run decide -- same|different NAME NAME"
+run = "go run ./cmd/ogcodex decide"
+
+[tasks.narrator]
+description = "Say who tells chapters that do not name their narrator: mise run narrator -- -chapters 1-10 NAME"
+run = "go run ./cmd/ogcodex narrator"
+
+[tasks.kind]
+description = "Say what kind of thing a name stands for: mise run kind -- NAME KIND"
+run = "go run ./cmd/ogcodex kind"
+
+[tasks.companion]
+description = "Look up what the chapters say, up to the one you have read: mise run companion"
+run = "go run ./cmd/ogcodex companion"
+
+[tasks.edit]
+description = "The companion with forms to correct what it shows: mise run edit"
+run = "go run ./cmd/ogcodex companion -edit"
+
+[tasks.export]
+description = "Write the facts of the chapters, without sentences, into site-data: mise run export -- [-upto CHAPTER]"
+run = "go run ./cmd/ogcodex export"
+
+[tasks.publish]
+description = "Write the companion as a static site: mise run publish -- -out DIR [-from site-data] [-base /REPOSITORY]"
+run = "go run ./cmd/ogcodex publish"
+
+[tasks.demo]
+description = "Write an invented novel into data/demo.db: mise run demo -- [-chapters N]"
+run = "go run ./cmd/ogcodex demo"
+
+[tasks.review]
+description = "Judge what runs claim, to build the answer key: mise run review -- -runs data/runs/A,data/runs/B"
+run = "go run ./cmd/ogcodex review -chapters {{vars.eval_chapters}}"
+
+[tasks.eval]
+description = "Score runs against the answer key: mise run eval -- -runs data/runs/A,data/runs/B"
+run = "go run ./cmd/ogcodex eval"
+
+[tasks.candidates]
+description = "Write what runs claim for a model to judge: mise run candidates -- -runs data/runs/A,data/runs/B"
+run = "go run ./cmd/ogcodex candidates -chapters {{vars.eval_chapters}}"
+
+[tasks.verdicts]
+description = "Record a model's verdicts in the answer key: mise run verdicts -- FILE"
+run = "go run ./cmd/ogcodex verdicts"

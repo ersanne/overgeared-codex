@@ -1,0 +1,33 @@
+{{define "title"}}Characters, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "boards.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Characters}}{{$c := .}}
+<header class="page-head">{{template "icon" "helm"}}<h1>Characters</h1>
+  <div data-live>{{if and $v.Timeline $v.Timeline.Chosen}}{{template "unfollow" $v}}{{end}}</div>
+</header>
+<div class="board{{if .Opened}} opened{{end}}" data-board>
+  <div class="rail">
+    <nav aria-label="Order">{{range .Sorts}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span></a>{{end}}</nav>
+    {{if gt (len .Factions) 1}}<nav aria-label="Faction"><h2>Faction</h2>{{range .Factions}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>{{end}}
+  </div>
+  <section class="list hud" aria-label="Characters">
+    {{template "narrow" .Total}}
+    <div class="rows" data-rows>
+    {{range .People}}<a class="row{{if .Fate.Gone}} gone{{end}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
+      {{if .Fate.Gone}}{{template "icon" "skull"}}{{else}}{{template "icon" "helm"}}{{end}}
+      <span class="what"><span class="name">{{.Entity.Name}}</span>{{template "line-mark" (on $v .ID)}}
+      <span class="sub">{{with .Now.Class.Text}}{{.}}{{end}}{{if .Now.ClassClaim}} (claimed){{end}}{{if and .Now.Class.Text .Faction.Text}}, {{end}}{{.Faction.Text}}{{if .Fate.Gone}}{{if or .Now.Class.Text .Faction.Text}}, {{end}}dead {{.Fate.When}} ch. {{.Fate.Dead}}{{end}}</span></span>
+      <span class="gauge">{{if .Now.Level.Value}}{{if .Now.Level.Note}}<small>{{.Now.Level.Value}} {{.Now.Level.Note}}</small>{{else}}<b>{{.Now.Level.Value}}</b>{{end}}{{end}}</span></a>
+    {{end}}
+    {{if .More}}<p class="all-of"><a class="btn" href="{{.More}}" data-more>Show all {{.Total}}</a></p>{{end}}
+    <p class="empty" data-nothing{{if .People}} hidden{{end}}>{{if .FactionName}}Nobody is said to belong to {{.FactionName}} up to here.{{else}}No character fits.{{end}}</p>
+    </div>
+  </section>
+  <section class="pane hud" data-pane aria-label="Beside the list"><div class="inside">
+    <a class="shut" href="{{.Back}}" data-shut>Back to the list</a>
+    {{with .Picked}}{{template "brief" (on $v .)}}{{end}}
+  </div></section>
+</div>
+{{end}}{{end}}
+
+{{define "unfollow"}}<form class="unfollow" action="/follow" method="post"><input type="hidden" name="view" value="{{.Upto}}"><input type="hidden" name="page" value="{{.Page}}">
+  <span class="soft">The land shows whom you chose.</span> <button>Follow the most present again</button></form>{{end}}

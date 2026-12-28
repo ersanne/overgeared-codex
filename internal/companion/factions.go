@@ -1,0 +1,313 @@
+package companion
+
+import (
+	"cmp"
+	"math"
+	"net/http"
+	"slices"
+	"strings"
+	"unicode"
+
+	"overgeared-codex/internal/fold"
+)
+
+// shownMembers is how many people a roll names in one rank.
+const shownMembers = 18
+
+// factionsView is the page of the factions with their people.
+type factionsView struct {
+	// Show is empty for the list and "realm" for the map, and Parts are the
+	// two, or empty if there is too little for a map.
+	Show  string
+	Parts []choice
+	// Realm is the map, or nil while the list shows.
+	Realm *realmView
+	// Factions are all of them, those of the most chapters first.
+	Factions []factionRow
+	// Picked is the one shown beside the list with its people. Opened is true
+	// if the address names it, and Back leads to the list without it.
+	Picked *factionView
+	Opened bool
+	Back   string
+}
+
+// factionRow is a line of the list.
+type factionRow struct {
+	rowView
+	// People is how many hold a place in it.
+	People  int
+	Address string
+	On      bool
+}
+
+type factionView struct {
+	rowView
+	Presence presenceView
+	About    string
+	// Members is how many people hold a place in it, and Highest the member
+	// with the highest exact level, if any has one.
+	Members int
+	Highest *memberView
+	Ranks   []rankView
+	// Allies and Enemies are the factions it stands with and against.
+	Allies, Enemies []refView
+	// Stated is the number of members that the chapters state, or empty.
+	Stated string
+}
+
+// rankView is the people of a faction that have the same place in it.
+type rankView struct {
+	Name string
+	// Leads is true for those at the head.
+	Leads   bool
+	Members []memberView
+	More    int
+}
+
+type memberView struct {
+	refView
+	Label    string
+	Level    int
+	HasLevel bool
+	Fate     fateView
+	Claim    bool
+	count    int
+}
+
+// headWords are the words in a label of those who lead, and officeWords of
+// those who hold an office. Everybody else is a member.
+var (
+	headWords = []string{"leader", "king", "queen", "emperor", "empress", "founder", "owner", "lord", "lady", "ruler", "chairman", "pope", "master",
+		"head", "president", "guildmaster", "chief", "patriarch", "duke", "director", "boss"}
+	officeWords = []string{"representative", "second-in-command", "captain", "commander", "administrator", "staff", "vice", "deputy", "executive", "elder",
+		"prince", "princess", "minister", "manager", "pillar", "protector", "general", "saintess", "marshal", "marquis", "earl", "viscount", "baron", "noble", "retainer", "officer"}
+)
+
+// placeOf returns which rank a label belongs to: 0 leads, 1 holds an office, 2
+// is a member.
+func placeOf(label string) int {
+	words := strings.Fields(strings.ToLower(label))
+	has := func(from []string) bool {
+		return slices.ContainsFunc(words, func(w string) bool { return slices.Contains(from, w) })
+	}
+	switch {
+	case has(officeWords): // "vice leader" and "chief of staff" hold an office
+		return 1
+	case has(headWords):
+		return 0
+	}
+	return 2
+}
+
+var rankNames = []string{"Leads", "Holds an office", "Belongs to it"}
+
+func (s *Server) factions(v *view, r *http.Request) error {
+	page := pageAt(v.Upto, "/factions")
+	f := &factionsView{Back: page}
+	of := v.picked(r.FormValue("of"))
+	at := 0
+	for i, e := range v.entities {
+		if e.Kind != "faction" {
+			continue
+		}
+		row := factionRow{rowView: v.row(i), People: v.people(i)}
+		row.Address = page + "?of=" + formatID(row.ID)
+		if row.ID == of {
+			at, f.Opened = len(f.Factions), true
+		}
+		f.Factions = append(f.Factions, row)
+	}
+	if realm := v.realm(false); realm != nil {
+		if r.FormValue("show") == "realm" {
+			f.Show, f.Realm = "realm", realm
+		}
+		f.Parts = []choice{{Label: "List", Address: page, On: f.Show == ""}, {Label: "Realm", Value: "realm", Address: page + "?show=realm", On: f.Show == "realm"}}
+	}
+	if len(f.Factions) > 0 && f.Show == "" {
+		f.Factions[at].On = true
+		i := v.owner[f.Factions[at].ID]
+		picked := v.faction(i)
+		picked.About = v.telling(i).Text
+		f.Picked = &picked
+	}
+	v.Factions = f
+	return nil
+}
+
+// people counts those who hold a place in a faction.
+func (v *view) people(i int) int {
+	n := 0
+	for _, g := range v.state(i).HeldBy {
+		if g.Type != "affiliation" {
+			continue
+		}
+		for _, l := range g.Links {
+			if l.To.Entity >= 0 && v.member(l) {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+// member reports whether a tie to a faction is that of somebody who belongs to
+// it.
+func (v *view) member(l fold.Link) bool {
+	to := v.entities[l.To.Entity]
+	return bondOf(l.Label) != enmity && !allied(l.Label) && being(to.Kind) && !isNarrator(to)
+}
+
+// allied reports whether a label says that two stand together without one being
+// a part of the other.
+func allied(label string) bool {
+	words := strings.Fields(strings.ToLower(label))
+	return slices.ContainsFunc([]string{"ally", "allies", "tributary"}, func(w string) bool { return slices.Contains(words, w) })
+}
+
+// lastWords is how many statements of a tie decide what it is called.
+const lastWords = 8
+
+// places returns what an entity is to those it is tied to, or what they are to
+// it if it is the object of the ties. The latest statement alone can call a
+// king a member, so the word that the latest few use most counts, and member
+// counts half, because it is true for everybody.
+func (v *view) places(i int, subject bool) map[int]string {
+	words := map[int]map[string]int{}
+	total := map[int]int{}
+	ended := map[int]bool{} // what was said before a tie ended says nothing about now
+	for _, e := range slices.Backward(v.eventsOf(i)) {
+		if e.Type != "affiliation" || e.Label == "" && e.Change != "loses" || e.Doubtful() || e.Time != "now" || e.Temporary != "" || e.Change == "none" || bondOf(e.Label) == enmity {
+			continue
+		}
+		own, other := e.SubjectID, e.ObjectID
+		if !subject {
+			own, other = other, own
+		}
+		if at, ok := v.owner[own]; !ok || at != i {
+			continue
+		}
+		to, ok := v.owner[other]
+		if !ok || ended[to] || total[to] == lastWords {
+			continue
+		}
+		if e.Change == "loses" {
+			ended[to] = true
+			continue
+		}
+		if words[to] == nil {
+			words[to] = map[string]int{}
+		}
+		total[to]++
+		weight := 2
+		if placeOf(e.Label) == 2 {
+			weight = 1
+		}
+		words[to][e.Label] += weight
+	}
+	places := map[int]string{}
+	for to, counts := range words {
+		for word, n := range counts {
+			if have := counts[places[to]]; n > have || n == have && word < places[to] {
+				places[to] = word
+			}
+		}
+	}
+	return places
+}
+
+// telling returns the description of an entity that says most of what the
+// others say too. The latest one is often about a single scene.
+func (v *view) telling(i int) descriptionView {
+	var all []descriptionView
+	in := map[string]int{} // in how many descriptions a word is
+	words := func(s string) []string {
+		found := strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) })
+		slices.Sort(found)
+		return slices.DeleteFunc(slices.Compact(found), func(w string) bool { return len(w) < 4 })
+	}
+	for _, l := range v.listed {
+		if o, ok := v.owner[l.ID]; ok && o == i && l.Description != "" {
+			all = append(all, descriptionView{l.Chapter, l.Description})
+			for _, w := range words(l.Description) {
+				in[w]++
+			}
+		}
+	}
+	var best descriptionView
+	most := 0.0
+	for _, s := range all {
+		own := words(s.Text)
+		sum := 0
+		for _, w := range own {
+			sum += in[w]
+		}
+		// The root keeps short descriptions from winning by a single word.
+		if score := float64(sum) / math.Sqrt(float64(max(1, len(own)))); score > most {
+			best, most = s, score
+		}
+	}
+	return best
+}
+
+func (v *view) faction(i int) factionView {
+	f := factionView{rowView: v.row(i), Presence: v.presence(i)}
+	s := v.state(i)
+	places := v.places(i, false)
+	for _, stat := range s.Stats {
+		if plain(stat.Attribute) == "members" && stat.About.Name == "" && !stat.Value.Claim() {
+			f.Stated = stat.Value.Value
+		}
+	}
+	ranks := make([]rankView, len(rankNames))
+	stand := func(groups []fold.Group, of bool) {
+		for _, g := range groups {
+			if g.Type != "affiliation" {
+				continue
+			}
+			for _, l := range g.Links {
+				if l.To.Entity < 0 {
+					continue
+				}
+				to := v.entities[l.To.Entity]
+				ref := v.Link(l.To)
+				switch {
+				case bondOf(l.Label) == enmity:
+					if to.Kind == "faction" && !slices.Contains(f.Enemies, ref) {
+						f.Enemies = append(f.Enemies, ref)
+					}
+				case allied(l.Label):
+					if to.Kind == "faction" && !slices.Contains(f.Allies, ref) {
+						f.Allies = append(f.Allies, ref)
+					}
+				case of && v.member(l):
+					m := memberView{refView: ref, Label: places[l.To.Entity], Claim: l.Claim, count: l.Count}
+					state := v.state(l.To.Entity)
+					m.Fate = v.fate(l.To.Entity)
+					if points := state.Levels(); len(points) > 0 {
+						m.Level, m.HasLevel = points[len(points)-1].Level, true
+					}
+					if m.HasLevel && (f.Highest == nil || m.Level > f.Highest.Level) {
+						f.Highest = &m
+					}
+					f.Members++
+					at := &ranks[placeOf(m.Label)]
+					at.Members = append(at.Members, m)
+				}
+			}
+		}
+	}
+	stand(s.HeldBy, true)
+	stand(s.Has, false)
+	for n := range ranks {
+		if len(ranks[n].Members) == 0 {
+			continue
+		}
+		slices.SortStableFunc(ranks[n].Members, func(x, y memberView) int { return cmp.Compare(y.count, x.count) })
+		if more := len(ranks[n].Members) - shownMembers; more > 0 {
+			ranks[n].Members, ranks[n].More = ranks[n].Members[:shownMembers], more
+		}
+		ranks[n].Name, ranks[n].Leads = rankNames[n], n == 0
+		f.Ranks = append(f.Ranks, ranks[n])
+	}
+	return f
+}

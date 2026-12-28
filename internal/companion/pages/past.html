@@ -1,0 +1,13 @@
+{{define "title"}}Past your bookmark{{end}}
+{{define "main"}}
+<section class="gate-window hud past-bookmark">
+    <h1>Chapter {{.Past}} is past your bookmark</h1>
+    <p class="lede">You have said that you read up to chapter {{.Bookmark}}. Move the bookmark only once you have read further.</p>
+    <p class="gate-form"><a class="btn btn-gold" href="/{{.Bookmark}}">Back to chapter {{.Bookmark}}</a></p>
+    <form action="/bookmark" method="post" class="gate-form">
+      <input type="hidden" name="chapter" value="{{.Past}}">
+      <input type="hidden" name="page" value="{{.Page}}">
+      <button class="btn-text">I have read up to chapter {{.Past}}: move my bookmark there</button>
+    </form>
+</section>
+{{end}}

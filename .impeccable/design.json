@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T00:35:49Z",
+  "title": "Design System: Overgeared Codex",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#07181a",
+        "tonalRamp": [
+          "oklch(15% 0.014 205)",
+          "oklch(26% 0.016 205)",
+          "oklch(38% 0.018 205)",
+          "oklch(49% 0.021 205)",
+          "oklch(61% 0.023 205)",
+          "oklch(72% 0.021 205)",
+          "oklch(84% 0.018 205)",
+          "oklch(95% 0.016 205)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#0e2a2d",
+        "tonalRamp": [
+          "oklch(15% 0.020 205)",
+          "oklch(26% 0.023 205)",
+          "oklch(38% 0.027 205)",
+          "oklch(49% 0.030 205)",
+          "oklch(61% 0.034 205)",
+          "oklch(72% 0.031 205)",
+          "oklch(84% 0.027 205)",
+          "oklch(95% 0.023 205)"
+        ]
+      },
+      "parchment": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "#f6eed6",
+        "tonalRamp": [
+          "oklch(15% 0.019 92)",
+          "oklch(26% 0.022 92)",
+          "oklch(38% 0.026 92)",
+          "oklch(49% 0.029 92)",
+          "oklch(61% 0.033 92)",
+          "oklch(72% 0.029 92)",
+          "oklch(84% 0.026 92)",
+          "oklch(95% 0.023 92)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#b9cbbd",
+        "tonalRamp": [
+          "oklch(15% 0.016 152)",
+          "oklch(26% 0.019 152)",
+          "oklch(38% 0.022 152)",
+          "oklch(49% 0.024 152)",
+          "oklch(61% 0.027 152)",
+          "oklch(72% 0.025 152)",
+          "oklch(84% 0.022 152)",
+          "oklch(95% 0.019 152)"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Gold",
+        "canonical": "#f0c766",
+        "tonalRamp": [
+          "oklch(15% 0.072 87)",
+          "oklch(26% 0.085 87)",
+          "oklch(38% 0.099 87)",
+          "oklch(49% 0.111 87)",
+          "oklch(61% 0.125 87)",
+          "oklch(72% 0.112 87)",
+          "oklch(84% 0.099 87)",
+          "oklch(95% 0.086 87)"
+        ]
+      },
+      "line": {
+        "role": "primary",
+        "displayName": "Line",
+        "canonical": "#c9a55a",
+        "tonalRamp": [
+          "oklch(15% 0.060 84)",
+          "oklch(26% 0.070 84)",
+          "oklch(38% 0.081 84)",
+          "oklch(49% 0.092 84)",
+          "oklch(61% 0.103 84)",
+          "oklch(72% 0.093 84)",
+          "oklch(84% 0.081 84)",
+          "oklch(95% 0.071 84)"
+        ]
+      },
+      "steel": {
+        "role": "secondary",
+        "displayName": "Steel",
+        "canonical": "#8fbfe6",
+        "tonalRamp": [
+          "oklch(15% 0.044 243)",
+          "oklch(26% 0.051 243)",
+          "oklch(38% 0.060 243)",
+          "oklch(49% 0.067 243)",
+          "oklch(61% 0.075 243)",
+          "oklch(72% 0.068 243)",
+          "oklch(84% 0.060 243)",
+          "oklch(95% 0.052 243)"
+        ]
+      },
+      "moss": {
+        "role": "secondary",
+        "displayName": "Moss",
+        "canonical": "#9fd0a2",
+        "tonalRamp": [
+          "oklch(15% 0.048 146)",
+          "oklch(26% 0.056 146)",
+          "oklch(38% 0.065 146)",
+          "oklch(49% 0.073 146)",
+          "oklch(61% 0.082 146)",
+          "oklch(72% 0.074 146)",
+          "oklch(84% 0.065 146)",
+          "oklch(95% 0.057 146)"
+        ]
+      },
+      "violet": {
+        "role": "secondary",
+        "displayName": "Violet",
+        "canonical": "#c3a6ea",
+        "tonalRamp": [
+          "oklch(15% 0.058 304)",
+          "oklch(26% 0.068 304)",
+          "oklch(38% 0.079 304)",
+          "oklch(49% 0.089 304)",
+          "oklch(61% 0.100 304)",
+          "oklch(72% 0.090 304)",
+          "oklch(84% 0.079 304)",
+          "oklch(95% 0.069 304)"
+        ]
+      },
+      "rose": {
+        "role": "secondary",
+        "displayName": "Rose",
+        "canonical": "#f19a8e",
+        "tonalRamp": [
+          "oklch(15% 0.062 28)",
+          "oklch(26% 0.073 28)",
+          "oklch(38% 0.084 28)",
+          "oklch(49% 0.095 28)",
+          "oklch(61% 0.107 28)",
+          "oklch(72% 0.096 28)",
+          "oklch(84% 0.084 28)",
+          "oklch(95% 0.074 28)"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Warn",
+        "canonical": "#f5a3a8",
+        "tonalRamp": [
+          "oklch(15% 0.057 16)",
+          "oklch(26% 0.067 16)",
+          "oklch(38% 0.077 16)",
+          "oklch(49% 0.087 16)",
+          "oklch(61% 0.098 16)",
+          "oklch(72% 0.088 16)",
+          "oklch(84% 0.077 16)",
+          "oklch(95% 0.067 16)"
+        ]
+      },
+      "tag-system": {
+        "role": "tertiary",
+        "displayName": "Tag system",
+        "canonical": "#8fd0c6",
+        "tonalRamp": [
+          "oklch(15% 0.039 184)",
+          "oklch(26% 0.046 184)",
+          "oklch(38% 0.053 184)",
+          "oklch(49% 0.060 184)",
+          "oklch(61% 0.068 184)",
+          "oklch(72% 0.061 184)",
+          "oklch(84% 0.053 184)",
+          "oklch(95% 0.047 184)"
+        ]
+      },
+      "tag-speech": {
+        "role": "tertiary",
+        "displayName": "Tag speech",
+        "canonical": "#cdbbe8",
+        "tonalRamp": [
+          "oklch(15% 0.038 303)",
+          "oklch(26% 0.044 303)",
+          "oklch(38% 0.051 303)",
+          "oklch(49% 0.058 303)",
+          "oklch(61% 0.065 303)",
+          "oklch(72% 0.059 303)",
+          "oklch(84% 0.051 303)",
+          "oklch(95% 0.045 303)"
+        ]
+      },
+      "tag-past": {
+        "role": "tertiary",
+        "displayName": "Tag past",
+        "canonical": "#d9c08f",
+        "tonalRamp": [
+          "oklch(15% 0.041 84)",
+          "oklch(26% 0.048 84)",
+          "oklch(38% 0.056 84)",
+          "oklch(49% 0.063 84)",
+          "oklch(61% 0.070 84)",
+          "oklch(72% 0.063 84)",
+          "oklch(84% 0.056 84)",
+          "oklch(95% 0.049 84)"
+        ]
+      },
+      "tag-hypothetical": {
+        "role": "tertiary",
+        "displayName": "Tag hypothetical",
+        "canonical": "#a9c3e8",
+        "tonalRamp": [
+          "oklch(15% 0.035 257)",
+          "oklch(26% 0.041 257)",
+          "oklch(38% 0.047 257)",
+          "oklch(49% 0.053 257)",
+          "oklch(61% 0.060 257)",
+          "oklch(72% 0.054 257)",
+          "oklch(84% 0.047 257)",
+          "oklch(95% 0.041 257)"
+        ]
+      },
+      "tag-temporary": {
+        "role": "tertiary",
+        "displayName": "Tag temporary",
+        "canonical": "#e3b1d3",
+        "tonalRamp": [
+          "oklch(15% 0.042 338)",
+          "oklch(26% 0.050 338)",
+          "oklch(38% 0.058 338)",
+          "oklch(49% 0.065 338)",
+          "oklch(61% 0.073 338)",
+          "oklch(72% 0.066 338)",
+          "oklch(84% 0.058 338)",
+          "oklch(95% 0.050 338)"
+        ]
+      },
+      "myth": {
+        "role": "secondary",
+        "displayName": "Myth",
+        "canonical": "#f19a8e",
+        "tonalRamp": [
+          "oklch(15% 0.062 28)",
+          "oklch(26% 0.073 28)",
+          "oklch(38% 0.084 28)",
+          "oklch(49% 0.095 28)",
+          "oklch(61% 0.107 28)",
+          "oklch(72% 0.096 28)",
+          "oklch(84% 0.084 28)",
+          "oklch(95% 0.074 28)"
+        ]
+      },
+      "legendary": {
+        "role": "secondary",
+        "displayName": "Legendary",
+        "canonical": "#f0a552",
+        "tonalRamp": [
+          "oklch(15% 0.077 66)",
+          "oklch(26% 0.090 66)",
+          "oklch(38% 0.105 66)",
+          "oklch(49% 0.118 66)",
+          "oklch(61% 0.133 66)",
+          "oklch(72% 0.119 66)",
+          "oklch(84% 0.105 66)",
+          "oklch(95% 0.092 66)"
+        ]
+      },
+      "unique": {
+        "role": "secondary",
+        "displayName": "Unique",
+        "canonical": "#f0c766",
+        "tonalRamp": [
+          "oklch(15% 0.072 87)",
+          "oklch(26% 0.085 87)",
+          "oklch(38% 0.099 87)",
+          "oklch(49% 0.111 87)",
+          "oklch(61% 0.125 87)",
+          "oklch(72% 0.112 87)",
+          "oklch(84% 0.099 87)",
+          "oklch(95% 0.086 87)"
+        ]
+      },
+      "epic": {
+        "role": "secondary",
+        "displayName": "Epic",
+        "canonical": "#c3a6ea",
+        "tonalRamp": [
+          "oklch(15% 0.058 304)",
+          "oklch(26% 0.068 304)",
+          "oklch(38% 0.079 304)",
+          "oklch(49% 0.089 304)",
+          "oklch(61% 0.100 304)",
+          "oklch(72% 0.090 304)",
+          "oklch(84% 0.079 304)",
+          "oklch(95% 0.069 304)"
+        ]
+      },
+      "rare": {
+        "role": "secondary",
+        "displayName": "Rare",
+        "canonical": "#8fbfe6",
+        "tonalRamp": [
+          "oklch(15% 0.044 243)",
+          "oklch(26% 0.051 243)",
+          "oklch(38% 0.060 243)",
+          "oklch(49% 0.067 243)",
+          "oklch(61% 0.075 243)",
+          "oklch(72% 0.068 243)",
+          "oklch(84% 0.060 243)",
+          "oklch(95% 0.052 243)"
+        ]
+      },
+      "normal": {
+        "role": "secondary",
+        "displayName": "Normal",
+        "canonical": "#f6eed6",
+        "tonalRamp": [
+          "oklch(15% 0.019 92)",
+          "oklch(26% 0.022 92)",
+          "oklch(38% 0.026 92)",
+          "oklch(49% 0.029 92)",
+          "oklch(61% 0.033 92)",
+          "oklch(72% 0.029 92)",
+          "oklch(84% 0.026 92)",
+          "oklch(95% 0.023 92)"
+        ]
+      },
+      "flag": {
+        "role": "tertiary",
+        "displayName": "Flag",
+        "canonical": "#b5382c",
+        "tonalRamp": [
+          "oklch(15% 0.095 29)",
+          "oklch(26% 0.111 29)",
+          "oklch(38% 0.129 29)",
+          "oklch(49% 0.145 29)",
+          "oklch(61% 0.163 29)",
+          "oklch(72% 0.147 29)",
+          "oklch(84% 0.129 29)",
+          "oklch(95% 0.113 29)"
+        ]
+      },
+      "sun": {
+        "role": "tertiary",
+        "displayName": "Sun",
+        "canonical": "#ffe9b2",
+        "tonalRamp": [
+          "oklch(15% 0.043 89)",
+          "oklch(26% 0.051 89)",
+          "oklch(38% 0.059 89)",
+          "oklch(49% 0.066 89)",
+          "oklch(61% 0.074 89)",
+          "oklch(72% 0.067 89)",
+          "oklch(84% 0.059 89)",
+          "oklch(95% 0.051 89)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page names; the first screen sets the same face larger."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The heading of a window."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "A name in a list, a button, the menu."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "What the novel says."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Data and controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "What a value is."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "land",
+        "value": "520ms",
+        "purpose": "The land grows or sinks between pages."
+      },
+      {
+        "name": "called",
+        "value": "420ms",
+        "purpose": "A pressed name glides into the head of its page."
+      },
+      {
+        "name": "control-state",
+        "value": ".15s",
+        "purpose": "Colour, background and border of controls."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "47.5rem"
+      },
+      {
+        "name": "narrow",
+        "value": "62rem"
+      },
+      {
+        "name": "stack",
+        "value": "68rem"
+      },
+      {
+        "name": "medium",
+        "value": "75rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "description": "The ordinary action.",
+      "html": "<button class=\"ds-btn\">Compare with…</button>",
+      "css": ":host{--ground:#07181a;--panel:#0e2a2d;--gold:#f0c766;--line:#c9a55a;--parchment:#f6eed6;--muted:#b9cbbd;color:var(--parchment);font:400 16px/1.5 Figtree,system-ui,sans-serif}.ds-btn{min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;color:var(--gold);font:400 20px/1.1 \"Junicode Condensed\",Junicode,Georgia,serif;cursor:pointer}.ds-btn:hover{background:var(--gold);color:var(--ground)}"
+    },
+    {
+      "name": "Gold button",
+      "kind": "button",
+      "description": "The one main action of a window.",
+      "html": "<button class=\"ds-gold\">I have read chapter 413</button>",
+      "css": ":host{--ground:#07181a;--panel:#0e2a2d;--gold:#f0c766;--line:#c9a55a;--parchment:#f6eed6;--muted:#b9cbbd;color:var(--parchment);font:400 16px/1.5 Figtree,system-ui,sans-serif}.ds-gold{min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;color:var(--gold);font:400 20px/1.1 \"Junicode Condensed\",Junicode,Georgia,serif;cursor:pointer;background:var(--gold);color:var(--ground)}.ds-gold:hover{background:var(--parchment)}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "description": "A labelled square field.",
+      "html": "<label class=\"ds-field\">Show chapter <input type=\"number\" value=\"412\"></label>",
+      "css": ":host{--ground:#07181a;--panel:#0e2a2d;--gold:#f0c766;--line:#c9a55a;--parchment:#f6eed6;--muted:#b9cbbd;color:var(--parchment);font:400 16px/1.5 Figtree,system-ui,sans-serif}.ds-field input{min-height:44px;width:104px;margin-left:12px;padding:0 12px;border:1px solid rgb(201 165 90/.5);background:rgb(3 14 16/.6);color:inherit;font:inherit}"
+    },
+    {
+      "name": "Parts",
+      "kind": "nav",
+      "description": "The parts of a page, the current one over a gold line.",
+      "html": "<nav class=\"ds-parts\"><a href=\"#\" aria-current=\"page\">Overview</a><a href=\"#\">Life</a><a href=\"#\">Values</a></nav>",
+      "css": ":host{--ground:#07181a;--panel:#0e2a2d;--gold:#f0c766;--line:#c9a55a;--parchment:#f6eed6;--muted:#b9cbbd;color:var(--parchment);font:400 16px/1.5 Figtree,system-ui,sans-serif}.ds-parts{display:flex;gap:24px}.ds-parts a{padding:10px 0;color:inherit;text-decoration:none;font:400 23px/1 \"Junicode Condensed\",Junicode,Georgia,serif}.ds-parts [aria-current]{color:var(--gold);border-bottom:1px solid var(--gold)}"
+    },
+    {
+      "name": "Window",
+      "kind": "custom",
+      "description": "Notched corners with a stud in each, over dark glass.",
+      "html": "<section class=\"ds-window\"><h2>Latest changes</h2><p>Maren rises to level 41.</p></section>",
+      "css": ":host{--ground:#07181a;--panel:#0e2a2d;--gold:#f0c766;--line:#c9a55a;--parchment:#f6eed6;--muted:#b9cbbd;color:var(--parchment);font:400 16px/1.5 Figtree,system-ui,sans-serif}.ds-window{border:18px solid transparent;border-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='%23c9a55a'%3E%3Cpath d='M15 1.5h60v13.5h13.5v60H75v13.5H15V75H1.5V15H15z'/%3E%3Cpath d='M20 6.5h50M20 83.5h50M6.5 20v50M83.5 20v50' stroke-opacity='.35'/%3E%3C/g%3E%3Cg fill='%23f0c766'%3E%3Cpath d='M7.5 2.5l5 5-5 5-5-5zM82.5 2.5l5 5-5 5-5-5zM7.5 77.5l5 5-5 5-5-5zM82.5 77.5l5 5-5 5-5-5z'/%3E%3C/g%3E%3C/svg%3E\") 18/18px;padding:4px 16px}.ds-window h2{margin:0 0 12px;font:400 30px/1.1 \"Junicode Condensed\",Junicode,Georgia,serif}.ds-window p{margin:0;font:400 19px/1.45 Junicode,Georgia,serif}"
+    },
+    {
+      "name": "Row",
+      "kind": "custom",
+      "description": "One line of a list, lit when chosen.",
+      "html": "<a class=\"ds-row\" href=\"#\" aria-current=\"true\"><span>Maren</span><b>41</b></a>",
+      "css": ":host{--ground:#07181a;--panel:#0e2a2d;--gold:#f0c766;--line:#c9a55a;--parchment:#f6eed6;--muted:#b9cbbd;color:var(--parchment);font:400 16px/1.5 Figtree,system-ui,sans-serif}.ds-row{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 12px;color:inherit;text-decoration:none;font:400 21px/1.2 \"Junicode Condensed\",Junicode,Georgia,serif}.ds-row b{font-weight:400;font-size:24px}.ds-row[aria-current]{background:linear-gradient(90deg,rgb(240 199 102/.24),rgb(240 199 102/.06));box-shadow:inset 0 0 0 1px rgb(240 199 102/.5)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The land of levels",
+    "overview": "The companion is the screen of a fantasy game in a medieval world, with a modern HUD over it. What the screen shows is the novel itself: the levels of the characters over the chapters are a land of ridges. A flag stands on the ridge at the chapter shown, and the sun behind it is the higher, and the sky the brighter, the closer that chapter is to the reader's bookmark. Early chapters lie in the night. The home page and the first page of an entity give the land the whole screen, with one name or number written large on the sky and hardly anything else. Everything the codex knows lies below the ground or in the parts of the page. Every other page keeps the land as a low horizon at the foot of the window, and sets what it says in windows of the game above it. It is dark only.",
+    "keyCharacteristics": [
+      "The first screen is calm: one large name or number, one sentence, the parts of the page.",
+      "Nothing is left out. What the first screen does not say is one press away and says how much it is.",
+      "The land is the timeline. It is drawn from what the chapters state, and dragging along it moves through them.",
+      "Windows have notched corners with a stud in each. Every corner is square.",
+      "One condensed book face for names and numbers, its wide form for sentences, a sans for data.",
+      "Nothing past the bookmark is drawn, counted or hinted at.",
+      "Every page works without scripts. Only the public site needs them."
+    ],
+    "rules": [
+      {
+        "name": "The Named Colour Rule",
+        "body": "A colour on a word or a mark always says something: which side, which source, which rating. The words stay beside it, so colour is never the only signal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "What the novel says is Junicode, what the codex measures is Figtree, and names and what the menu calls things are Junicode Condensed.",
+        "section": "typography"
+      },
+      {
+        "name": "The First Screen Rule",
+        "body": "The first view of a page answers the usual question and names what else there is. What does not fit goes behind a part (`.parts`), a row of a list, a fold (`.fold`), a filter (`.sifter`) or a door (`.doors`), and each of them says what is behind it. Nothing is left out that a press does not bring back.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** keep the first screen to one name, one sentence and the ways on.",
+      "**Do** give every value its chapter, and mark what only a character claims.",
+      "**Do** say \"not stated\" where the novel says nothing.",
+      "**Do** make a new control work as a form or link before adding a script to it.",
+      "**Do** keep the chapter shown and the bookmark as the limits of everything drawn."
+    ],
+    "donts": [
+      "**Don't** drop a fact to make a page calmer. Give it a part, a row or a fold.",
+      "**Don't** make a page that reads like a wiki: an infobox over long neutral tables.",
+      "**Don't** put a window in a window, round a corner or add a drop shadow.",
+      "**Don't** interpolate or guess a value, set a sum in the place of a stated value, or show a score or winner.",
+      "**Don't** add glyph icons, art from the novel or anything loaded from outside the binary.",
+      "**Don't** show names, counts, empty slots or room for chapters past the bookmark."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "c86fd3ec626c3821e33f33d6adb9f2ddbcc4f482d7568422d2ad16f98e355884"
+  }
+}

@@ -1,0 +1,4 @@
+html { min-height: 100%; background: linear-gradient(#040f16, #08202a 55%, #123a40 82%, #28524c) fixed; color: #f6eed6; font: 400 1.125rem/1.55 Georgia, serif; }
+body { display: grid; place-content: center; min-height: 90vh; margin: 0; padding: 1rem; text-align: center; }
+h1 { margin: 0 0 1rem; font: 400 clamp(2.5rem, 7vw, 4.5rem)/1 Georgia, serif; letter-spacing: -.012em; }
+p { max-width: 34rem; margin: 0; }

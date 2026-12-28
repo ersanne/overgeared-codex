@@ -1,0 +1,12 @@
+# Novel text and everything derived from it stays out of git.
+/data/
+*.epub
+/ogcodex
+
+# Per-machine Claude Code settings, such as the hooks an installer adds.
+/.claude/settings.local.json
+
+# A site built here, and settings of editors.
+/_site/
+/.idea/
+/.vscode/

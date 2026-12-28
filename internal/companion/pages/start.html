@@ -1,0 +1,13 @@
+{{define "main"}}
+<section class="gate-window hud">
+  <h1>Where are you in the novel?</h1>
+  <p class="lede">Nothing from later chapters is shown: no names, no aliases, no counts.</p>
+  <form action="/bookmark" method="post" class="gate-form">
+    <label for="first">Last chapter you have read</label>
+    <input id="first" class="chapter-field" name="chapter" type="number" min="1" inputmode="numeric" required autofocus>
+    <input type="hidden" name="page" value="{{.Page}}">
+    <button class="btn-ember">Open the codex</button>
+  </form>
+  {{if not .Page}}<p class="soft">{{if .Last}}The results reach chapter {{.Last}}.{{else}}The database holds no results yet. Load some with the build command.{{end}}</p>{{end}}
+</section>
+{{end}}

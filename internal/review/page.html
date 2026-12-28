@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ogcodex: answer key</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fbfaf8; --panel: #ffffff; --ink: #1d1c1a; --soft: #6b6862; --line: #e2dfd9;
+  --right: #1f7a4d; --right-bg: #e4f3ea; --wrong: #b3372b; --wrong-bg: #fbe6e3;
+  --quote: #fff3c4; --value: #ffd24a; --picked: #cfe3ff; --accent: #2f5fb3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17171a; --panel: #1f1f23; --ink: #e8e6e1; --soft: #9a978f; --line: #34343a;
+    --right: #5fc48f; --right-bg: #1d3328; --wrong: #ef8a7d; --wrong-bg: #3b2220;
+    --quote: #45391a; --value: #8a6a00; --picked: #1f3a63; --accent: #8fb4f5;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+header { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line);
+  background: var(--panel); flex-wrap: wrap; }
+header h1 { font-size: 15px; margin: 0; }
+#chapters { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+#chapters button { border: 1px solid var(--line); background: none; border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+#chapters button[aria-current="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+#chapters .open { color: var(--soft); font-size: 12px; margin-left: 4px; }
+#chapters .done { color: var(--right); font-size: 12px; margin-left: 4px; }
+#progress { color: var(--soft); white-space: nowrap; }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+#text { overflow-y: auto; padding: 20px 28px 60vh; white-space: pre-wrap; overflow-wrap: break-word;
+  font: 16px/1.65 Georgia, "Iowan Old Style", serif; border-right: 1px solid var(--line); }
+#text mark { color: inherit; background: var(--quote); border-radius: 2px; }
+#text mark.value { background: var(--value); font-weight: 600; }
+#text mark.picked { background: var(--picked); }
+aside { overflow-y: auto; padding: 12px 16px 40vh; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); margin: 20px 0 6px; }
+h2:first-child { margin-top: 4px; }
+.hint { color: var(--soft); font-size: 13px; margin: 0 0 8px; }
+ol { list-style: none; margin: 0; padding: 0; }
+.fact { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center;
+  padding: 7px 10px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px;
+  background: var(--panel); margin-bottom: 6px; cursor: pointer; }
+.fact.right { border-left-color: var(--right); }
+.fact.wrong { border-left-color: var(--wrong); }
+.fact.wrong .claim { color: var(--soft); text-decoration: line-through; }
+.fact.suggested { border-left-style: dashed; }
+.fact.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+.claim b { font-weight: 600; }
+.claim .value { font-weight: 700; }
+.claim .arrow { color: var(--soft); margin: 0 4px; }
+.meta, .note { grid-column: 1; color: var(--soft); font-size: 12.5px; }
+.note .tag { border-color: var(--accent); color: var(--accent); }
+.tag { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-right: 4px; }
+.tag.odd { border-color: var(--accent); color: var(--accent); }
+.attribute { border: 1px solid var(--line); background: none; border-radius: 4px; padding: 0 5px; margin-right: 3px; cursor: pointer; }
+.attribute.wrong { color: var(--wrong); border-color: var(--wrong); text-decoration: line-through; }
+.attribute:disabled { cursor: default; }
+.verdict { grid-column: 2; grid-row: 1 / span 3; display: flex; gap: 4px; }
+.verdict button { border: 1px solid var(--line); background: none; border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+.verdict button.on.right { background: var(--right-bg); border-color: var(--right); color: var(--right); font-weight: 600; }
+.verdict button.on.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); font-weight: 600; }
+.verdict button.on.suggested { background: none; border-style: dashed; }
+#names { display: flex; flex-wrap: wrap; gap: 5px; }
+.name { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
+.name.wrong { color: var(--wrong); border-color: var(--wrong); text-decoration: line-through; }
+.name.suggested { border-style: dashed; }
+.name.open { border-color: var(--accent); color: var(--accent); }
+form { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 8px; align-items: center; max-width: 520px; }
+form label { color: var(--soft); font-size: 13px; }
+form input, form select { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; background: var(--panel); width: 100%; }
+form .row { display: contents; }
+form .row[hidden] { display: none; }
+form button { grid-column: 2; justify-self: start; border: 1px solid var(--accent); color: var(--accent); background: none;
+  border-radius: 6px; padding: 4px 14px; cursor: pointer; }
+#picked { grid-column: 2; font-size: 13px; color: var(--soft); }
+#status { padding: 4px 16px; font-size: 13px; color: var(--soft); border-top: 1px solid var(--line); background: var(--panel);
+  display: flex; gap: 16px; justify-content: space-between; }
+#status .error { color: var(--wrong); font-weight: 600; }
+kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font: 12px ui-monospace, monospace; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
+  #text { border-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Answer key</h1>
+  <nav id="chapters" aria-label="Chapters"></nav>
+  <span id="progress"></span>
+  <label for="show">Show</label>
+  <select id="show" title="To do: items without a verdict, and verdicts of a model that go against a run or were drawn for a check. Sample: only the right verdicts of a model that were drawn for a check.">
+    <option value="all">everything</option>
+    <option value="todo">to do</option>
+    <option value="sample">sample of the model's right verdicts</option>
+  </select>
+</header>
+<main>
+  <article id="text" aria-label="Chapter text"></article>
+  <aside>
+    <h2>Values and links</h2>
+    <p class="hint" id="runs"></p>
+    <ol id="facts"></ol>
+
+    <h2>Same entity</h2>
+    <p class="hint">Two names that this chapter uses for one entity.</p>
+    <ol id="aliases"></ol>
+
+    <h2>Names</h2>
+    <p class="hint">A name is right when the chapter holds it as written, and wrong when it does not. Click a name to overrule that, such as for one that is not a name at all. A dashed name is a model's suggestion: click it to agree, and again to disagree.</p>
+    <div id="names"></div>
+
+    <h2>Add what every run missed</h2>
+    <form id="add">
+      <label for="add-kind">Kind</label>
+      <select id="add-kind" name="kind">
+        <option value="value">Value</option>
+        <option value="link">Link</option>
+        <option value="alias">Same entity</option>
+        <option value="name">Name</option>
+      </select>
+      <div class="row" data-for="link">
+        <label for="add-type">Type</label>
+        <select id="add-type" name="type">
+          <option>class</option><option>title</option><option>skill</option><option>item</option><option>affiliation</option><option>combat</option>
+        </select>
+      </div>
+      <label for="add-subject">Subject</label>
+      <input id="add-subject" name="subject" list="known-names" autocomplete="off">
+      <div class="row" data-for="link alias">
+        <label for="add-object">Object</label>
+        <input id="add-object" name="object" list="known-names" autocomplete="off">
+      </div>
+      <div class="row" data-for="value">
+        <label for="add-attribute">Attribute</label>
+        <input id="add-attribute" name="attribute" autocomplete="off">
+      </div>
+      <div class="row" data-for="value">
+        <label for="add-value">Value</label>
+        <input id="add-value" name="value" autocomplete="off">
+      </div>
+      <div class="row" data-for="value">
+        <label for="add-change">Is</label>
+        <select id="add-change" name="change"><option value="absolute">the value itself</option><option value="delta">a change</option></select>
+      </div>
+      <div class="row" data-for="combat">
+        <label for="add-outcome">Subject has</label>
+        <select id="add-outcome" name="outcome"><option>won</option><option>lost</option><option>draw</option><option>unresolved</option></select>
+      </div>
+      <div class="row" data-for="value link">
+        <label for="add-time">Time</label>
+        <select id="add-time" name="time"><option>now</option><option>past</option><option>hypothetical</option></select>
+      </div>
+      <div class="row" data-for="value"><span id="picked">Select the value in the chapter text.</span></div>
+      <button type="submit">Add as right</button>
+    </form>
+    <datalist id="known-names"></datalist>
+  </aside>
+</main>
+<div id="status">
+  <span><kbd>j</kbd> <kbd>k</kbd> next, previous · <kbd>r</kbd> right · <kbd>w</kbd> wrong · <kbd>u</kbd> clear · <kbd>n</kbd> next to do</span>
+  <span id="message" role="status"></span>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+
+let chapter = null;   // the chapter on screen, as the server sent it
+let selected = -1;    // index into chapter.items
+let picked = null;    // {start, end} of the text the reviewer selected
+
+function say(text, error) {
+  $("message").textContent = text;
+  $("message").className = error ? "error" : "";
+}
+
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
+  };
+  const res = await fetch("api/" + path, options);
+  if (!res.ok) throw new Error((await res.text()).trim() || res.statusText);
+  return res.json();
+}
+
+async function act(path, body) {
+  try {
+    const keep = selected >= 0 ? JSON.stringify(chapter.items[selected].item) : "";
+    show(await api(`chapters/${chapter.number}/${path}`, body), keep);
+    say("Saved.");
+    loadChapters();
+    return true;
+  } catch (err) {
+    say(err.message, true);
+    return false;
+  }
+}
+
+async function loadChapters() {
+  try {
+    const list = await api("chapters");
+    const nav = $("chapters");
+    nav.replaceChildren();
+    for (const c of list) {
+      const b = el("button", "", String(c.number));
+      b.type = "button";
+      b.setAttribute("aria-current", chapter && chapter.number === c.number);
+      const left = view() === "sample" ? c.sample : c.todo;
+      b.append(left ? el("span", "open", String(left)) : el("span", "done", "\u2713"));
+      b.title = view() === "sample" ? `${c.sample} of the sample to check`
+        : c.todo ? `${c.todo} of ${c.items} items to look at` : "nothing left to look at";
+      b.onclick = () => loadChapter(c.number);
+      nav.append(b);
+    }
+    return list;
+  } catch (err) {
+    say(err.message, true);
+    return [];
+  }
+}
+
+async function loadChapter(number) {
+  try {
+    picked = null;
+    selected = -1;
+    show(await api("chapters/" + number), "");
+    location.hash = String(number);
+    $("text").scrollTop = 0;
+    say("");
+    loadChapters();
+  } catch (err) {
+    say(err.message, true);
+  }
+}
+
+// show puts a chapter on screen and keeps the item selected whose JSON is keep.
+function show(view, keep) {
+  chapter = view;
+  const at = keep ? view.items.findIndex(i => JSON.stringify(i.item) === keep) : -1;
+  selected = at >= 0 ? at : Math.min(selected, view.items.length - 1);
+  render();
+}
+
+const isFact = i => i.item.kind === "value" || i.item.kind === "link";
+const view = () => $("show").value;
+// visible says whether the chosen view holds an item.
+const visible = i => view() === "all" || (view() === "sample" ? i.sample : i.todo);
+const nothing = () => view() === "sample" ? "Nothing of the sample left." : "Nothing to do.";
+// suggested says whether the verdict on screen is a model's and not yet a person's.
+const suggested = i => i.source === "model" || i.source === "proposed";
+
+// order lists the indexes of the items that the keys walk through.
+function order() {
+  const pick = test => chapter.items.map((i, n) => test(i) && visible(i) ? n : -1).filter(n => n >= 0);
+  return pick(isFact).concat(pick(i => i.item.kind === "alias"));
+}
+
+function render() {
+  const items = chapter.items;
+  const todo = items.filter(i => i.todo).length;
+  $("progress").textContent = `Chapter ${chapter.number}: ${todo} of ${items.length} to do`;
+  let runs = chapter.runs.length ? `From ${chapter.runs.length} runs: ${chapter.runs.join(", ")}.` : "No run has a result for this chapter.";
+  if (chapter.absent && chapter.absent.length) runs += ` Without a result: ${chapter.absent.join(", ")}.`;
+  $("runs").textContent = runs;
+
+  const facts = $("facts"), aliases = $("aliases"), names = $("names");
+  facts.replaceChildren(); aliases.replaceChildren(); names.replaceChildren();
+  const known = new Set();
+  items.forEach((i, n) => {
+    if (i.item.kind === "name") {
+      if (visible(i)) names.append(nameChip(i));
+      known.add(i.item.subject);
+    } else if (visible(i) || n === selected) {
+      (isFact(i) ? facts : aliases).append(card(i, n));
+    }
+  });
+  if (!facts.children.length) facts.append(el("li", "hint", view() === "all" ? "No values or links." : nothing()));
+  if (!aliases.children.length) aliases.append(el("li", "hint", view() === "all" ? "No names tied together." : nothing()));
+  if (!names.children.length) names.append(el("span", "hint", view() === "all" ? "No names." : nothing()));
+  $("known-names").replaceChildren(...[...known].sort().map(n => Object.assign(el("option"), {value: n})));
+  renderText(false);
+}
+
+function card(i, n) {
+  const it = i.item;
+  const li = el("li", "fact " + (i.verdict || "open") + (suggested(i) ? " suggested" : "") + (n === selected ? " selected" : ""));
+  li.dataset.index = n;
+  li.onclick = () => select(n, true);
+
+  const claim = el("div", "claim");
+  claim.append(el("b", "", it.subject));
+  if (it.kind === "value") {
+    claim.append(el("span", "arrow", "\u00b7"), document.createTextNode(i.attributes.length ? i.attributes[0].text : ""),
+      el("span", "arrow", "="), el("span", "value", i.values.join(" / ")));
+  } else if (it.kind === "link") {
+    const how = it.type === "combat" ? `fight, ${it.value || "no outcome"}` : it.type;
+    claim.append(el("span", "arrow", `\u2014 ${how} \u2192`), el("b", "", it.object));
+  } else {
+    claim.append(el("span", "arrow", "="), el("b", "", it.object));
+  }
+  li.append(claim);
+
+  const buttons = el("div", "verdict");
+  for (const v of ["right", "wrong"]) {
+    const b = el("button", v + (i.verdict === v ? " on" : "") + (suggested(i) ? " suggested" : ""), v === "right" ? "Right" : "Wrong");
+    b.type = "button";
+    b.setAttribute("aria-pressed", i.verdict === v && !suggested(i));
+    // A click on a model's verdict agrees with it. A click on one's own takes it back.
+    b.onclick = ev => { ev.stopPropagation(); selected = n; judge(i.verdict === v && !suggested(i) ? "" : v, false); };
+    buttons.append(b);
+  }
+  li.append(buttons);
+
+  const meta = el("div", "meta");
+  if (it.kind === "value") {
+    meta.append(el("span", "tag" + (it.change === "delta" ? " odd" : ""), it.change === "delta" ? "change" : "value itself"));
+    if (!i.value) meta.append(el("span", "tag odd", "not in the text as written"));
+  }
+  if (it.time) meta.append(el("span", "tag" + (it.time === "now" ? "" : " odd"), it.time));
+  if (it.kind === "value" && i.attributes.length > 1) {
+    meta.append(document.createTextNode("called "));
+    for (const a of i.attributes) {
+      const b = el("button", "attribute" + (a.wrong ? " wrong" : ""), a.text);
+      b.type = "button";
+      b.disabled = i.verdict !== "right";
+      b.title = b.disabled ? "Judge the value right to mark a wrong attribute" : "Click if this is the wrong attribute for the value";
+      b.onclick = ev => { ev.stopPropagation(); selected = n; act("attribute", {item: it, attribute: a.text, wrong: !a.wrong}); };
+      meta.append(b);
+    }
+  }
+  const who = i.source === "added" ? (i.model ? "proposed by the model, confirmed by you" : "added by you")
+    : i.source === "proposed" ? "no run found it"
+    : i.source === "implied" ? "follows from the other pairs"
+    : i.runs.length ? `${i.runs.length} of ${chapter.runs.length} runs: ${i.runs.join(", ")}` : "from a run that is not loaded";
+  meta.append(document.createTextNode(who));
+  li.append(meta);
+  if (i.model) li.append(modelNote(i));
+  return li;
+}
+
+// modelNote says what a model made of the item, and what is left to do
+// about it.
+function modelNote(i) {
+  const note = el("div", "note");
+  const says = i.source === "proposed" ? "model proposes this"
+    : i.model === "unsure" ? "model is unsure"
+    : suggested(i) ? `model says ${i.model}` + (i.todo && i.model === "right" ? ", drawn for a check" : "")
+    : i.model === i.verdict ? `model agrees` : `model said ${i.model}`;
+  note.append(el("span", suggested(i) ? "tag" : "", says));
+  if (i.note) note.append(document.createTextNode((suggested(i) ? "" : ": ") + i.note));
+  return note;
+}
+
+function nameChip(i) {
+  const state = i.verdict || "open";
+  // What a click on a model's suggestion agrees to.
+  const says = i.source === "proposed" ? "right" : i.source === "model" ? i.verdict : "";
+  const b = el("button", "name " + state + (suggested(i) ? " suggested" : ""), i.item.subject);
+  b.type = "button";
+  const why = i.note ? ` (${i.note})` : "";
+  b.title = says === "right" ? `The model says every run missed this name${why}. Click to agree.`
+    : says === "wrong" ? `The model says this is not a name${why}. Click to agree.`
+    : state === "wrong" ? "Wrong. Click to count it as a name." : "Counts as a name. Click to mark it wrong.";
+  b.onclick = () => act("verdict", {item: i.item, verdict: says || (state === "wrong" ? "right" : "wrong")});
+  return b;
+}
+
+// renderText draws the chapter with the quote and the value of the selected
+// item marked, and scrolls to them when asked.
+function renderText(scroll) {
+  const text = chapter.text, pane = $("text");
+  const marks = [];
+  const item = chapter.items[selected];
+  if (item) {
+    for (const [s, e] of item.evidence) marks.push({s, e, cls: "quote"});
+    if (item.value) marks.push({s: item.value[0], e: item.value[1], cls: "value"});
+  }
+  if (picked) marks.push({s: picked.start, e: picked.end, cls: "picked"});
+
+  const cuts = [...new Set([0, text.length, ...marks.flatMap(m => [m.s, m.e])])]
+    .filter(c => c >= 0 && c <= text.length).sort((a, b) => a - b);
+  const nodes = [];
+  let target = null;
+  for (let k = 0; k + 1 < cuts.length; k++) {
+    const s = cuts[k], e = cuts[k + 1], part = text.slice(s, e);
+    const over = marks.filter(m => m.s <= s && e <= m.e).map(m => m.cls);
+    if (!over.length) { nodes.push(document.createTextNode(part)); continue; }
+    const cls = over.includes("value") ? "value" : over.includes("picked") ? "picked" : "quote";
+    const mark = el("mark", cls, part);
+    if (!target || (cls === "value" && target.className !== "value")) target = mark;
+    nodes.push(mark);
+  }
+  pane.replaceChildren(...nodes);
+  if (scroll && target) target.scrollIntoView({block: "center"});
+}
+
+function select(n, scroll) {
+  selected = n;
+  for (const li of document.querySelectorAll(".fact")) li.classList.toggle("selected", Number(li.dataset.index) === n);
+  renderText(scroll);
+  const li = document.querySelector(".fact.selected");
+  if (li) li.scrollIntoView({block: "nearest"});
+}
+
+// judge gives the selected item a verdict, and then moves on to the next
+// item that is left to do when asked.
+async function judge(verdict, advance) {
+  const item = chapter.items[selected];
+  if (!item) return;
+  const from = order().indexOf(selected);
+  if (!(await act("verdict", {item: item.item, verdict})) || !advance) return;
+  const list = order();
+  const next = list.slice(Math.max(from, 0)).find(n => chapter.items[n].todo && n !== selected);
+  if (next !== undefined) select(next, true);
+}
+
+function move(step, onlyTodo) {
+  const list = order();
+  if (!list.length) return;
+  let at = list.indexOf(selected);
+  for (let tries = 0; tries < list.length; tries++) {
+    at = Math.min(Math.max(at + step, 0), list.length - 1);
+    if (!onlyTodo || chapter.items[list[at]].todo) break;
+    if (at === 0 || at === list.length - 1) return;
+  }
+  select(list[at], true);
+}
+
+document.addEventListener("keydown", ev => {
+  if (!chapter || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest("input, select, textarea")) return;
+  const keys = {
+    j: () => move(1, false), ArrowDown: () => move(1, false),
+    k: () => move(-1, false), ArrowUp: () => move(-1, false),
+    n: () => move(1, true),
+    r: () => judge("right", true), w: () => judge("wrong", true), u: () => judge("", false),
+  };
+  if (keys[ev.key]) { ev.preventDefault(); keys[ev.key](); }
+});
+
+$("show").onchange = () => { render(); loadChapters(); };
+
+// A selection in the chapter text says where a value to add stands.
+$("text").addEventListener("mouseup", () => {
+  const sel = getSelection();
+  if (!sel.rangeCount || sel.isCollapsed || !$("text").contains(sel.anchorNode) || !$("text").contains(sel.focusNode)) return;
+  const range = sel.getRangeAt(0), before = document.createRange();
+  before.selectNodeContents($("text"));
+  before.setEnd(range.startContainer, range.startOffset);
+  const start = before.toString().length, words = range.toString();
+  if (!words.trim()) return;
+  picked = {start, end: start + words.length};
+  $("picked").textContent = `Selected: \u201c${words.length > 60 ? words.slice(0, 60) + "\u2026" : words}\u201d`;
+  $("add-kind").value = "value";
+  $("add-value").value = words.trim();
+  fields();
+  sel.removeAllRanges();
+  renderText(false);
+});
+
+// fields shows the inputs that the chosen kind of item needs.
+function fields() {
+  const kind = $("add-kind").value, combat = kind === "link" && $("add-type").value === "combat";
+  for (const row of document.querySelectorAll("#add .row")) {
+    const wanted = row.dataset.for.split(" ");
+    row.hidden = !(wanted.includes(kind) || (combat && wanted.includes("combat")));
+  }
+}
+$("add-kind").onchange = fields;
+$("add-type").onchange = fields;
+
+$("add").onsubmit = async ev => {
+  ev.preventDefault();
+  const f = new FormData($("add")), kind = f.get("kind");
+  const item = {kind, subject: f.get("subject")};
+  if (kind === "alias" || kind === "link") item.object = f.get("object");
+  if (kind === "link") {
+    item.type = f.get("type");
+    item.time = f.get("time");
+    if (item.type === "combat") item.value = f.get("outcome");
+  }
+  if (kind === "value") Object.assign(item, {attribute: f.get("attribute"), value: f.get("value"), change: f.get("change"), time: f.get("time")});
+  const where = kind === "value" && picked ? picked : {start: 0, end: 0};
+  if (await act("items", {item, start: where.start, end: where.end})) {
+    picked = null;
+    $("picked").textContent = "Select the value in the chapter text.";
+    for (const name of ["object", "attribute", "value"]) $("add").elements[name].value = "";
+    renderText(false);
+  }
+};
+
+fields();
+loadChapters().then(list => {
+  const wanted = Number(location.hash.slice(1));
+  const first = list.find(c => c.number === wanted) || list.find(c => c.todo) || list[0];
+  if (first) loadChapter(first.number);
+});
+</script>
+</body>
+</html>

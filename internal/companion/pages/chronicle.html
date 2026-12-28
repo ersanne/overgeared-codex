@@ -1,0 +1,47 @@
+{{define "title"}}Chronicle, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "boards.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Chronicle}}{{$c := .}}
+<header class="page-head">{{template "icon" "scroll"}}<h1>Chronicle{{if .Who}} of <a href="/{{$v.Upto}}/entities/{{.Who}}">{{.WhoName}}</a>{{end}}</h1>{{template "parts" .Parts}}</header>
+<div class="hud paper">
+{{if .Who}}<p class="limited">Only what {{.WhoName}} takes part in. <a href="{{.Everybody}}">Show everybody</a></p>{{end}}
+{{if .Chosen.Label}}
+<details class="sifter sifts"><summary>Show: <b>{{.Chosen.Label}}</b> <span class="soft">{{.Chosen.Count}}</span></summary>
+  <nav class="chips" aria-label="What happened">{{range .Shows}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>{{.Label}} <span class="soft">{{.Count}}</span></a>{{end}}</nav>
+</details>
+{{if .Course.Columns}}{{with .Course}}
+<figure class="flow">
+  <figcaption><span class="key fights">fights</span><span class="key others">turning points</span> <span class="soft">{{if gt .Size 1}}per {{.Size}} chapters{{else}}per chapter{{end}}, at most {{.Most}}</span></figcaption>
+  <svg viewBox="0 0 {{.Width}} 100" preserveAspectRatio="none" role="group" aria-label="Entries over the chapters">
+    {{range .Columns}}<a href="{{.Address}}" tabindex="-1"><title>{{if eq .From .To}}ch. {{.To}}{{else}}ch. {{.From}}–{{.To}}{{end}}: {{.Count}}</title><rect class="touch" x="{{.X}}" y="0" width="1" height="100"/>{{if .Others}}<rect class="others" x="{{.X}}.12" y="{{.Top}}" width=".76" height="{{.Others}}"/>{{end}}{{if .Fights}}<rect class="fights" x="{{.X}}.12" y="{{.Base}}" width=".76" height="{{.Fights}}"/>{{end}}</a>{{end}}
+  </svg>
+  {{template "scale" .Scale}}
+</figure>
+{{end}}{{end}}
+<section id="entries" class="entries">
+  <h2 class="sr-only">What happened, the latest first</h2>
+  {{range .Chapters}}
+  <section class="day">
+    <h3><a href="/{{$v.Upto}}/chapters/{{.Number}}">Chapter {{.Number}}</a></h3>
+    <ol>{{range .Entries}}<li class="entry {{.Sort}}{{if .Past}} past{{end}}{{if .Brief}} brief{{end}}">
+      {{if .Fight}}{{template "bout" (on $v .)}}{{end}}
+      {{if .Word}}<p class="word"><a href="/{{$v.Upto}}/chapters/{{.Chapter}}#event-{{.Event}}" title="Go to the source">{{.Word}}</a></p>{{end}}
+      {{if or .Said .Past .Claim}}<p class="said">{{range .Said}}{{if .ID}}<a href="/{{$v.Upto}}/entities/{{.ID}}">{{.Text}}</a>{{else}}{{.Text}}{{end}}{{end}}{{if .Past}} <span class="tag time-past">{{with .Ago}}{{.}} before{{else}}past, told in{{end}} ch. {{.Chapter}}</span>{{end}}{{if .Claim}} <span class="tag source-speech">a character says so</span>{{end}}</p>{{end}}
+    </li>{{end}}</ol>
+  </section>
+  {{else}}<p class="empty">Nothing of this sort happened up to here.</p>{{end}}
+  {{if or .Earlier .Later}}<nav class="turn" aria-label="Pages of the chronicle">{{if .Later}}<a class="btn" href="{{.Later}}">Later</a>{{end}}{{if .Earlier}}<a class="btn earlier" href="{{.Earlier}}">Earlier</a>{{end}}</nav>{{end}}
+</section>
+{{else}}
+<section class="records">
+  {{if .Records}}<h2>{{if .Who}}Against whom{{else}}Who won how often{{end}}</h2>
+  <p class="hint">{{if .Who}}How the fights of {{.WhoName}} ended.{{else}}Fights the chapters tell or look back at.{{end}}</p>
+  <table>
+    <thead><tr><th scope="col">Name</th><th scope="col" class="number">Won</th><th scope="col" class="scales"><span class="sr-only">Balance</span></th><th scope="col">Lost</th><th scope="col" class="number">Open</th></tr></thead>
+    <tbody>{{range .Records}}<tr><td><a class="name" href="{{.Address}}">{{.Text}}</a></td><td class="number">{{.Won}}</td>
+      <td class="scales">{{template "balance" .}}</td><td>{{.Lost}}</td><td class="number soft">{{.Open}}</td></tr>{{end}}</tbody>
+  </table>
+  {{else}}<p class="empty">No fight is told up to here.</p>{{end}}
+</section>
+{{end}}
+</div>
+{{end}}{{end}}

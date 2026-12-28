@@ -1,0 +1,145 @@
+/* Styles of the comparison. The shared ones are in base.css. The first side is
+   gold and the second steel blue wherever the two appear. */
+
+.side-a { --side: var(--gold); }
+.side-b { --side: var(--steel); }
+
+
+/* The picker */
+.duel-picker { flex: 1; display: grid; grid-template-columns: minmax(0, 18rem) auto minmax(0, 18rem) auto; gap: var(--s-3); align-items: center; justify-content: end; }
+.duel-picker .field { position: relative; min-width: 0; }
+.duel-picker .field input[type="text"] { width: 100%; min-height: 2.75rem; min-width: 0; border-bottom-color: var(--side); font: 400 var(--t-21) var(--font-display); }
+.duel-picker input::placeholder { color: var(--muted); }
+.duel-picker .actions { display: flex; align-items: center; gap: var(--s-4); }
+.duel-picker .swap { display: inline-flex; align-items: center; min-height: var(--control); font-size: var(--t-14); color: var(--muted); white-space: nowrap; }
+.duel-picker .swap:hover { color: var(--gold); }
+.duel-picker .matches { left: -1px; right: auto; width: max(100% + 2px, 18rem); }
+.side-b .matches { left: auto; right: -1px; }
+.ambiguous, main > .notice { max-width: 40rem; margin-inline: auto; justify-content: center; text-align: center; }
+.ambiguous .notice { justify-content: center; }
+
+/* One side, or none */
+.alone { max-width: 40rem; margin: var(--s-7) auto 0; text-align: center; }
+.alone .lede { margin: var(--s-4) 0; }
+.alone h3 { margin-top: var(--s-6); }
+.others { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
+.others a { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 var(--s-2); min-height: 2.75rem; padding: var(--s-2) var(--s-4); border: 1px solid var(--hair-faint); text-decoration: none; }
+.others a:hover { border-color: var(--gold); }
+.others .soft { font-size: var(--t-14); }
+.alone .face { display: flex; flex-direction: column; align-items: center; }
+
+/* The two heads */
+.duel, .course, .between, .holdings { max-width: 66rem; margin-inline: auto; }
+.duel { margin-top: var(--s-6); }
+.folds { max-width: 66rem; margin: var(--s-6) auto 0; }
+.fold .duel, .fold .course, .fold .holdings, .fold .between { margin-top: 0; padding-bottom: var(--s-5); }
+.versus { display: block; }
+.versus thead, .versus tbody { display: block; }
+.versus tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 11rem) minmax(0, 1fr); column-gap: var(--s-5); align-items: center; }
+.versus tbody tr:hover { background: var(--panel); }
+.versus th, .versus td { display: block; min-width: 0; padding: 0; border: 0; }
+.versus .side-a { grid-column: 1; grid-row: 1; text-align: right; }
+.versus .middle, .versus tbody th { grid-column: 2; grid-row: 1; text-align: center; }
+.versus .side-b { grid-column: 3; grid-row: 1; text-align: left; }
+.versus thead tr { align-items: start; padding-bottom: var(--s-4); border-bottom: 1px solid var(--hair); position: relative; }
+.versus thead tr::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: -5px; height: 9px; pointer-events: none; background: var(--diamond) left center / 9px 9px no-repeat, var(--diamond) center / 9px 9px no-repeat, var(--diamond) right center / 9px 9px no-repeat; }
+.versus .middle { color: var(--gold); padding-top: var(--s-2); }
+.face > span { display: block; }
+.face .who-name { display: block; font: 300 clamp(2.5rem, 5.4vw, 5rem)/.95 var(--font-display); color: var(--side); text-decoration: none; text-wrap: balance; }
+.face .who-name:hover { text-decoration: underline; }
+.face .kind { margin-top: var(--s-1); font-size: var(--t-13); font-weight: 400; color: var(--muted); }
+.face .kind a, .face .kind .unlinked { font: 400 var(--t-15) var(--font-name); color: var(--parchment); }
+.face .seen { font-size: var(--t-14); font-weight: 400; color: var(--muted); }
+
+/* The rows */
+.versus tbody tr { padding: var(--s-3) 0; border-bottom: 1px solid var(--hair-faint); }
+.versus tbody th { font-size: var(--t-14); font-weight: 500; color: var(--muted); }
+.versus tbody th .soft { display: block; font-weight: 400; }
+.versus b { display: block; font: 400 var(--t-18)/1.35 var(--font-name); }
+.versus b.worded { font-size: var(--t-15); }
+.versus td > a, .versus td > .unlinked { font: 400 var(--t-21) var(--font-display); }
+.versus .from, .versus .since, .versus .also { display: block; font-size: var(--t-14); }
+.versus .from .tag { margin-left: var(--s-1); }
+.versus .larger-a .side-a b, .versus .larger-b .side-b b { font-weight: 600; font-size: var(--t-23); }
+.versus .larger-a .side-b b, .versus .larger-b .side-a b { color: var(--muted); }
+.versus .level-row { padding: var(--s-4) 0; }
+.versus .level-row th { font: 400 var(--t-18) var(--font-display); color: var(--gold); }
+.versus .level-row b { font: 300 4rem/1 var(--font-display); color: var(--side); }
+.versus .level-row b.worded { font: 400 var(--t-21)/1.35 var(--font-display); }
+.versus .level-row.larger-a .side-a b, .versus .level-row.larger-b .side-b b { font-size: 4.5rem; }
+.versus .level-row.larger-a .side-b b, .versus .level-row.larger-b .side-a b { color: var(--side); font-weight: 500; }
+.versus .bars { grid-column: 1 / -1; grid-row: 2; margin-top: var(--s-2); line-height: 0; }
+.bars svg { display: block; }
+.bar-a { fill: var(--gold); }
+.bar-b { fill: var(--steel); }
+.bar-mid { fill: var(--parchment); }
+.dash { display: inline-block; width: 1rem; height: 1px; vertical-align: middle; background: var(--muted); opacity: .6; }
+.centred { text-align: center; }
+
+.rest > summary { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; gap: var(--s-2); font-size: var(--t-14); color: var(--muted); list-style: none; }
+.rest > summary::-webkit-details-marker { display: none; }
+.rest > summary::before { content: ""; width: 7px; height: 7px; background: var(--diamond) center / 7px 7px no-repeat; }
+.rest > summary:hover { color: var(--gold); }
+
+/* Levels over the chapters */
+.course .line.s1 { stroke-width: 2; }
+.course .legend { justify-content: center; margin-bottom: var(--s-3); font-size: var(--t-15); }
+/* Numerals below 20px are set in the data face, where a 1 is not an I. */
+.fig { font-family: var(--font-data); }
+.course .mark { stroke: var(--ink); stroke-width: 1; }
+.course a:hover .mark { stroke: var(--parchment); }
+
+/* Between them */
+.between .where { text-align: left; }
+.between > .quiet { text-align: center; }
+.between .event, .between .where, .between > .rest { max-width: 52rem; margin-inline: auto; }
+
+/* What each has */
+.holding { margin-left: 1.5rem; }
+.holding .pair { padding-bottom: var(--s-5); }
+.holdings > .holding:first-child { border-top: 0; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.has { min-width: 0; padding-right: var(--s-5); }
+.has + .has { padding: 0 0 0 var(--s-5); border-left: 1px solid var(--hair); }
+.has h4 { margin: 0; font: 500 var(--t-14) var(--font-data); color: var(--side); }
+.has h4 .soft { margin-left: var(--s-1); font-weight: 400; }
+.has li { padding: var(--s-2) 0; border-bottom: 1px solid var(--hair-faint); }
+.has li:last-child { border-bottom: 0; }
+.has .entry { display: block; font: 400 var(--t-21) var(--font-display); }
+.has .entry .soft { font-size: var(--t-15); font-weight: 400; }
+.both { display: inline-flex; align-items: center; gap: var(--s-1); margin-left: var(--s-2); font: 500 var(--t-13) var(--font-data); color: var(--parchment); white-space: nowrap; }
+.both::before { content: ""; width: 7px; height: 7px; background: var(--diamond) center / 7px 7px no-repeat; }
+.has .detail { display: block; font-size: var(--t-14); }
+.has .rest > summary { justify-content: flex-start; }
+
+@media (max-width: 75rem) {
+  .course .chart-wide .axis { font-size: 17px; }
+}
+
+@media (max-width: 47.5rem) {
+  .duel-picker { flex: 1 1 100%; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s-2); }
+  .duel-picker .actions { grid-column: 1 / -1; }
+  .duel-picker .actions button { flex: 1; }
+  .duel-picker .swap { min-height: 2.75rem; }
+  .duel-picker .field input[type="text"] { font-size: 1rem; }
+  .duel-picker .matches { width: calc(100vw - 2rem); }
+  .versus tr { grid-template-columns: minmax(0, 1fr) minmax(0, 5.25rem) minmax(0, 1fr); column-gap: var(--s-2); }
+  .face .who-name { font-size: 1.75rem; line-height: 1.05; }
+  .face .class { display: block; }
+  .face .sep { display: none; }
+  .versus tbody th { font-size: var(--t-13); overflow-wrap: anywhere; }
+  .versus b { font-size: var(--t-15); }
+  .versus .larger-a .side-a b, .versus .larger-b .side-b b { font-size: var(--t-18); }
+  .versus .level-row b, .versus .level-row.larger-a .side-a b, .versus .level-row.larger-b .side-b b { font-size: var(--t-32); }
+  .versus .level-row b.worded { font-size: var(--t-15); }
+  .versus .from .tag { margin-left: 0; }
+    .has { padding-right: var(--s-3); }
+  .has + .has { padding-left: var(--s-3); }
+  .has .entry { font-size: var(--t-15); }
+  .has .detail .value { display: block; }
+  .others a { width: 100%; }
+}
+
+
+/* What was gained since is a remark beside the level. */
+.versus .since b, .versus .larger-a .side-a .since b, .versus .larger-b .side-b .since b { font: inherit; font-weight: 600; color: var(--parchment); }

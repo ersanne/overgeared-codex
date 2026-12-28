@@ -1,0 +1,31 @@
+{{define "title"}}Correct the names{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "edit.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Edit}}
+<header class="page-head">{{template "icon" "scroll"}}<h1>Names of {{.Target.Text}}</h1></header>
+<div class="hud paper">
+{{with .Error}}<p class="notice error" role="alert">{{.}}</p>{{end}}
+{{if .Own}}
+<form method="post" class="edit">
+  <datalist id="all">{{range .All}}<option value="{{.}}">{{end}}</datalist>
+  <div class="fields">
+    <label>Name <select name="name">{{range .Own}}<option>{{.}}</option>{{end}}</select></label>
+    <label>is <select name="verdict"><option value="same">the same as</option><option value="different">not the same as</option></select></label>
+    <label>Other name <input name="other" list="all" value="{{.Typed}}" required autocomplete="off"></label>
+    <label>Known from chapter <input name="from" type="number" min="1"></label>
+  </div>
+  <p class="hint">Before that chapter the two are shown apart, so that they do not give the reveal away. Leave it empty for a spelling or a nickname that reveals nothing.</p>
+  <p class="actions"><button>Save</button> <a class="cancel" href="/{{$v.Upto}}/entities/{{.Target.ID}}">Back to {{.Target.Text}}</a></p>
+</form>
+{{else}}<p class="quiet">This is a narrator whom no chapter names. Say on the page of the chapter who tells it.</p>{{end}}
+<section>
+  <h2>What was decided</h2>
+  {{if .Decided}}<ul class="decided">{{range .Decided}}<li>
+    <form method="post"><input type="hidden" name="forget" value="{{.Pair}}">
+      <p><span class="name">{{.A.Text}}</span> <span class="soft">{{.A.Kind}}</span> {{if eq .Verdict "same"}}is{{else if eq .Verdict "different"}}is not{{else}}may be{{end}} <span class="name">{{.B.Text}}</span> <span class="soft">{{.B.Kind}}</span>{{if .From}} {{template "ch" (on $v .From)}}{{end}} <span class="tag">{{if eq .By "person"}}you{{else}}{{.By}}{{end}}</span></p>
+      {{with .Reason}}<p class="hint">{{.}}</p>{{end}}
+      <button>Forget</button></form></li>{{end}}</ul>
+  <p class="hint">A pair that is forgotten is asked again by the resolve command.</p>
+  {{else}}<p class="quiet">Nothing yet.</p>{{end}}
+</section>
+</div>
+{{end}}{{end}}

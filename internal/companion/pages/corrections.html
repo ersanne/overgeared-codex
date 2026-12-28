@@ -1,0 +1,22 @@
+{{define "title"}}Corrections, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "edit.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Edit}}
+<header class="page-head">{{template "icon" "scroll"}}<h1>Corrections <span class="soft">up to chapter {{$v.Upto}}</span></h1></header>
+<div class="hud paper">
+{{if .Corrections}}<ul class="decided">{{range .Corrections}}<li{{if .Stale}} class="stale"{{end}}>
+  <form method="post"><input type="hidden" name="chapter" value="{{.Chapter}}"><input type="hidden" name="of" value="{{.Of}}"><input type="hidden" name="number" value="{{.Number}}">
+    <p>{{template "ch" (on $v .Chapter)}} <span class="tag">{{.Of}}</span>
+      {{if .Stale}}<span class="tag flag">fits nothing in the result any more</span>{{end}}</p>
+    {{if .Kept}}<p><span class="change">found right</span> {{with .WasEvent}}{{template "brief-event" .}}{{end}}{{with .WasEntity}}{{template "brief-entity" .}}{{end}}</p>{{else}}
+    {{if .WasEvent}}<p><span class="change">was</span> {{template "brief-event" .WasEvent}}</p>{{end}}{{if .NowEvent}}<p><span class="change">{{if .WasEvent}}is{{else}}added{{end}}</span> {{template "brief-event" .NowEvent}}</p>{{end}}
+    {{if .WasEntity}}<p><span class="change">was</span> {{template "brief-entity" .WasEntity}}</p>{{end}}{{if .NowEntity}}<p><span class="change">{{if .WasEntity}}is{{else}}added{{end}}</span> {{template "brief-entity" .NowEntity}}{{with .Is}} <span class="soft">filed under</span> <span class="name">{{.}}</span>{{end}}</p>{{end}}
+    {{if not (or .NowEvent .NowEntity)}}<p class="change">taken out</p>{{end}}{{end}}
+    {{with .Note}}<p class="hint">{{.}}</p>{{end}}
+    <button>Undo</button></form></li>{{end}}</ul>
+{{else}}<p class="empty">Nothing is corrected up to chapter {{$v.Upto}}.</p>{{end}}
+</div>
+{{end}}{{end}}
+
+{{define "brief-event"}}<span class="type">{{.Type}}</span> <span class="name">{{.Subject}}</span>{{with .Object}} <span class="soft">to</span> <span class="name">{{.}}</span>{{end}}{{range .Values}} <span class="value">{{.Attribute}} <b>{{.Value}}</b></span>{{end}}: {{.Summary}}{{end}}
+
+{{define "brief-entity"}}<span class="name">{{.Name}}</span> <span class="soft">{{.Kind}}</span>{{end}}

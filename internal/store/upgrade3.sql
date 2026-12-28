@@ -1,0 +1,13 @@
+-- Turns a database of version 3 into one of version 4.
+ALTER TABLE mention ADD COLUMN corrected INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE mention ADD COLUMN is_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE mention ADD COLUMN is_kind TEXT NOT NULL DEFAULT '';
+ALTER TABLE event ADD COLUMN change TEXT NOT NULL DEFAULT '';
+ALTER TABLE event ADD COLUMN label TEXT NOT NULL DEFAULT '';
+ALTER TABLE event ADD COLUMN speaker INTEGER REFERENCES mention;
+ALTER TABLE event ADD COLUMN speaker_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE event ADD COLUMN corrected INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE origin (
+    results     TEXT NOT NULL,
+    corrections TEXT NOT NULL
+) STRICT;

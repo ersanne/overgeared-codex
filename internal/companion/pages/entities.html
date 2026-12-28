@@ -1,0 +1,50 @@
+{{define "title"}}Index, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "lists.css"}}">{{end}}
+{{define "main"}}{{$v := .}}
+<header class="page-head">{{template "icon" "book"}}<h1>Index</h1></header>
+<div class="hud paper">
+{{if .Kinds}}
+<form class="sift" id="filter" action="/{{.Upto}}/entities" role="search">
+  <div class="sift-row">
+    <input id="search" name="q" type="search" placeholder="Search names and aliases" aria-label="Search names and aliases" value="{{.Query}}" autocomplete="off" spellcheck="false">
+    {{/* The first button is the one that the Enter key presses. */}}
+    <button class="submit" name="kind" value="{{.Kind}}">Search</button>
+    <p class="found" aria-live="polite">{{if or .Query .Kind}}{{plural .Shown "match" "matches"}}{{end}}</p>
+  </div>
+  <div class="chips" role="group" aria-label="Kind"{{if not .Asked}} hidden{{end}}>
+    <button name="kind" value="" data-kind="" aria-pressed="{{not .Kind}}">every kind</button>
+    {{range .Kinds}}<button name="kind" value="{{.Kind}}" data-kind="{{.Kind}}" aria-pressed="{{eq .Kind $.Kind}}"{{if not .Matches}} class="none"{{end}}>{{many .Kind}} <span class="soft n">{{.Matches}}</span></button>{{end}}
+  </div>
+</form>
+{{end}}
+<div id="results">
+{{if .Asked}}{{if not .Shown}}<p class="soft">No name matches.</p>{{end}}
+{{range .Kinds}}{{if .Rows}}
+<section class="sort" aria-labelledby="kind-{{.Kind}}">
+  <h2 id="kind-{{.Kind}}">{{many .Kind}} <span class="soft n">{{.Matches}}</span></h2>
+  {{template "roll" (on $v .Rows)}}
+  {{if .All}}<p class="all"><a href="{{.All}}">All <b>{{.Matches}}</b> {{many .Kind}}</a></p>{{end}}
+</section>
+{{end}}{{end}}
+{{else if .Kinds}}<ul class="doors kinds">{{range .Kinds}}<li><a class="door" href="/{{$v.Upto}}/entities?kind={{.Kind}}">{{template "kind-icon" .Kind}}<span class="name">{{many .Kind}}</span> <span class="n">{{len .Entities}}</span></a> <span class="soft">{{range $i, $name := .Names}}{{if $i}}, {{end}}{{$name}}{{end}}</span></li>{{end}}</ul>
+{{else}}<p class="empty">The chapters up to here name nothing.</p>{{end}}
+</div>
+</div>
+{{end}}
+
+{{define "roll"}}{{$v := .V}}{{$kind := (index .Item 0).Entity.Kind}}{{$being := or (eq $kind "character") (eq $kind "monster")}}{{$held := or (eq $kind "item") (eq $kind "skill")}}<table class="roll">
+  <thead><tr><th scope="col" class="nm">Name</th><th scope="col" class="trait">{{if $being}}Class{{else if $held}}Holder{{end}}</th><th scope="col" class="gauge">{{if $being}}Level{{else if eq $kind "item"}}Rating{{end}}</th><th scope="col" class="number in">Chapters</th><th scope="col" class="number first">First</th><th scope="col" class="number last">Last</th>{{if $v.Editable}}<th scope="col" class="number flags">Flags</th>{{end}}</tr></thead>
+  <tbody>
+  {{range .Item}}<tr>
+    <td class="nm"><a href="/{{$v.Upto}}/entities/{{.ID}}">{{.Entity.Name}}</a>{{if .Aliases}}{{$also := .AliasList}}<span class="aka"{{if gt (len $also) 40}} title="{{$also}}"{{end}}>{{$also}}</span>{{end}}</td>
+    <td class="trait">{{if $being}}{{if .Now.Class.Text}}{{template "ref" (on $v .Now.Class)}}{{if .Now.ClassClaim}} <span class="note">claimed</span>{{end}}{{end}}{{else if and $held .Now.Holder.Text}}{{template "ref" (on $v .Now.Holder)}}{{if .Now.HolderClaim}} <span class="note">claimed</span>{{end}}{{end}}</td>
+    <td class="gauge">{{if $being}}{{template "gauge" .Now.Level}}{{else if eq $kind "item"}}{{template "gauge" .Now.Rating}}{{end}}</td>
+    <td class="number in">{{.Entity.Chapters}}</td>
+    <td class="number first">{{template "ch" (on $v .Entity.First)}}</td>
+    <td class="number last">{{template "ch" (on $v .Entity.Last)}}</td>
+    {{if $v.Editable}}<td class="number flags">{{if .Flagged}}<span title="{{.Flagged}} flagged">{{.Flagged}}<span class="sr-only"> flagged</span></span>{{end}}</td>{{end}}
+  </tr>
+  {{end}}</tbody>
+</table>{{end}}
+
+{{define "gauge"}}{{if .Value}}{{if .Note}}<span class="unsure">{{.Value}} <span class="note">{{.Note}}</span></span>{{else}}<b>{{.Value}}</b>{{end}}{{end}}{{end}}

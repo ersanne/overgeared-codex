@@ -1,0 +1,14 @@
+{{define "title"}}Who tells chapter {{.Edit.Chapter}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "edit.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Edit}}
+<header class="page-head">{{template "icon" "scroll"}}<h1>Who tells the chapter <span class="soft">chapter {{.Chapter}}</span></h1></header>
+<div class="hud paper">
+{{with .Error}}<p class="notice error" role="alert">{{.}}</p>{{end}}
+<form method="post" class="edit">
+  <datalist id="all">{{range .All}}<option value="{{.}}">{{end}}</datalist>
+  <div class="fields"><label>Narrator <input name="name" list="all" value="{{.Typed}}" autocomplete="off"></label></div>
+  <p class="hint">Leave it empty to take back what was said.</p>
+  <p class="actions"><button>Save</button> <a class="cancel" href="/{{$v.Upto}}/chapters/{{.Chapter}}">Cancel</a></p>
+</form>
+</div>
+{{end}}{{end}}

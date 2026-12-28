@@ -1,0 +1,155 @@
+{{define "title"}}Compare, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "compare.css"}}">
+<script src="{{asset "compare.js"}}" defer></script>{{end}}
+{{define "main"}}{{$v := .}}{{with .Compare}}{{$c := .}}
+<header class="page-head">{{template "icon" "scales"}}<h1>Compare</h1>
+<form action="/{{$v.Upto}}/compare" class="duel-picker" data-upto="{{$v.Upto}}">
+  <div class="field side-a">
+    <label for="an" class="sr-only">Compare</label>
+    <input id="an" name="an" type="text" list="compare-names" value="{{.NameA}}" placeholder="Type a name" autocomplete="off" spellcheck="false">
+    {{if .PickA}}<input type="hidden" name="a" value="{{.PickA}}">{{end}}
+  </div>
+  <span class="soft and" aria-hidden="true">with</span>
+  <div class="field side-b">
+    <label for="bn" class="sr-only">with</label>
+    <input id="bn" name="bn" type="text" list="compare-names" value="{{.NameB}}" placeholder="Type a name" autocomplete="off" spellcheck="false">
+    {{if .PickB}}<input type="hidden" name="b" value="{{.PickB}}">{{end}}
+  </div>
+  <div class="actions">
+    <button>Compare</button>
+    {{if and .A .B}}<a class="swap" href="/{{$v.Upto}}/compare?a={{.PickB}}&amp;b={{.PickA}}">Swap sides</a>{{end}}
+  </div>
+  <datalist id="compare-names">{{range .Choices}}<option value="{{.Entity.Name}}">{{.Entity.Kind}}</option>{{end}}</datalist>
+</form>
+</header>
+<div class="hud paper">
+{{range .Unknown}}<p class="notice" role="status">No name like that in the chapters you have read: “{{.}}”.</p>{{end}}
+{{range .Ambiguous}}{{$f := .Field}}<div class="ambiguous" role="status"><p class="notice">Several things are called “{{.Typed}}”. Which one?</p>
+  <ul class="others">{{range .Matches}}<li><a href="/{{$v.Upto}}/compare?{{if eq $f "a"}}a={{.ID}}{{if $c.PickB}}&amp;b={{$c.PickB}}{{end}}{{else}}b={{.ID}}{{if $c.PickA}}&amp;a={{$c.PickA}}{{end}}{{end}}"><span class="name">{{.Entity.Name}}</span> <span class="soft">{{.Entity.Kind}}</span></a></li>{{end}}</ul></div>{{end}}
+{{if .Same}}<p class="notice" role="status">Both fields name the same one. Pick a second.</p>{{end}}
+
+{{if and .A .B}}
+<section class="duel" aria-label="{{.A.Entity.Name}} and {{.B.Entity.Name}}">
+  <table class="versus" role="table">
+    <thead role="rowgroup"><tr role="row">
+      <th role="columnheader" scope="col" class="face side-a">{{template "face" (on $v .A)}}</th>
+      <td role="cell" class="middle"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1l7 7-7 7-7-7z" fill="none" stroke="currentColor"/><path d="M8 5l3 3-3 3-3-3z" fill="currentColor"/></svg></td>
+      <th role="columnheader" scope="col" class="face side-b">{{template "face" (on $v .B)}}</th>
+    </tr></thead>
+    <tbody role="rowgroup">
+      {{with .Level}}{{template "versus-row" (on $v .)}}{{end}}
+      {{if or .A.Faction.Text .B.Faction.Text}}<tr role="row"><th scope="row">faction</th>
+        <td role="cell" class="side-a">{{template "side-of" (on $v .A)}}</td><td role="cell" class="side-b">{{template "side-of" (on $v .B)}}</td></tr>{{end}}
+      {{with .Fights}}<tr role="row" class="{{if gt .A .B}}larger-a{{else if gt .B .A}}larger-b{{end}}"><th scope="row">fights won against the other{{if .Open}} <span class="soft">{{.Open}} without a winner</span>{{end}}</th>
+        <td role="cell" class="side-a"><b>{{.A}}</b></td><td role="cell" class="side-b"><b>{{.B}}</b></td></tr>{{end}}
+    </tbody>
+  </table>
+</section>
+
+<div class="folds">
+{{if .Rows}}<details class="fold"{{if not .Level}} open{{end}}><summary><span class="fold-name">Values</span><span class="lead">{{range $i, $r := firstOf 5 .Rows}}{{if $i}}, {{end}}{{$r.Attribute}}{{end}}</span><span class="soft">{{add (len .Rows) (len .MoreRows)}}</span></summary>
+<section class="duel" aria-label="Values">
+  <table class="versus" role="table"><tbody role="rowgroup">{{range .Rows}}{{template "versus-row" (on $v .)}}{{end}}</tbody></table>
+  {{with .MoreRows}}<details class="rest"><summary>{{plural (len .) "more attribute" "more attributes"}}</summary>
+    <table class="versus" role="table"><tbody role="rowgroup">{{range .}}{{template "versus-row" (on $v .)}}{{end}}</tbody></table>
+  </details>{{end}}
+</section></details>{{else if not .Level}}<p class="quiet centred">No value is stated for either up to chapter {{$v.Upto}}.</p>{{end}}
+
+{{with .Chart}}
+<details class="fold"><summary><span class="fold-name">Levels</span><span class="lead">over the chapters</span></summary>
+<section class="course">
+  {{template "legend" (on $v .Wide.Lines)}}
+  {{template "course-chart" (on $v (courseOf .Wide .WideMarks "chart-wide" $c))}}
+  {{template "course-chart" (on $v (courseOf .Narrow .NarrowMarks "chart-narrow" $c))}}
+</section></details>
+{{end}}
+
+<details class="fold"><summary><span class="fold-name">Between them</span><span class="lead">{{with .Between}}{{(index . 0).Summary}}{{else}}nothing up to here{{end}}</span><span class="soft">{{plural .Events "event" "events"}}</span></summary>
+<section class="between">
+  {{range .Between}}<p class="where">{{template "ch" (on $v .Chapter)}}</p>{{template "event" (on $v .)}}{{else}}<p class="quiet">No chapter you have read sets these two against each other.</p>{{end}}
+  {{with .Earlier}}<details class="rest"><summary>{{plural (len .) "earlier event" "earlier events"}}</summary>
+    {{range .}}<p class="where">{{template "ch" (on $v .Chapter)}}</p>{{template "event" (on $v .)}}{{end}}
+  </details>{{end}}
+</section></details>
+
+{{if .Links}}<details class="fold"><summary><span class="fold-name">What each has</span><span class="lead">{{range $i, $l := .Links}}{{if $i}}, {{end}}{{linkNames $l.Type}}{{end}}</span></summary><section class="holdings">
+  {{range .Links}}{{template "holding" (on $v (holdingOf . false $c))}}{{end}}
+</section></details>{{end}}
+{{if .HeldBy}}<details class="fold"><summary><span class="fold-name">Who is linked to them</span><span class="lead">{{range $i, $l := .HeldBy}}{{if $i}}, {{end}}{{(holdingOf $l true $c).Name $v}}{{end}}</span></summary><section class="holdings">
+  {{range .HeldBy}}{{template "holding" (on $v (holdingOf . true $c))}}{{end}}
+</section></details>{{end}}
+</div>
+
+{{else if or .A .B}}
+<section class="alone{{if .B}} second{{end}}">
+  <div class="face {{if .A}}side-a{{else}}side-b{{end}}">{{template "face" (on $v (or .A .B))}}</div>
+  <p class="lede">Now name the {{if .A}}second{{else}}first{{end}}.</p>
+  {{if .Others}}
+  {{$pickA := .PickA}}{{$pickB := .PickB}}{{$left := .A}}
+  <h3>{{if .Met}}Named together with {{(or .A .B).Entity.Name}}{{else}}Most present of the same kind{{end}}</h3>
+  <ul class="others">{{range .Others}}<li><a href="/{{$v.Upto}}/compare?{{if $left}}a={{$pickA}}&amp;b={{.ID}}{{else}}a={{.ID}}&amp;b={{$pickB}}{{end}}"><span class="name">{{.Entity.Name}}</span></a></li>{{end}}</ul>
+  {{end}}
+</section>
+{{else}}
+<section class="alone">
+  <p class="lede">Two names, side by side: what the chapters state about each, and what happened between them. No score and no winner; you judge.</p>
+  {{if .Pairs}}<h3>Start with the most present</h3>
+  <ul class="others">{{range .Pairs}}{{$a := index . 0}}{{$b := index . 1}}<li><a href="/{{$v.Upto}}/compare?a={{$a.ID}}&amp;b={{$b.ID}}"><span class="name">{{$a.Entity.Name}}</span> <span class="soft">with</span> <span class="name">{{$b.Entity.Name}}</span></a></li>{{end}}</ul>{{end}}
+</section>
+{{end}}
+</div>
+{{end}}{{end}}
+
+{{define "face"}}{{$v := .V}}{{with .Item}}
+  <a class="who-name" href="/{{$v.Upto}}/entities/{{.ID}}">{{.Entity.Name}}</a>
+  <span class="kind">{{.Entity.Kind}}{{if .Class.Text}}<span class="class"><span class="sep"> · </span>{{template "ref" (on $v .Class)}}{{if .ClassClaim}} <span class="soft">(only characters say so)</span>{{end}}</span>{{end}}</span>
+  <span class="seen">{{plural .Entity.Chapters "chapter" "chapters"}}, {{if eq .Entity.First .Entity.Last}}{{template "ch" (on $v .Entity.First)}}{{else}}{{template "ch" (on $v .Entity.First)}} to {{template "ch" (on $v .Entity.Last)}}{{end}}</span>
+{{end}}{{end}}
+
+{{define "side-of"}}{{with .Item}}{{if .Faction.Text}}{{template "ref" (on $.V .Faction)}}{{with .Role}} <span class="from">{{.}}</span>{{end}}{{else}}<span class="dash"><span class="sr-only">not stated</span></span>{{end}}{{end}}{{end}}
+
+{{define "versus-row"}}{{$v := .V}}{{with .Item}}{{$level := and (eq .Attribute "level") (not .About.Text) (not .Owner.Text)}}<tr role="row" class="{{if $level}}level-row{{end}}{{if .Larger}} larger-{{.Larger}}{{end}}">
+  <th scope="row">{{.Attribute}}{{if .About.Text}} <span class="soft">with {{template "ref" (on $v .About)}}</span>{{end}}{{if .Owner.Text}} <span class="soft">of {{template "ref" (on $v .Owner)}}</span>{{end}}</th>
+  <td role="cell" class="side-a">{{with .A}}{{template "stated" (on $v .)}}{{if and $level .Owner.Name}} <span class="from">of {{template "ref" (on $v ($v.Link .Owner))}}</span>{{end}}{{else}}{{if .SeveralA}}<span class="soft">one for each owner</span>{{else if and $level (not .NoneA)}}<span class="soft">not stated</span>{{else}}<span class="dash"><span class="sr-only">not stated</span></span>{{end}}{{end}}</td>
+  <td role="cell" class="side-b">{{with .B}}{{template "stated" (on $v .)}}{{if and $level .Owner.Name}} <span class="from">of {{template "ref" (on $v ($v.Link .Owner))}}</span>{{end}}{{else}}{{if .SeveralB}}<span class="soft">one for each owner</span>{{else if and $level (not .NoneB)}}<span class="soft">not stated</span>{{else}}<span class="dash"><span class="sr-only">not stated</span></span>{{end}}{{end}}</td>
+  {{if or .BarA .BarB}}<td class="bars" aria-hidden="true"><svg viewBox="0 0 100 4" preserveAspectRatio="none" width="100%" height="4"><rect class="bar-a" x="{{barStart .BarA}}" y="1" width="{{.BarA}}" height="2"/><rect class="bar-b" x="50" y="1" width="{{.BarB}}" height="2"/><rect class="bar-mid" x="49.85" y="0" width="0.3" height="4"/></svg></td>{{end}}
+</tr>{{end}}{{end}}
+
+{{define "stated"}}{{$v := .V}}{{with .Item}}<b{{if gt (len .Value.Value) 14}} class="worded"{{end}}>{{.Value.Value}}</b>
+  <span class="from"><a class="ch" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}">ch. {{.Value.Chapter}}</a>{{if .Value.Claim}} <span class="tag source-speech">only characters say so</span>{{end}}</span>
+  {{if .Changes}}<span class="since">since then: {{if gt (len .Changes) 3}}… {{end}}{{range $i, $s := tail 3 .Changes}}{{if $i}}, {{end}}{{$s.Value}} (ch. {{$s.Chapter}}){{end}}{{with .Total}}, adds up to <b>{{.}}</b>{{end}}</span>{{end}}
+  {{if .Also}}<span class="also">also stated: {{if gt (len .Also) 3}}… {{end}}{{range $i, $s := tail 3 .Also}}{{if $i}}, {{end}}{{$s.Value}} ({{if $s.Claim}}speech, {{end}}ch. {{$s.Chapter}}){{end}}</span>{{end}}{{end}}{{end}}
+
+{{define "course-chart"}}{{$v := .V}}{{with .Item}}{{$class := .Class}}{{$view := .View}}{{with .Chart}}
+<svg class="chart {{$class}}" viewBox="0 0 {{.W}} {{.H}}" role="group" aria-label="Levels of {{$view.A.Entity.Name}} and {{$view.B.Entity.Name}} up to chapter {{$v.Upto}}">
+  <rect class="chart-frame" x="0" y="0" width="{{.W}}" height="{{.H}}"/>
+  {{$left := .Left}}{{$right := .Right}}{{$h := .H}}{{$b := .Bottom}}
+  {{range .Grid}}<path class="grid" d="M{{$left}} {{.Y}}H{{$right}}"/><text class="axis" x="{{$left}}" dx="-8" y="{{.Y}}" dy="4" text-anchor="end">{{.Level}}</text>{{end}}
+  <path class="baseline" d="M{{.Left}} {{.Bottom}}H{{.Right}}{{.Ticks}}"/>
+  {{range .Gaps}}<rect class="gap-mark" x="{{.X}}" y="{{$b}}" width="{{.Width}}" height="4"/>{{end}}
+  {{range .Labels}}<text class="axis" x="{{.X}}" y="{{$h}}" dy="-7" text-anchor="middle">{{.Chapter}}</text>{{end}}
+  {{range .Lines}}<path class="line {{.Class}}" d="{{.Path}}"/>{{if .Lost}}<path class="line {{.Class}} ebb" d="{{.Lost}}"/>{{end}}{{end}}
+  {{end}}
+  {{range .Marks}}<a href="/{{$v.Upto}}/chapters/{{.Chapter}}#event-{{.Event}}"><title>{{.Name}}: level {{.Level}}, chapter {{.Chapter}}</title><path class="mark {{.Class}}" d="M{{.X}} {{.Y}}m0 -4l4 4-4 4-4-4z"/></a>{{end}}
+  {{with .Chart}}<path class="corner" d="M0 -4l4 4-4 4-4-4zM{{.W}} -4l4 4-4 4-4-4zM0 {{.H}}m0 -4l4 4-4 4-4-4zM{{.W}} {{.H}}m0 -4l4 4-4 4-4-4z"/>{{end}}
+</svg>
+{{end}}{{end}}
+
+{{define "holding"}}{{$v := .V}}{{with .Item}}<details class="fold holding"><summary><span class="fold-name">{{.Name $v}}</span><span class="lead"></span><span class="soft">{{.Links.CountA}} and {{.Links.CountB}}</span></summary>
+  <div class="pair">
+    {{template "has" (on $v (hasSideOf "side-a" .NameA .Links.CountA .Links.A .Links.MoreA))}}
+    {{template "has" (on $v (hasSideOf "side-b" .NameB .Links.CountB .Links.B .Links.MoreB))}}
+  </div>
+</details>{{end}}{{end}}
+
+{{define "has"}}{{$v := .V}}{{with .Item}}<div class="has {{.Class}}">
+  <h4>{{.Name}} <span class="soft">{{.Count}}</span></h4>
+  {{if .Shown}}<ul>{{range .Shown}}{{template "has-entry" (on $v .)}}{{end}}</ul>
+  {{else}}<p><span class="dash"><span class="sr-only">none</span></span></p>{{end}}
+  {{with .More}}<details class="rest"><summary>{{len .}} more</summary><ul>{{range .}}{{template "has-entry" (on $v .)}}{{end}}</ul></details>{{end}}
+</div>{{end}}{{end}}
+
+{{define "has-entry"}}{{$v := .V}}{{with .Item}}<li>
+  <span class="entry">{{template "ref" (on $v ($v.Link .To))}}{{with .Label}} <span class="label">{{.}}</span>{{end}}{{if .Both}} <span class="both">both</span>{{end}}</span>
+  <span class="detail">{{range .Latest.Values}}<span class="value">{{.Attribute}} <b>{{.Value}}</b></span>{{end}}<span class="soft">{{if eq .First .Last}}<a class="ch" href="/{{$v.Upto}}/chapters/{{.Last}}">ch. {{.Last}}</a>{{else}}ch. {{.First}}–{{.Last}}{{end}}</span>{{if .Claim}} <span class="tag source-speech">only characters say so</span>{{end}}</span>
+</li>{{end}}{{end}}

@@ -1,0 +1,28 @@
+{{define "title"}}Correct a name{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "edit.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Edit}}
+<header class="page-head">{{template "icon" "scroll"}}<h1>{{if .ID}}Correct a name{{else}}Add a name{{end}} <span class="soft">chapter {{.Chapter}}</span></h1></header>
+<div class="hud paper">
+{{with .Error}}<p class="notice error" role="alert">{{.}}</p>{{end}}
+{{with .Entity.Problems}}<p class="problems">{{template "problems" .}}</p>{{end}}
+<form method="post" class="edit">
+  <div class="fields">
+    <label>Name in this chapter <input name="name" value="{{.Entity.Name}}" required autocomplete="off"></label>
+    <label>Kind <select name="kind">{{template "choices" (pick .Entity.Kind .Kinds)}}</select></label>
+    <label class="check"><input type="checkbox" name="named" value="yes"{{if .Entity.Named}} checked{{end}}> The chapter gives this name</label>
+  </div>
+  <label>Other names in this chapter, one a line <textarea name="aliases" rows="2">{{.Aliases}}</textarea></label>
+  <label>What the chapter says about it <textarea name="description" rows="2">{{.Entity.Description}}</textarea></label>
+  {{if .ID}}<fieldset>
+    <legend>Who or what it is</legend>
+    <p class="hint">For somebody the chapter does not name, or a name that several share: the name that the codex should file it under. Leave it empty if the name above tells. A page for chapter {{.Chapter}} shows it at once, so do not reveal more than the chapter does.</p>
+    <div class="fields">
+      <label>Filed under <input name="is" list="all" value="{{.Entity.Is}}" autocomplete="off"></label>
+      <label>Kind <select name="is_kind">{{template "choices" (pick (or .Entity.IsKind .Entity.Kind) .Kinds)}}</select></label>
+    </div>
+    <datalist id="all">{{range .All}}<option value="{{.Text}}">{{.Kind}}</option>{{end}}</datalist>
+  </fieldset>{{end}}
+  {{template "edit-foot" (on $v "name")}}
+</form>
+</div>
+{{end}}{{end}}

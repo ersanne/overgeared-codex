@@ -1,0 +1,37 @@
+{{define "title"}}Correct an event{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "edit.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Edit}}{{$e := .}}
+<header class="page-head">{{template "icon" "scroll"}}<h1>{{if .ID}}Correct an event{{else}}Add an event{{end}} <span class="soft">chapter {{.Chapter}}</span></h1></header>
+<div class="hud paper">
+{{with .Error}}<p class="notice error" role="alert">{{.}}</p>{{end}}
+{{with .Event.Problems}}<p class="problems">{{template "problems" .}}</p>{{end}}
+<form method="post" class="edit">
+  <datalist id="listed">{{range .Names}}<option value="{{.}}">{{end}}</datalist>
+  <div class="fields">
+    <label>Type <select name="type">{{template "choices" (pick .Event.Type .Types)}}</select></label>
+    <label>Subject <input name="subject" list="listed" value="{{.Event.Subject}}" required autocomplete="off"></label>
+    <label>Object <input name="object" list="listed" value="{{.Event.Object}}" autocomplete="off"></label>
+    <label>What happens to the tie <select name="change">{{template "choices" (pick (or .Event.Change "none") .Changes)}}</select></label>
+    <label>Label <input name="label" value="{{.Event.Label}}" placeholder="member, sister, dead" autocomplete="off"></label>
+    <label>Whose version of a skill <input name="owner" list="listed" value="{{.Event.Owner}}" autocomplete="off"></label>
+  </div>
+  <fieldset>
+    <legend>Values</legend>
+    {{range .Rows}}<div class="value-row">
+      <input name="attribute" aria-label="Attribute" placeholder="attribute" value="{{.Attribute}}" autocomplete="off">
+      <input name="value" aria-label="Value" placeholder="value" value="{{.Value}}" autocomplete="off">
+      <select name="kind" aria-label="Kind of value">{{template "choices" (pick .Kind $e.ValueKinds)}}</select>
+    </div>{{end}}
+  </fieldset>
+  <div class="fields">
+    <label>Source <select name="source">{{template "choices" (pick .Event.Source .Sources)}}</select></label>
+    <label>Who says it <input name="speaker" list="listed" value="{{.Event.Speaker}}" autocomplete="off"></label>
+    <label>Time <select name="time">{{template "choices" (pick .Event.Time .Times)}}</select></label>
+    <label>Only during <input name="temporary" value="{{.Event.Temporary}}" placeholder="a passing state" autocomplete="off"></label>
+  </div>
+  <label>What the chapter states <textarea name="summary" rows="2" required>{{.Event.Summary}}</textarea></label>
+  <label>Quote from the chapter <textarea name="evidence" rows="3">{{.Event.Evidence}}</textarea></label>
+  {{template "edit-foot" (on $v "event")}}
+</form>
+</div>
+{{end}}{{end}}

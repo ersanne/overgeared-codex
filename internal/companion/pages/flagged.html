@@ -1,0 +1,20 @@
+{{define "title"}}Flagged, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "lists.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Flagged}}
+<header class="page-head">{{template "icon" "banner"}}<h1>Flagged</h1></header>
+<div class="hud paper">
+<p class="hint">A flag means that a check could not match a record to its chapter: a quote or a name is not in the text, or an event names something the chapter does not list. Events whose fact is in doubt are left out of what an entity is summed up as.</p>
+{{if not .Chapters}}<p class="empty">Nothing is flagged up to chapter {{$v.Upto}}.</p>{{else}}
+<p class="tally"><span>{{plural .Events "event" "events"}}</span> <span>{{plural .Names "name" "names"}}</span> <span>in {{plural .Chapters "chapter" "chapters"}}</span></p>
+{{if .Before}}<p><a class="btn" href="/{{$v.Upto}}/flagged">Newest flags</a></p>{{end}}
+{{range .Groups}}
+<section class="flag-group" aria-labelledby="flags-{{.Chapter}}">
+  <h2 id="flags-{{.Chapter}}"><a href="/{{$v.Upto}}/chapters/{{.Chapter}}">Chapter {{.Chapter}}</a></h2>
+  {{if .Listed}}{{template "listed" (on $v .Listed)}}{{end}}
+  {{if .Events}}<div class="events">{{range .Events}}{{template "event" (on $v .)}}{{end}}</div>{{end}}
+</section>
+{{else}}<p class="quiet">No flags before chapter {{.Before}}.</p>{{end}}
+{{with .Earlier}}<p><a class="btn" href="/{{$v.Upto}}/flagged?before={{.}}">Earlier chapters</a></p>{{end}}
+{{end}}
+</div>
+{{end}}{{end}}

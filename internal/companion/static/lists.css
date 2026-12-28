@@ -1,0 +1,109 @@
+/* Styles of the list pages: entities, chapter and flagged. The shared ones are in base.css. */
+
+
+/* The search and the kinds */
+.sift { margin: var(--s-4) 0 var(--s-2); }
+.sift-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.sift-row input[type="search"] { width: 26rem; max-width: 100%; min-height: var(--control); border: 1px solid var(--hair); border-radius: 0; background: var(--ink); padding: 0 var(--s-3); }
+.sift-row input[type="search"]:hover { border-color: var(--gold); }
+.sift-row input::placeholder { color: var(--muted); }
+.sift-row input::-webkit-search-cancel-button { filter: grayscale(1) opacity(.6); }
+.sift.live .submit { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+.found { margin: 0; font-size: var(--t-15); color: var(--muted); }
+.sift .chips { margin: var(--s-3) 0 0; }
+.sift .chips .none { color: var(--muted); }
+
+/* The kinds, while nothing is looked up */
+.kinds { columns: 20rem 3; column-gap: var(--s-7); margin-top: var(--s-5); }
+.kinds li { break-inside: avoid; padding: var(--s-3) 0; }
+.kinds .name { font-size: var(--t-23); }
+.kinds .n { margin-left: var(--s-2); font-size: var(--t-15); }
+
+/* A kind: its heading stays while its rows pass */
+.sort h2 { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; height: 2.75rem; margin: var(--s-6) 0 0; background: #081d20; }
+.sort h2 .n { margin-left: var(--s-3); }
+.roll { table-layout: fixed; }
+.roll th, .roll td { padding: 5px var(--s-4) 5px 0; vertical-align: baseline; }
+.roll thead th { position: sticky; top: 2.75rem; z-index: 2; background: #081d20; padding-top: 2px; }
+.roll .nm { width: 32%; }
+.roll .gauge { width: 9rem; }
+.roll .in { width: 5.5rem; }
+.roll .first, .roll .last { width: 6rem; }
+.roll .flags { width: 4rem; }
+.roll .number { text-align: right; padding-right: var(--s-3); }
+.roll td.nm a { font: 400 var(--t-21)/1.35 var(--font-display); text-decoration: none; }
+.roll td.nm a:hover { text-decoration: underline; }
+.roll .aka { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: var(--t-14); }
+.roll td.trait { font-family: var(--font-name); }
+.roll td.trait a { text-decoration: none; }
+.roll td.trait a:hover { text-decoration: underline; }
+.roll td.gauge b { font-weight: 600; }
+.roll .unsure, .roll td.flags { color: var(--muted); }
+.roll .note { font: 400 var(--t-13) var(--font-data); color: var(--muted); white-space: nowrap; }
+.all { margin: 0; }
+.all a { display: flex; align-items: center; gap: var(--s-3); min-height: 2.75rem; border-bottom: 1px solid var(--hair-faint); font: 400 var(--t-18) var(--font-display); text-decoration: none; color: var(--gold); }
+.all a b { font: 600 var(--t-14) var(--font-data); }
+.all a::before { content: ""; width: 8px; height: 8px; background: var(--diamond) center / 8px 8px no-repeat; }
+.all a:hover { color: var(--parchment); }
+
+/* A chapter: what it changed, then all of it to open */
+.in-short { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--s-7); margin-bottom: var(--s-6); }
+.in-short > :only-child { grid-column: 1 / -1; max-width: 60rem; }
+.in-short h2 { margin-top: var(--s-5); }
+.chapter-head h1 { margin-right: auto; }
+.go-to { display: flex; align-items: center; gap: var(--s-2); }
+.go-to label { font-size: var(--t-14); color: var(--muted); }
+.go-to input[type="number"] { width: 5.5rem; }
+.pager { display: flex; gap: var(--s-3); }
+.pager .btn { min-width: 9.5rem; }
+.pager b { font: 600 var(--t-15) var(--font-data); }
+.pager .off, .pager .off:hover, .pager .off:active { cursor: default; color: var(--muted); border-color: var(--hair-faint); background: none; }
+.chapter-foot { display: flex; justify-content: flex-end; margin-top: var(--s-6); }
+
+.roster { columns: 20rem; column-gap: var(--s-7); column-rule: 1px solid var(--hair-faint); }
+.roster-kind { margin-bottom: var(--s-4); }
+.roster-kind h3 { text-transform: capitalize; margin: 0; padding-bottom: var(--s-1); border-bottom: 1px solid var(--hair); break-after: avoid; }
+.roster li { break-inside: avoid; }
+/* A short group stays in one column, under its heading. */
+.roster-kind:not(:has(li:nth-child(13))) { break-inside: avoid; }
+
+/* Flagged, chapter by chapter */
+main > .hint { max-width: 50ch; }
+.flag-group h2 { margin: var(--s-6) 0 var(--s-2); font-size: var(--t-23); }
+.flag-group h2 a { text-decoration: none; }
+.flag-group h2 a:hover { text-decoration: underline; }
+
+/* Narrow pages lay each row out as a grid. */
+@media (max-width: 62rem) {
+  .roll, .roll thead, .roll tbody { display: block; }
+  .roll tr { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 5.5rem 4.5rem 4.5rem 3rem; align-items: baseline; border-bottom: 1px solid var(--hair-faint); }
+  .roll th, .roll td { width: auto; min-width: 0; border-bottom: 0; }
+  .roll .nm, .roll .trait, .roll .gauge, .roll .in, .roll .last, .roll .flags { width: auto; }
+  .roll thead { position: sticky; top: 2.75rem; z-index: 2; background: #081d20; }
+  .roll thead tr { border-bottom-color: rgb(201 165 90 / .35); }
+  .roll thead th { position: static; }
+  .roll .first { display: none; }
+}
+@media (max-width: 47.5rem) {
+  .kinds { columns: 1; }
+  .in-short { grid-template-columns: minmax(0, 1fr); }
+  .sift-row input[type="search"] { flex: 1 1 100%; width: auto; font-size: 1rem; }
+  .sift .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 3px var(--gutter); scrollbar-width: none; }
+  .sift .chips button { flex: none; }
+  /* The class or holder moves under the name. */
+  .roll tr { grid-template-columns: minmax(0, 1fr) 5rem 4.75rem; }
+  .roll th.number, .roll td.number { padding-right: 0; }
+  .roll .nm { grid-column: 1; grid-row: 1; }
+  .roll td.trait { grid-column: 1; grid-row: 2; padding-top: 0; font-size: var(--t-15); }
+  .roll td.trait:empty, .roll thead .trait { display: none; }
+  .roll .gauge { grid-column: 2; grid-row: 1; }
+  .roll .in { grid-column: 3; grid-row: 1; }
+  .roll .last, .roll .flags { display: none; }
+  .roll td.nm { padding-block: 0; }
+  .roll .aka { margin-top: calc(-1 * var(--s-2)); padding-bottom: var(--s-1); }
+  .roll td.nm a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .chapter-head h1 { flex: 1 1 60%; }
+  .go-to { flex: 1 1 100%; }
+  .chapter-head .pager, .chapter-foot .pager { width: 100%; }
+  .pager .btn { flex: 1; min-width: 0; min-height: 2.75rem; }
+}

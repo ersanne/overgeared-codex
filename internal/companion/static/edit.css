@@ -1,0 +1,26 @@
+/* The forms on which a person corrects what the chapters say */
+.edit { display: grid; gap: var(--s-4); max-width: 60rem; margin: var(--s-5) 0; }
+.edit label { display: grid; align-content: start; gap: var(--s-1); font-size: var(--t-14); color: var(--muted); }
+.edit input, .edit select, .edit textarea { width: 100%; min-width: 0; color: var(--parchment); font: 400 var(--t-15)/1.45 var(--font-data); }
+.edit input[type="number"] { width: 100%; }
+.edit textarea { min-height: 4rem; padding: var(--s-2) var(--s-3); border: 1px solid var(--hair); border-radius: 0; background: var(--ink); font-family: var(--font-name); resize: vertical; }
+.edit textarea:hover { border-color: var(--gold); }
+.edit .check { display: flex; align-items: center; align-self: end; gap: var(--s-2); min-height: var(--control); }
+.edit .check input { width: 1.1rem; min-height: 1.1rem; accent-color: var(--gold); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--s-4); }
+.edit fieldset { display: grid; gap: var(--s-2); margin: 0; padding: var(--s-4) 0; border: 0; border-block: 1px solid var(--hair-faint); }
+.edit legend { padding: 0 var(--s-3) 0 0; font: 400 var(--t-18) var(--font-display); color: var(--gold); }
+.value-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-3); }
+.edit .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); margin: 0; }
+.edit .hint { max-width: 68ch; margin: 0; }
+.cancel { font-size: var(--t-15); color: var(--muted); }
+.notice.error { color: var(--warn); white-space: pre-line; }
+.decided { max-width: 60rem; }
+.decided li { padding: var(--s-3) 0; border-bottom: 1px solid var(--hair-faint); }
+.decided form { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-5); align-items: start; }
+.decided p { grid-column: 1; margin: 0 0 var(--s-1); }
+.decided button { grid-column: 2; grid-row: 1 / span 3; }
+@media (max-width: 45rem) {
+  .value-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); padding-bottom: var(--s-3); }
+  .value-row select { grid-column: 1 / -1; }
+}

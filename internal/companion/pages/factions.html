@@ -1,0 +1,50 @@
+{{define "title"}}Factions, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "boards.css"}}">{{if .Factions}}{{if .Factions.Realm}}<script src="{{asset "realm.js"}}" defer></script>{{end}}{{end}}{{end}}
+{{define "main"}}{{$v := .}}{{with .Factions}}
+<header class="page-head">{{template "icon" "shield"}}<h1>Factions</h1>{{if .Parts}}{{template "board-parts" .Parts}}{{end}}</header>
+{{if .Realm}}{{with .Realm}}
+<section class="realm-map hud paper" aria-label="The realm">
+  <p class="keys"><span class="key in">in several factions</span><span class="key ally">allies</span><span class="key foe">enemies</span> <span class="soft">A number counts the people of a faction. The larger a mark, the more chapters name the person.</span></p>
+  <p class="realm-help"><span class="soft">Drag a faction to move it, or press the arrow keys while it has the focus. Its people come along.</span> <button type="button" data-reset hidden>Put all back</button></p>
+  <div class="realm-scroll">{{template "realm" (on $v .)}}</div>
+  {{if .Left}}<p class="soft">{{plural .Left "person" "people"}} of these factions with fewer chapters {{if eq .Left 1}}is{{else}}are{{end}} not on the map.</p>{{end}}
+</section>
+{{end}}{{else if .Factions}}
+<div class="board duo{{if .Opened}} opened{{end}}" data-board>
+  <section class="list hud" aria-label="Factions">
+    {{template "narrow" (len .Factions)}}
+    <div class="rows" data-rows>
+    {{range .Factions}}<a class="row" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
+      {{template "icon" "banner"}}<span class="what"><span class="name">{{.Entity.Name}}</span></span>
+      <span class="gauge"><small>{{if .People}}{{plural .People "person" "people"}}{{else}}{{plural .Entity.Chapters "chapter" "chapters"}}{{end}}</small></span></a>
+    {{end}}
+    <p class="empty" data-nothing hidden>No faction fits.</p>
+    </div>
+  </section>
+  <section class="pane hud" data-pane aria-label="Beside the list"><div class="inside">
+    <a class="shut" href="{{.Back}}" data-shut>Back to the list</a>
+    {{with .Picked}}{{$f := .}}<div class="brief {{.Size}}">
+    <h2><a href="/{{$v.Upto}}/entities/{{.ID}}" data-page>{{.Entity.Name}}</a></h2>
+    <p class="is">{{template "icon" "banner"}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
+    {{with .About}}<p class="intro">{{.}}</p>{{end}}
+    <dl class="big">
+      <div><dt>People named</dt><dd>{{.Members}}</dd></div>
+      {{with .Stated}}<div><dt>Members stated</dt><dd>{{.}}</dd></div>{{end}}
+      {{with .Highest}}<div><dt>Highest level, {{template "ref" (on $v .)}}</dt><dd>{{.Level}}</dd></div>{{end}}
+    </dl>
+    {{if or .Allies .Enemies}}<dl class="facts">
+      {{if .Allies}}<div><dt>With</dt><dd>{{range $i, $r := firstOf 8 .Allies}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div>{{end}}
+      {{if .Enemies}}<div><dt>Against</dt><dd>{{range $i, $r := firstOf 8 .Enemies}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div>{{end}}
+    </dl>{{end}}
+  <div class="ranks">{{range .Ranks}}<div class="rank{{if .Leads}} leads{{end}}">
+    <h3>{{.Name}}</h3>
+    <ul>{{range .Members}}<li{{if .Fate.Gone}} class="gone"{{end}}>{{template "ref" (on $v .)}}{{if .HasLevel}} <b>{{.Level}}</b>{{end}}{{if ne .Label "member"}} <span class="label">{{.Label}}</span>{{end}}{{if .Claim}} <span class="note">claimed</span>{{end}}{{if .Fate.Gone}} <span class="note">dead {{.Fate.When}} ch. {{.Fate.Dead}}</span>{{end}}</li>{{end}}</ul>
+    {{if .More}}<p class="soft">and <a href="/{{$v.Upto}}/characters?faction={{$f.ID}}">{{.More}} more</a></p>{{end}}
+  </div>{{end}}</div>
+    {{if gt $v.Upto 1}}<div class="trace">{{template "presence" .Presence}}{{template "scale" $v.Scale}}</div>{{end}}
+    <p class="ways"><a class="btn btn-gold" href="/{{$v.Upto}}/entities/{{.ID}}">All about {{.Entity.Name}}</a>{{if .Members}}<a href="/{{$v.Upto}}/characters?faction={{.ID}}">Its people as a list</a>{{end}}</p>
+    </div>{{end}}
+  </div></section>
+</div>
+{{else}}<div class="hud paper"><p class="empty">The chapters up to here name no factions.</p></div>{{end}}
+{{end}}{{end}}

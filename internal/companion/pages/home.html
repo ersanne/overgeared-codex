@@ -1,0 +1,57 @@
+{{define "title"}}Chapter {{.Upto}} at a glance{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "home.css"}}"><script src="{{asset "realm.js"}}" defer></script>{{end}}
+{{define "main"}}{{$v := .}}{{with .Home}}
+<header class="opening">
+  <h1><span class="word">Chapter</span> <span class="count" data-number>{{$v.Upto}}</span></h1>
+  {{if .Changed}}<p class="latest-of"><a href="#changed">What just changed</a></p>{{end}}
+</header>
+<div class="below">
+  <section class="hud paper changed" id="changed">
+    <h2>Just changed <span class="soft">{{if lt .From $v.Upto}}chapters {{.From}} to {{$v.Upto}}{{else}}chapter {{$v.Upto}}{{end}}</span></h2>
+    {{if .Changed}}<ul class="changes">{{range .Changed}}{{template "change" (on $v .)}}{{end}}</ul>
+    {{else}}<p class="quiet">Nothing changed in these chapters.</p>{{end}}
+    <p class="onward"><a href="/{{$v.Upto}}/chronicle">The whole chronicle</a></p>
+  </section>
+  <section class="hud paper cast">
+    <h2>The cast so far</h2>
+    {{if .Cast}}
+    <table class="cast-list">
+      <thead><tr><th>Name</th><th class="level">Level</th><th class="on">{{template "scale" $v.Scale}}<span class="sr-only">Appears in</span></th><th class="count">Chapters</th></tr></thead>
+      <tbody>{{range .Cast}}{{template "cast" (on $v .)}}{{end}}</tbody>
+    </table>
+    {{with $v.Timeline}}{{if .Series}}<p class="on-land soft">The land shows {{range $i, $s := .Series}}{{if $i}}, {{end}}{{if .ID}}<a href="/{{$v.Upto}}/entities/{{.ID}}">{{.Name}}</a>{{else}}<span>{{.Name}}</span>{{end}}{{end}}. <a href="/{{$v.Upto}}/follow?back=%2f" data-pick>Choose others</a></p>{{end}}{{end}}
+    <p class="onward"><a href="/{{$v.Upto}}/characters">All characters</a></p>
+    {{else}}<p class="quiet">No characters yet.</p>{{end}}
+  </section>
+  {{if .Fights}}<section class="hud paper fights">
+    <h2>Latest fights</h2>
+    <ul class="fought">{{range .Fights}}<li>{{template "bout" (on $v .)}} {{if gt .Times 1}}<span class="times">{{.Times}}×</span> {{end}}<a class="ch" href="/{{$v.Upto}}/chapters/{{.Chapter}}#event-{{.Event}}">ch. {{if lt .From .Chapter}}{{.From}}–{{end}}{{.Chapter}}</a></li>{{end}}</ul>
+    <p class="onward"><a href="/{{$v.Upto}}/chronicle?show=fights">All fights</a></p>
+  </section>{{end}}
+  {{if .Around}}<section class="hud paper lately">
+    <h2>Also around lately <span class="soft">since chapter {{.Lately}}</span></h2>
+    <ul class="around">{{range .Around}}<li><a class="name" href="/{{$v.Upto}}/entities/{{.ID}}">{{.Entity.Name}}</a>{{template "presence" .Presence}}<span class="soft">{{.Recent}}<span class="sr-only"> of the last chapters</span></span></li>{{end}}</ul>
+    <p class="onward"><a href="/{{$v.Upto}}/characters?sort=lately">More of them</a></p>
+  </section>{{end}}
+  <section class="hud paper world">
+    <h2>The world</h2>
+    {{if .World}}<ul class="doors">{{range .World}}<li data-kind="{{.Kind}}"><a class="door" href="{{.Address}}">{{template "kind-icon" .Kind}}<span class="name">{{template "kinds" .Kind}}</span> <span class="n">{{add (len .Names) .More}}</span></a> <span class="soft">{{range $i, $name := .Names}}{{if $i}}, {{end}}{{$name}}{{end}}</span></li>{{end}}</ul>
+    {{else}}<p class="quiet">Nothing of the world is named up to chapter {{$v.Upto}}.</p>{{end}}
+  </section>
+  {{with .Realm}}<section class="hud paper realm-door">
+    <h2>The realm</h2>
+    <a href="/{{$v.Upto}}/factions?show=realm" aria-label="The realm: the factions and their people on a map">{{template "realm" (on $v .)}}</a>
+    <p class="onward"><a href="/{{$v.Upto}}/factions">The factions and their people</a></p>
+  </section>{{end}}
+</div>
+{{end}}{{end}}
+
+{{define "cast"}}{{$v := .V}}{{with .Item}}{{$c := .}}<tr>
+  <td class="who">
+    <a class="name" href="/{{$v.Upto}}/entities/{{.ID}}">{{.Entity.Name}}</a>{{template "line-mark" (on $v .ID)}}
+    {{if .Class.Text}}<span class="class">{{template "ref" (on $v .Class)}}{{if .ClassClaim}} (only characters say so){{end}}</span>{{end}}
+  </td>
+  <td class="level">{{if not .Level}}<span class="unstated">not stated</span>{{else}}<a class="{{if .Level.Value.Claim}}claimed {{end}}{{if le (len .Level.Value.Value) 5}}big{{else}}worded{{end}}" href="/{{$v.Upto}}/chapters/{{.Level.Value.Chapter}}#event-{{.Level.Value.Event}}" title="{{if .Level.Value.Claim}}a character says so, {{end}}stated in chapter {{.Level.Value.Chapter}}"{{if .HasExact}} data-level="{{.Exact}}" data-level-of="{{.ID}}"{{end}}>{{.Level.Value.Value}}</a>{{end}}</td>
+  <td class="on">{{template "presence" .Presence}}</td>
+  <td class="count" title="first in chapter {{.Entity.First}}, last in chapter {{.Entity.Last}}">{{.Entity.Chapters}}</td>
+</tr>{{end}}{{end}}

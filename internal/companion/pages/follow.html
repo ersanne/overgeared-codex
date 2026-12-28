@@ -1,0 +1,29 @@
+{{define "title"}}Characters on the timeline{{end}}
+{{define "main"}}{{$v := .}}{{with .Whom}}{{$w := .}}
+<header class="page-head">{{template "icon" "road"}}<h1>Whose levels the land shows</h1></header>
+<div class="whom-page hud">
+{{if .People}}
+<form class="whom" action="/follow" method="post" data-whom data-most="{{.Most}}">
+  <input type="hidden" name="view" value="{{$v.Upto}}">
+  <input type="hidden" name="page" value="{{.Back}}">
+  <input type="hidden" name="set" value="1">
+  <p class="hint">Up to {{.Most}} characters of whom a level is stated. <span data-count aria-live="polite"></span></p>
+  <div class="chips" role="group" aria-label="Take them all at once">
+    <button name="by" value="presence" data-by>Most present</button>
+    <button name="by" value="level" data-by>Highest level</button>
+    <button name="by" value="lately" data-by>Around lately</button>
+  </div>
+  <input class="whom-search" type="text" placeholder="Name, class or faction" aria-label="Find a character" autocomplete="off" spellcheck="false" data-find hidden>
+  <ol class="whom-list">{{range .People}}
+    <li data-search="{{.Search}}"><label class="{{.Line}}"><input type="checkbox" name="who" value="{{.ID}}"{{if .Line}} checked{{end}}>
+      <span class="whom-name">{{.Name}}</span>
+      <span class="whom-is">{{.Class}}{{if and .Class .Side}}, {{end}}{{.Side}}</span>
+      <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="{{.Path}}"/></svg>
+      <b>{{.Level}}</b></label></li>{{end}}
+  </ol>
+  <p class="empty" data-nobody hidden>Nobody with a stated level matches.</p>
+  <p class="whom-foot" data-send><button class="btn-gold">Draw their levels</button> <a href="/{{$v.Upto}}{{.Back}}">Back</a></p>
+</form>
+{{else}}<p class="empty">No level is stated yet, so there is nobody to draw.</p>{{end}}
+</div>
+{{end}}{{end}}

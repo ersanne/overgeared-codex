@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07181a">
+<title>{{block "title" .}}Overgeared Codex{{end}}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{asset "base.css"}}">
+<link rel="stylesheet" href="{{asset "land.css"}}">
+{{block "styles" .}}{{end}}
+<script src="{{asset "glide.js"}}"></script>
+<script src="{{asset "filter.js"}}" defer></script>
+<script src="{{asset "lookup.js"}}" defer></script>
+<script src="{{asset "timeline.js"}}" defer></script>
+<script src="{{asset "keys.js"}}" defer></script>
+<script src="{{asset "reveal.js"}}" defer></script>
+</head>
+{{$land := .Land}}<body class="at-{{$land.Scene}}{{if $land.Light}} light{{end}}">
+<a class="skip" href="#content">Skip to the content</a>
+{{template "icons"}}
+{{template "sky" $land}}
+<header class="top">
+  <a class="brand" href="{{if .Upto}}/{{.Upto}}{{else}}/{{end}}"{{if and .Upto .Home}} aria-current="page"{{end}}>Overgeared Codex</a>
+  {{if .Upto}}
+  {{with .Timeline}}{{template "bookmark" (on $ .)}}{{end}}
+  <form action="/{{.Upto}}/entities" class="lookup" role="search" data-upto="{{.Upto}}">
+    {{template "icon" "lens"}}
+    <input name="q" type="search" value="{{.Query}}" placeholder="Look up a name" aria-label="Look up a name" autocomplete="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd>
+  </form>
+  {{end}}
+</header>
+{{if .Upto}}{{with .Timeline}}{{template "timeline" (on $ $land)}}{{end}}{{end}}
+<main id="content">
+{{if and .Upto (gt .Upto .Last)}}<p class="notice">The results reach chapter {{.Last}}. Nothing is known about later ones.</p>{{end}}
+{{template "main" .}}
+{{if .Upto}}{{with .Missing}}<p class="notice after">Without results: {{plural (len .) "chapter" "chapters"}} up to here{{if le (len .) 20}} ({{range $i, $n := .}}{{if $i}}, {{end}}{{$n}}{{end}}){{end}}.</p>{{end}}{{end}}
+</main>
+{{if .Upto}}
+<nav class="menu" aria-label="Sections">
+  <a href="/{{.Upto}}/characters"{{if eq .Section "characters"}} aria-current="page"{{end}}>{{template "icon" "helm"}}<span>Characters</span> <kbd aria-hidden="true">1</kbd></a>
+  <a href="/{{.Upto}}/factions"{{if eq .Section "factions"}} aria-current="page"{{end}}>{{template "icon" "shield"}}<span>Factions</span> <kbd aria-hidden="true">2</kbd></a>
+  <a href="/{{.Upto}}/armory"{{if eq .Section "armory"}} aria-current="page"{{end}}>{{template "icon" "sword"}}<span>Armory</span> <kbd aria-hidden="true">3</kbd></a>
+  <a href="/{{.Upto}}/chronicle"{{if eq .Section "chronicle"}} aria-current="page"{{end}}>{{template "icon" "scroll"}}<span>Chronicle</span> <kbd aria-hidden="true">4</kbd></a>
+  <a href="/{{.Upto}}/compare"{{if eq .Section "compare"}} aria-current="page"{{end}}>{{template "icon" "scales"}}<span>Compare</span> <kbd aria-hidden="true">5</kbd></a>
+  <button type="button" class="menu-more" popovertarget="further">{{template "icon" "book"}}<span>More</span></button>
+  <div class="further" id="further" popover>
+    <a href="/{{.Upto}}/entities"{{if eq .Section "entities"}} aria-current="page"{{end}}>Index</a>
+    <a href="/{{.Upto}}/chapters/{{.Upto}}"{{if eq .Section "chapters"}} aria-current="page"{{end}}>Chapters</a>
+    {{if .Editable}}<a href="/{{.Upto}}/flagged"{{if eq .Section "flagged"}} aria-current="page"{{end}}>Flagged</a>
+    <a href="/{{.Upto}}/corrections"{{if eq .Section "corrections"}} aria-current="page"{{end}}>Corrections</a>{{end}}
+  </div>
+</nav>
+{{end}}
+</body>
+</html>
+
+{{/* The icons are drawn for the codex: lines of one weight on a grid of 24. */}}
+{{define "icon"}}<svg class="i" width="24" height="24" aria-hidden="true"><use href="#{{.}}"/></svg>{{end}}
+
+{{define "icons"}}<svg class="icons" width="0" height="0" aria-hidden="true"><defs>
+<symbol id="helm" viewBox="0 0 24 24"><path d="M5 21V11a7 7 0 0 1 14 0v10l-4-1.5V13H9v6.5zM12 4V1.5M12 13v7M5 11h4M15 11h4"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2.5c3 1.8 5.5 2.3 8 2.3 0 8-2.5 13.5-8 16.7C6.5 18.3 4 12.8 4 4.8c2.5 0 5-.5 8-2.3zM12 2.5v19M4.5 10.5h15"/></symbol>
+<symbol id="sword" viewBox="0 0 24 24"><path d="M20.5 3.5 9.5 14.5M20.5 3.5l-4.5.6L7.6 12.5l3.9 3.9 8.4-8.4zM5.5 11.5l7 7M8 16l-4 4M3 19l2 2"/></symbol>
+<symbol id="scroll" viewBox="0 0 24 24"><path d="M7 3.5h11.5a2 2 0 0 1 2 2V8H17V18.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V16H13v2.5a2 2 0 0 0 2 2M7 3.5a2 2 0 0 0-2 2V16M17 8V5.5M8.5 8h5M8.5 11.5h5"/></symbol>
+<symbol id="scales" viewBox="0 0 24 24"><path d="M12 3v18M7.5 21h9M4 6.5 12 5l8 1.5M4 6.5 1.5 14h5zM20 6.5 17.5 14h5zM1.5 14a2.5 2.5 0 0 0 5 0M17.5 14a2.5 2.5 0 0 0 5 0"/></symbol>
+<symbol id="crown" viewBox="0 0 24 24"><path d="M3.5 8l4 4.5L12 5l4.5 7.5 4-4.5-1.8 10.5H5.3zM5.5 21h13"/></symbol>
+<symbol id="rune" viewBox="0 0 24 24"><path d="M12 2l7.5 10L12 22 4.5 12zM12 7v10M12 10l3-2M12 13.5l3-2"/></symbol>
+<symbol id="hammer" viewBox="0 0 24 24"><path d="M6 4h10l3 3v2.5H6zM10.5 9.5h3V21h-3zM6 4v5.5M3.5 5.5v2.5H6"/></symbol>
+<symbol id="banner" viewBox="0 0 24 24"><path d="M5 22V2M5 3.5h14l-3.5 5 3.5 5H5"/></symbol>
+<symbol id="keep" viewBox="0 0 24 24"><path d="M4 21V9h3V6.5H5V3h2v1.5h2V3h2v1.5h2V3h2v1.5h2V3h2v3.5h-2V9h3v12zM10 21v-4.5a2 2 0 0 1 4 0V21M7 9h10"/></symbol>
+<symbol id="skull" viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-8 8c0 3 1.5 4.8 3.5 6v3.5h9V17c2-1.2 3.5-3 3.5-6a8 8 0 0 0-8-8zM8 11.5h2.5M13.5 11.5H16M12 14l-1 2h2zM10.5 20.5v-2M13.5 20.5v-2"/></symbol>
+<symbol id="knot" viewBox="0 0 24 24"><path d="M9 12a4.5 4.5 0 1 1 3-4.2M15 12a4.5 4.5 0 1 1-3 4.2M12 7.8v8.4"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/></symbol>
+<symbol id="road" viewBox="0 0 24 24"><path d="M2 21V15h4v-4h4V7h5v4h3v4h4v6zM15 7V2l4 1.5L15 5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-1.7-5-2.3-9-2v14.5c4-.3 7 .3 9 2 2-1.7 5-2.3 9-2V4c-4-.3-7 .3-9 2zM12 6v14.5"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.6 6.9L21.5 12l-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6z"/></symbol>
+</defs></svg>{{end}}
+
+{{/* The name of the icon of a kind. */}}
+{{define "kind-icon"}}{{if eq . "character"}}{{template "icon" "helm"}}{{else if eq . "monster"}}{{template "icon" "skull"}}{{else if eq . "faction"}}{{template "icon" "banner"}}{{else if eq . "place"}}{{template "icon" "keep"}}{{else if eq . "quest"}}{{template "icon" "scroll"}}{{else if eq . "class"}}{{template "icon" "hammer"}}{{else if eq . "title"}}{{template "icon" "crown"}}{{else if eq . "skill"}}{{template "icon" "rune"}}{{else if eq . "item"}}{{template "icon" "sword"}}{{else}}{{template "icon" "star"}}{{end}}{{end}}
+
+{{/* The sky of a page. The one of the day lies over the one of the night. */}}
+{{define "sky"}}<div class="sky" aria-hidden="true">
+  <svg class="daylight" data-day opacity="{{.Day}}"></svg>
+  <svg class="stars" data-dark opacity="{{.Dark}}"></svg>
+  {{if eq .Scene "gate"}}<div class="peaks far"></div><div class="peaks near"></div><div class="keep"></div>{{end}}
+</div>{{end}}
+
+{{/* The chapter of the page with what moves it and the bookmark. */}}
+{{define "bookmark"}}{{$v := .V}}{{with .Item}}<div class="where-at">
+  <button type="button" class="bm-toggle" popovertarget="bookmark-controls">Chapter <b data-number>{{.View}}</b></button>
+  {{if lt .View .To}}<a class="to-bookmark" href="/{{.To}}{{$v.Page}}">Back to chapter {{.To}}, where you are</a>{{end}}
+  <div class="controls hud" id="bookmark-controls" popover>
+    <p class="read-line">You have read to chapter {{.To}}.</p>
+    <form action="/bookmark" method="post" class="advance">
+      <input type="hidden" name="chapter" value="{{add .To 1}}">
+      <input type="hidden" name="page" value="{{$v.Page}}">
+      <button class="btn-gold">I have read chapter {{add .To 1}}</button>
+    </form>
+    <form action="/go" class="jump">
+      <label for="view">Show chapter</label>
+      <input id="view" name="view" type="number" min="1" max="{{.To}}" value="{{.View}}" required>
+      <input type="hidden" name="page" value="{{$v.Page}}">
+      <button>Show</button>
+    </form>
+    <form action="/bookmark" method="post" class="move">
+      <label for="bookmark">Move the bookmark to</label>
+      <input id="bookmark" name="chapter" type="number" min="1" value="{{.To}}" required>
+      <input type="hidden" name="page" value="{{$v.Page}}">
+      <button>Set</button>
+    </form>
+    {{if ne $v.Section "follow"}}<a class="pick" href="/{{$v.Upto}}/follow?back={{$v.Page}}" data-pick>Choose whose levels the land shows</a>{{end}}
+  </div>
+</div>{{end}}{{end}}
+
+{{/* The land: every chapter it shows is one the reader has read. The ridges
+     are in a stretched drawing, and what must not be stretched is placed by
+     shares of the width and the height. */}}
+{{define "timeline"}}{{$v := .V}}{{with .Item}}{{$l := .}}
+<section class="timeline land" aria-label="Timeline" data-from="{{.From}}" data-to="{{.To}}" data-view="{{.View}}" data-max="{{.Max}}" data-page="{{$v.Page}}"{{if .Own}} data-own{{end}}>
+  <svg class="sunway" aria-hidden="true"><defs><radialGradient id="halo"><stop offset=".2"/><stop offset="1"/></radialGradient></defs><svg data-sun x="{{.At}}%" y="{{.SunY}}%" overflow="visible"><circle class="halo"/><circle class="sun"/></svg></svg>
+  <div class="peaks far"></div><div class="peaks near"></div><div class="keep"></div>
+  <div class="terrain" data-plot data-top="{{$l.Top}}">
+    {{template "ridges" (on $v .)}}
+    <p class="flag-says" data-when hidden></p>
+  </div>
+  <svg class="miles" height="26" role="group" aria-label="Chapters">{{range .Numbers}}<svg x="{{.X}}%"{{if .Few}} class="few"{{end}} overflow="visible"><path d="M0 0v6"/><text y="19">{{.Chapter}}</text></svg>{{end}}</svg>
+  {{/* The chart in words, for screen readers and keyboards. */}}
+  <div class="timeline-data">
+    <p>Chapter {{.View}} of {{.From}} to {{.To}}.{{with .Missing}} <span class="missing" data-chapters="{{range $i, $n := .}}{{if $i}} {{end}}{{$n}}{{end}}">{{plural (len .) "chapter" "chapters"}} without results.</span>{{end}}</p>
+    {{range .Series}}{{template "series" (on $v .)}}{{end}}
+    <details class="activity"><summary>Events per chapter</summary>
+      <ol>{{range $i, $n := .Activity}}<li data-chapter="{{add $i 1}}" data-events="{{$n}}">ch. {{add $i 1}}: {{$n}}</li>{{end}}</ol>
+    </details>
+  </div>
+</section>
+{{end}}{{end}}
+
+{{define "ridges"}}{{$v := .V}}{{with .Item}}{{$l := .}}<svg class="ridges" width="100%" height="100%" role="group" aria-label="Levels by chapter">
+  <defs>
+    {{range .Backs}}<linearGradient id="tone{{.Tone}}" class="tone t{{.Tone}}" x2="0" y2="1"><stop/><stop offset="1"/></linearGradient>{{end}}
+    <linearGradient id="rock" x2="0" y2="1"><stop/><stop offset="1"/></linearGradient>
+    <linearGradient id="fall" x2="0" y2="1"><stop/><stop offset="1"/></linearGradient>
+    {{with .Hero}}<clipPath id="within"><path d="{{.Area}}"/></clipPath>{{end}}
+    <clipPath id="read"><rect data-read x="0" y="-20" width="{{.Cursor}}" height="1040"/></clipPath>
+  </defs>
+  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" width="100%" height="100%" overflow="visible">
+    {{range .Backs}}<path class="back" opacity="{{$l.Haze}}" fill="url(#tone{{.Tone}})" d="{{.Area}}"/>{{end}}
+    {{with .Hero}}<path class="rock" fill="url(#rock)" d="{{.Area}}"/>
+    <g clip-path="url(#within)"><g class="unlit">{{range $l.Falls}}<rect class="fall f{{.Shade}}" x="{{.X}}" y="{{.Y}}" width="{{.Width}}" height="{{.Height}}"/>{{end}}</g>
+    <g clip-path="url(#read)" class="lit">{{range $l.Falls}}<rect class="fall f{{.Shade}}" x="{{.X}}" y="{{.Y}}" width="{{.Width}}" height="{{.Height}}"/>{{end}}</g></g>
+    <path class="edge ahead" d="{{.Path}}"/><path class="edge" clip-path="url(#read)" d="{{.Path}}" data-edge/>{{end}}
+    {{range .Gaps}}<rect class="gap-mark" x="{{.X}}" y="988" width="{{.Width}}" height="12"/>{{end}}
+  </svg>
+  {{range .Backs}}{{if .Named}}<svg x="{{.NameX}}%" y="{{.NameY}}%" overflow="visible">{{if .ID}}<a href="/{{$v.Upto}}/entities/{{.ID}}">{{end}}<text class="back-name t{{.Tone}}" y="31" text-anchor="middle">{{.Name}} <tspan class="back-level">{{.NameLevel}}</tspan></text>{{if .ID}}</a>{{end}}</svg>{{end}}{{end}}
+  {{range .Marks}}<svg class="post" x="{{.X}}%" y="{{.Y}}%" overflow="visible">{{if .Linked}}<a href="/{{$v.Upto}}/chapters/{{.Chapter}}#event-{{.Event}}">{{end}}<path d="M0-4l4 4-4 4-4-4z"/><text x="10" y="26"><tspan class="post-level">{{.Level}}</tspan> <tspan class="post-chapter">ch. {{.Chapter}}</tspan></text>{{if .Linked}}</a>{{end}}</svg>{{end}}
+  {{if ge .Page 0.0}}<svg class="page-mark" x="{{.Page}}%" y="100%" overflow="visible"><path d="M0 0v-40"/><text y="-46" text-anchor="{{if gt .Page 50.0}}end{{else}}start{{end}}">this page: {{$v.Chapter.Number}}</text></svg>{{end}}
+  <svg class="ghost" data-ghost overflow="visible" hidden><path d="M0 0V2000"/></svg>
+  <svg class="banner-pole" data-flag x="{{.At}}%" y="{{.Top}}%" overflow="visible"><g class="flag"><path class="pole" d="M0 3V-80"/><path class="tip" d="M0-83l3 3-3 3-3-3z"/><g class="cloth"><path class="field-red" d="M1.5-75h50L39-61l12.5 14H1.5z"/><path class="trim" d="M1.5-72h43M1.5-50h43"/><path class="charge" d="M19-68l7 7-7 7-7-7z"/></g></g>
+  {{if and .Number (or (eq .Scene "home") (eq .Scene "person") (eq .Scene "thing"))}}<g class="summit{{if .Low}} above{{end}}{{if .Past}} past{{end}}" data-summit>{{if .WordID}}<a href="/{{$v.Upto}}/entities/{{.WordID}}">{{end}}<text class="summit-name" y="28">{{.Word}}</text><text class="summit-level" y="104"{{if .Live}} data-level-now{{end}}>{{.Number}}</text>{{if .WordID}}</a>{{end}}</g>{{end}}</svg>
+</svg>{{end}}{{end}}
+
+{{/* The names of the lines with their levels at the chapter shown. */}}
+{{define "legend"}}{{$v := .V}}<ul class="legend">{{range .Item}}<li class="{{.Class}}"{{if not .Stated}} hidden{{end}}>{{if .ID}}<a href="/{{$v.Upto}}/entities/{{.ID}}">{{.Name}}</a>{{else}}<span>{{.Name}}</span>{{end}} <b>{{.Level}}</b></li>{{end}}</ul>{{end}}
+
+{{define "series"}}{{$v := .V}}{{with .Item}}<details class="series" data-series="{{.Name}}" data-follows="{{.Follow}}" data-id="{{.ID}}"><summary>{{.Name}}: levels</summary>
+  {{if .ID}}<p><a href="/{{$v.Upto}}/entities/{{.ID}}">{{.Name}}</a></p>{{end}}
+  {{template "levels" (on $v .Points)}}
+</details>{{end}}{{end}}
+
+{{define "point"}}{{if le .Item.Chapter .V.Upto}}<a class="ch" href="/{{.V.Upto}}/chapters/{{.Item.Chapter}}#event-{{.Item.Event}}">ch. {{.Item.Chapter}}</a>{{else}}<a class="ch" href="/go?view={{.Item.Chapter}}&amp;page=/chapters/{{.Item.Chapter}}">ch. {{.Item.Chapter}}</a>{{end}}{{end}}
+
+{{define "ref"}}{{with .Item}}{{if .ID}}<a href="/{{$.V.Upto}}/entities/{{.ID}}">{{.Text}}</a>{{else}}<span class="unlinked" title="no entity of its own: the chapter gives no name, or the name is not in the chapter">{{.Text}}</span>{{end}}{{if .Known}} <span class="soft">= {{.Known}}</span>{{end}}{{end}}{{end}}
+
+{{define "ch"}}<a class="ch" href="/{{.V.Upto}}/chapters/{{.Item}}">ch. {{.Item}}</a>{{end}}
+
+{{define "problems"}}{{range .}}<span class="tag flag">{{.}}</span>{{end}}{{end}}
+
+{{/* One recorded statement. Narration about the present is the usual case
+     and carries no tag; a system message and a claim are always marked. */}}
+{{define "event"}}{{$v := .V}}{{with .Item}}
+<article class="event{{if .Problems}} flagged{{end}}" id="event-{{.ID}}">
+  <div class="cols">
+    <p class="type">{{.Type}}</p>
+    <div class="told">
+      <p class="head">
+        <span class="who">{{template "ref" (on $v .SubjectRef)}}{{if .Object}} <svg class="to" viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><path d="M0 4h15M11.5 .5L15 4l-3.5 3.5" fill="none" stroke="currentColor"/></svg><span class="sr-only">to</span> {{template "ref" (on $v .ObjectRef)}}{{end}}{{if .Owner}} <span class="soft">as {{template "ref" (on $v .OwnerRef)}} has it</span>{{end}}{{with .Label}} <span class="label">{{.}}</span>{{end}}</span>
+        {{with .Tie}}<span class="tag turn">{{.}}</span>{{end}}
+        {{if eq .Source "system"}}<span class="tag source-system">system</span>{{else if eq .Source "speech"}}{{if .Speaker}}<span class="tag source-speech">says</span> <span class="speaker">{{template "ref" (on $v .SpeakerRef)}}</span>{{else}}<span class="tag source-speech">a character says so</span>{{end}}{{end}}
+        {{if ne .Time "now"}}<span class="tag time-{{.Time}}">{{.Time}}</span>{{end}}
+        {{if .Temporary}}<span class="tag temporary">temporary: {{.Temporary}}</span>{{end}}
+        {{if .Corrected}}<span class="tag corrected">corrected</span>{{end}}
+        {{if $v.Editable}}<a class="fix" href="/{{$v.Upto}}/edit/event?id={{.ID}}">Correct</a>{{end}}
+      </p>
+      {{if .Problems}}<p class="problems">{{template "problems" .Problems}}</p>{{end}}
+      {{if .Values}}<ul class="values">{{range .Values}}<li><span class="soft">{{.Attribute}}</span> <b>{{.Value}}</b>{{with .Word}} <span class="change">{{.}}</span>{{end}}</li>{{end}}</ul>{{end}}
+      {{with .Summary}}<p class="summary">{{.}}</p>{{end}}
+    </div>
+    {{if .Evidence}}<blockquote>{{.Evidence}}</blockquote>{{else if not $v.Quoteless}}<p class="soft unquoted">No quote was given.</p>{{end}}
+  </div>
+</article>
+{{end}}{{end}}
+
+{{/* Names as chapters list them. Outside a chapter's own page each says what
+     kind of thing it is; there they are grouped by kind. */}}
+{{define "listed"}}{{$v := .V}}<ul class="listed">{{range .Item}}<li{{if .Problems}} class="flagged"{{end}}>
+  {{if not $v.Chapter}}<span class="type">{{.Kind}}</span>{{end}} {{template "ref" (on $v .Ref)}}{{if not .Named}} <span class="tag">unnamed</span>{{end}}{{if .Corrected}} <span class="tag corrected">corrected</span>{{end}}{{if $v.Editable}} <a class="fix" href="/{{$v.Upto}}/edit/entity?id={{.ID}}">Correct</a>{{end}}
+  {{if .Aliases}}<span class="soft also-known">also {{range $i, $a := .Aliases}}{{if $i}}, {{end}}{{$a}}{{end}}</span>{{end}}
+  {{if .Problems}}<span class="problems">{{template "problems" .Problems}}</span>{{end}}
+  {{if .Description}}<span class="latest">{{.Description}}</span>{{end}}</li>{{end}}</ul>{{end}}
+
+{{define "links"}}{{$v := .V}}<ul class="links">{{range .Item}}<li>{{template "ref" (on $v ($v.Link .To))}}{{with .Label}} <span class="label">{{.}}</span>{{end}}
+  <span class="range soft">{{if eq .First .Last}}ch. {{.Last}}{{else}}ch. {{.First}}–{{.Last}}, {{.Count}}×{{end}}</span>
+  {{with .Latest.Values}}<span class="vals">{{range .}}<span class="value">{{.Attribute}} <b>{{.Value}}</b></span> {{end}}</span>{{end}}
+  {{with .Ended}}<span class="tag turn">{{if eq . "loses"}}lost{{else if eq . "completes"}}completed{{else}}failed{{end}}</span>{{end}}
+  {{if .Claim}}<span class="tag source-speech">only characters say so</span>{{end}}
+  {{with .Latest.Summary}}<span class="latest">{{.}}</span>{{end}}</li>{{end}}</ul>{{end}}
+
+{{define "edit-foot"}}{{$v := .V}}{{with $v.Edit}}<label>Note, for you <input name="note" value="{{.Note}}" autocomplete="off"></label>
+  <p class="actions"><button name="do" value="save">Save</button>
+    {{if .ID}}<button name="do" value="remove" formnovalidate>Take the {{$.Item}} out</button>{{end}}
+    <a class="cancel" href="/{{$v.Upto}}/chapters/{{.Chapter}}{{if and .ID (eq $.Item "event")}}#event-{{.ID}}{{end}}">Cancel</a></p>
+  {{if .Corrected}}<p class="hint">This is a correction. To go back to what was extracted, undo it on the page of <a href="/{{$v.Upto}}/corrections">corrections</a>.</p>{{end}}{{end}}{{end}}
+
+{{define "choices"}}{{$is := .Is}}{{range .From}}<option{{if eq . $is}} selected{{end}}>{{.}}</option>{{end}}{{end}}
+
+{{define "levels"}}{{$v := .V}}<ol class="points">{{range .Item}}<li data-chapter="{{.Chapter}}" data-level="{{.Level}}">level <b>{{.Level}}</b> {{template "point" (on $v .)}}</li>{{end}}</ol>{{end}}
+
+{{/* Where something appears: a cell for every stretch of chapters. */}}
+{{define "presence"}}<svg class="presence" viewBox="0 0 {{.Width}} 1" preserveAspectRatio="none" role="img" aria-label="{{.Said}}"><title>{{.Said}}</title>{{range .Shades}}<path class="{{.Class}}" d="{{.Path}}"/>{{end}}</svg>{{end}}
+
+{{define "scale"}}<svg class="scale" width="100%" height="16" aria-hidden="true">{{range .}}<text x="{{.X}}%" y="12" text-anchor="{{.Anchor}}">{{.Chapter}}</text>{{end}}</svg>{{end}}
+
+{{define "balance"}}<svg class="balance" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="won" x="0" y="0" width="{{.WonShare}}" height="8"/><rect class="lost" x="{{.WonShare}}" y="0" width="{{.LostShare}}" height="8"/></svg>{{end}}
+
+{{/* The map of the factions. The small one is a single link. realm.js finds the
+     ends of a line by the order of the nodes. */}}
+{{define "realm"}}{{$v := .V}}{{with .Item}}{{$small := .Small}}
+<svg class="realm{{if $small}} small{{end}}" viewBox="0 0 {{.W}} {{.H}}" data-realm data-w="{{.W}}" data-h="{{.H}}" role="{{if $small}}img{{else}}group{{end}}" aria-label="Map of the factions{{if not $small}} and their people{{end}}">
+  {{range .Ties}}<path class="tie-in" data-a="{{.A}}" data-b="{{.B}}" d="{{.Path}}"/>{{end}}
+  {{range .Bonds}}<path class="bond {{.Class}}" data-a="{{.A}}" data-b="{{.B}}" d="{{.Path}}"/>{{end}}
+  {{range .Nodes}}{{if .House}}{{if $small}}<g{{else}}<a href="/{{$v.Upto}}/entities/{{.ID}}"{{end}} class="house{{if .Quiet}} quiet{{end}}" data-node="{{.R}}" data-house="{{.ID}}" transform="translate({{.X}} {{.Y}})"><title>{{.Text}}, {{plural .People "person" "people"}}</title><path d="M0 -{{.R}}l{{.R}} {{.R}}-{{.R}} {{.R}}-{{.R}} -{{.R}}z"/><text class="house-name" y="{{.NameY}}" text-anchor="middle">{{.Text}}</text>{{if not $small}}<text class="house-size" y="5" text-anchor="middle">{{.People}}</text></a>{{else}}</g>{{end}}
+  {{else}}{{if $small}}<g{{else}}<a href="/{{$v.Upto}}/entities/{{.ID}}" tabindex="-1"{{end}} class="person{{if .Shared}} shared{{end}}{{if .Quiet}} quiet{{end}}" data-node="{{.R}}" transform="translate({{.X}} {{.Y}})">{{if not $small}}<title>{{.Text}}, in {{plural .Chapters "chapter" "chapters"}}</title>{{end}}<path d="M0 -{{.R}}l{{.R}} {{.R}}-{{.R}} {{.R}}-{{.R}} -{{.R}}z"/>{{if not $small}}<text x="{{.TextX}}" y="{{.TextY}}" text-anchor="{{.Anchor}}">{{.Short}}</text></a>{{else}}</g>{{end}}
+  {{end}}{{end}}
+</svg>
+{{end}}{{end}}
+
+{{define "follow"}}<form class="follow" action="/follow" method="post" data-live><input type="hidden" name="view" value="{{.V.Upto}}"><input type="hidden" name="page" value="{{.V.Page}}"><input type="hidden" name="who" value="{{.Item.ID}}">{{if .Item.On}}<input type="hidden" name="off" value="1">{{end}}<button{{if .Item.On}} class="on"{{end}}>{{if .Item.On}}Unfollow{{else}}Follow{{end}}</button></form>{{end}}
+
+{{/* The mark of a character whose line the timeline draws. It is written for
+     everybody, so that timeline.js can set it when the choice changes. */}}
+{{define "line-mark"}}{{$line := ""}}{{$id := .Item}}{{with .V.Timeline}}{{range $i, $s := .Series}}{{if eq $s.ID $id}}{{$line = add $i 1}}{{end}}{{end}}{{end}}<span class="dm{{if $line}} s{{$line}}{{end}}" data-live title="on the timeline"{{if not $line}} hidden{{end}}></span>{{end}}
+
+{{/* A fight, the winner first. In the chronicle the word between the two leads
+     to the source. */}}
+{{define "bout"}}{{$v := .V}}{{$e := .Item}}{{with .Item.Fight}}<p class="bout {{.Outcome}}"><span class="one">{{template "ref" (on $v .First)}}</span> {{if $v.Chronicle}}<a class="how" href="/{{$v.Upto}}/chapters/{{$e.Chapter}}#event-{{$e.Event}}" title="Go to the source">{{template "how" .Outcome}}</a>{{else}}<span class="how">{{template "how" .Outcome}}</span>{{end}} <span class="two">{{template "ref" (on $v .Second)}}</span></p>{{end}}{{end}}
+
+{{define "how"}}{{if eq . "won"}}beats{{else if eq . "draw"}}draws with{{else}}fights{{end}}{{end}}
+
+{{/* The parts of a page, of which one is shown. */}}
+{{define "parts"}}<nav class="parts" aria-label="Parts of this page">{{range .}}<a href="{{.Address}}"{{if .On}} aria-current="page"{{end}}>{{.Label}}</a>{{end}}</nav>{{end}}
+
+{{define "change"}}{{$v := .V}}{{with .Item}}<li class="change-entry">
+  <p class="said">{{if eq .Kind "new name"}}New name: <a class="subject" href="/{{$v.Upto}}/entities/{{.Subject.ID}}">{{.Subject.Text}}</a>, {{.Of}}{{else}}{{range .Said}}{{if .ID}}<a class="subject" href="/{{$v.Upto}}/entities/{{.ID}}">{{.Text}}</a>{{else}}{{.Text}}{{end}}{{end}}{{end}}</p>
+  {{if not $v.Chapter}}<a class="ch when" href="/{{$v.Upto}}/chapters/{{.Chapter}}{{if .Event}}#event-{{.Event}}{{end}}">ch. {{.Chapter}}</a>{{else if .Event}}<a class="ch when" href="#event-{{.Event}}">source</a>{{end}}
+  {{if eq .Kind "new name"}}{{with .Summary}}<p class="also-said">{{.}}</p>{{end}}{{else if or .Unnamed .Unsaid .Claim}}<p class="also-said">
+    {{if .Unnamed}}<span>{{template "ref" (on $v .Subject)}}</span>{{end}}
+    {{range firstOf 4 .Unsaid}}<span>{{.Attribute}} <b>{{.Value}}</b>{{with .Word}} {{.}}{{end}}</span>{{end}}{{if gt (len .Unsaid) 4}}<span>and {{add (len .Unsaid) -4}} more</span>{{end}}
+    {{if .Claim}}<span class="tag source-speech">a character says so</span>{{end}}</p>{{end}}
+</li>{{end}}{{end}}
+
+{{define "kinds"}}{{if eq . "faction"}}Factions{{else if eq . "place"}}Places{{else if eq . "quest"}}Quests{{else if eq . "item"}}Items{{else if eq . "skill"}}Skills{{else if eq . "title"}}Titles{{else if eq . "class"}}Classes{{else}}Monsters{{end}}{{end}}
+
+{{define "part-icon"}}{{if eq . "life"}}{{template "icon" "road"}}{{else if eq . "values"}}{{template "icon" "rune"}}{{else if eq . "has"}}{{template "icon" "sword"}}{{else if eq . "ties"}}{{template "icon" "knot"}}{{else if eq . "events"}}{{template "icon" "scroll"}}{{else if eq . "realm"}}{{template "icon" "keep"}}{{else if eq . "arms"}}{{template "icon" "road"}}{{else}}{{template "icon" "star"}}{{end}}{{end}}
+
+{{/* What is asked first about a thing or somebody. */}}
+{{define "facts"}}{{$v := .V}}{{with .Item}}{{if or .Facts .Record .Telling}}<dl class="facts">{{range .Facts}}<div><dt>{{.Name}}</dt><dd>{{range $i, $r := .Links}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}{{.Text}}{{with .Note}} <span class="label">{{.}}</span>{{end}}{{if .Claim}} <span class="tag source-speech">only characters say so</span>{{end}}</dd></div>{{end}}
+    {{with .Record}}<div><dt>Fights</dt><dd><a href="{{.Address}}"><b>{{.Won}}</b> won, <b>{{.Lost}}</b> lost</a></dd></div>{{end}}
+    {{range .Telling}}<div><dt>{{.Attribute}}</dt><dd>{{.Value.Value}}{{if .Value.Effect}} <span class="change">effect</span>{{end}} <a class="ch" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}">ch. {{.Value.Chapter}}</a></dd></div>{{end}}</dl>{{end}}{{end}}{{end}}
+
+{{define "names"}}{{$v := .V}}{{range $i, $a := .Item}}{{if $i}}, {{end}}<b>{{$a.Text}}</b> <span class="soft">(from {{template "ch" (on $v $a.First)}})</span>{{end}}{{end}}
+
+{{define "notes"}}{{if .Changes}}<span class="since">since then: {{if gt (len .Changes) 3}}… {{end}}{{range $i, $s := tail 3 .Changes}}{{if $i}}, {{end}}{{$s.Value}} (ch. {{$s.Chapter}}){{end}}{{with .Total}}, adds up to <b>{{.}}</b>{{end}}</span>{{end}}
+{{if .Also}}<span class="also">also stated: {{range $i, $s := .Also}}{{if $i}}, {{end}}{{$s.Value}} ({{if $s.Claim}}speech, {{end}}ch. {{$s.Chapter}}){{end}}</span>{{end}}{{end}}
+
+{{/* Who or what it is, in one sentence. */}}
+{{define "who"}}{{$v := .V}}{{with .Item}}{{if .Intro}}{{with .Intro}}<p class="intro">{{if .Class.Text}}{{template "ref" (on $v .Class)}}{{end}}{{if .Side.Text}}{{if .Class.Text}}, {{end}}{{with .Role}}{{.}} of{{else}}with{{end}} {{.Article}}{{template "ref" (on $v .Side)}}{{end}}</p>{{end}}{{else if .About.Text}}<p class="intro">{{.About.Text}} {{template "ch" (on $v .About.Chapter)}}</p>{{end}}{{end}}{{end}}
+
+{{define "fate"}}{{$v := .V}}{{with .Item.Fate}}{{if or .Told .Dead}}<p class="fate">{{with .Told}}Died in the past, told in <a class="ch" href="/{{$v.Upto}}/chapters/{{.}}#event-{{$.Item.Fate.ToldEvent}}">ch. {{.}}</a>.{{end}}{{if .Gone}} {{if .Before}}Died{{else}}Dead{{end}} {{.When}} <a class="ch" href="/{{$v.Upto}}/chapters/{{.Dead}}#event-{{.DeadEvent}}">ch. {{.Dead}}</a>.{{else if .Dead}} Called dead in <a class="ch" href="/{{$v.Upto}}/chapters/{{.Dead}}#event-{{.DeadEvent}}">ch. {{.Dead}}</a>, and in events again from <a class="ch" href="/{{$v.Upto}}/chapters/{{.Acts}}#event-{{.ActsEvent}}">ch. {{.Acts}}</a> on.{{end}}</p>{{end}}{{end}}{{end}}
+
+{{/* The level, the holders or the size of something with the sources. */}}
+{{define "standing"}}{{$v := .V}}{{with .Item}}{{$e := .}}{{if or .Level .Holders .People}}<div class="standing">
+  {{with .Level}}<div class="level{{if not .Exact}} unsure{{end}}">
+    <p class="standing-label">Level</p>
+    <p class="standing-value"{{if and .Exact (being $e.Entity.Kind) $v.Entity}} data-now{{end}}>{{.Value.Value}}</p>
+    {{if .Owner.Name}}<p class="soft">as {{template "ref" (on $v ($v.Link .Owner))}} has it</p>{{end}}
+    <p class="standing-source"><a class="ch" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}">ch. {{.Value.Chapter}}</a>{{if .Value.Claim}} <span class="tag source-speech">a character says so</span>{{else if not .Exact}} <span class="soft">no exact number is stated</span>{{end}}</p>
+    {{template "notes" .}}
+  </div>{{end}}
+  {{with .Holders}}<div class="holders">
+    <p class="standing-label">Held by</p>
+    <ul>{{range .Shown}}<li>
+      <span class="holder">{{template "ref" (on $v ($v.Link .To))}}</span>
+      <span class="soft range">{{if eq .First .Last}}<a class="ch" href="/{{$v.Upto}}/chapters/{{.Last}}#event-{{.Latest.ID}}">ch. {{.Last}}</a>{{else}}ch. {{.First}}–{{.Last}}{{end}}</span>
+      {{if .Claim}}<span class="tag source-speech">only characters say so</span>{{end}}
+      {{with .Latest.Summary}}<span class="latest">{{.}}</span>{{end}}</li>{{end}}</ul>
+    {{if .More}}<p><a href="/{{$v.Upto}}/entities/{{$e.ID}}?show=has#held">and {{.More}} more</a></p>{{end}}
+  </div>{{end}}
+  {{with .People}}<div class="level">
+    <p class="standing-label">People</p>
+    <p class="standing-value">{{.}}</p>
+    <p class="standing-source soft">named up to here</p>
+  </div>{{end}}
+</div>{{end}}{{end}}{{end}}
+
+{{define "news"}}{{$v := .V}}{{$own := .Item.ID}}<ul class="notes">{{range .Item.News}}<li>{{range $v.Said .Event}}{{if and .ID (ne .ID $own)}}<a href="/{{$v.Upto}}/entities/{{.ID}}">{{.Text}}</a>{{else}}{{.Text}}{{end}}{{end}} <a class="ch" href="/{{$v.Upto}}/chapters/{{.Chapter}}#event-{{.ID}}">ch. {{.Chapter}}</a></li>{{end}}</ul>{{end}}
+
+{{/* What is asked first about the entity that a list shows beside its rows, with
+     the ways to its page. */}}
+{{define "brief"}}{{$v := .V}}{{with .Item}}{{$e := .}}<div class="brief {{.Size}}{{with .Sheet.Tint}} rarity-{{.}}{{end}}">
+  <h2><a href="/{{$v.Upto}}/entities/{{.ID}}" data-page>{{.Entity.Name}}</a></h2>
+  <p class="is">{{template "kind-icon" .Entity.Kind}}{{with .Sheet.Rating}}<a class="rated" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}">{{.Value.Value}}</a> {{end}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
+  {{template "who" (on $v .)}}
+  {{template "fate" (on $v .)}}
+  {{template "standing" (on $v .)}}
+  {{template "facts" (on $v .)}}
+  {{if and (not .Life) .State.Does}}<h3>What it does</h3><ul class="notes">{{range firstOf 2 .State.Does}}<li>{{.Summary}} {{template "ch" (on $v .Chapter)}}</li>{{end}}</ul>{{end}}
+  {{if .News}}<h3>Latest changes</h3>{{template "news" (on $v .)}}{{end}}
+  {{if gt $v.Upto 1}}<div class="trace">{{template "presence" .Presence}}{{template "scale" $v.Scale}}</div>{{end}}
+  <p class="ways"><a class="btn btn-gold" href="/{{$v.Upto}}/entities/{{.ID}}">All about {{.Entity.Name}}</a>{{range .Parts}}{{if .Value}}<a href="{{.Address}}"{{if eq .Value "ties"}} data-part="ties"{{end}}>{{.Label}}</a>{{end}}{{end}}</p>
+  <div class="actions"><a class="btn" href="/{{$v.Upto}}/compare?a={{.ID}}">Compare with…</a>{{with .Follow}}{{template "follow" (on $v .)}}{{end}}</div>
+</div>{{end}}{{end}}
+
+{{/* The tools above a list: what narrows it, and how much it holds. */}}
+{{define "narrow"}}<div class="tools">{{template "icon" "lens"}}<input type="text" placeholder="Filter" aria-label="Filter the list" autocomplete="off" spellcheck="false" data-narrow hidden><small data-left>{{.}}</small></div>{{end}}
+
+{{define "board-parts"}}<nav class="parts" aria-label="Views">{{range .}}<a href="{{.Address}}"{{if .On}} aria-current="page"{{end}}>{{template "part-icon" .Value}}{{.Label}}</a>{{end}}</nav>{{end}}

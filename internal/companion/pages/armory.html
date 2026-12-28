@@ -1,0 +1,40 @@
+{{define "title"}}Armory, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "boards.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Armory}}{{$a := .}}
+<header class="page-head">{{template "icon" "sword"}}<h1>Armory</h1>{{if .Parts}}{{template "board-parts" .Parts}}{{end}}</header>
+<div class="board{{if .Opened}} opened{{end}}{{if .Show}} drawn{{end}}"{{if not .Show}} data-board{{end}}>
+  <div class="rail">
+    <nav aria-label="Rating">{{range .Ratings}}<a href="{{.Address}}"{{if .Value}} class="rarity-{{.Value}}"{{end}}{{if .On}} aria-current="true"{{end}}>{{template "icon" "sword"}}<span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>
+    {{if gt (len .Holders) 1}}<nav aria-label="Holder"><h2>Held by</h2>{{range .Holders}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>{{end}}
+  </div>
+  {{if .Show}}
+  {{with .Arms}}<section class="hud paper ascent" aria-label="The rise of arms">
+  <p class="hint">Attack power where a chapter first states it. The line follows the strongest so far.</p>
+  {{range .Charts}}{{$c := .}}<svg class="chart arms-chart {{.Class}}" viewBox="0 0 {{.W}} {{.H}}" role="group" aria-label="Attack power by chapter">
+    {{range .Grid}}<path class="grid" d="M{{$c.Left}} {{.Y}}H{{$c.Right}}"/><text class="axis" x="{{$c.Left}}" dx="-8" y="{{.Y}}" dy="4" text-anchor="end">{{thousands .Level}}</text>{{end}}
+    {{range .Labels}}<path class="grid" d="M{{.X}} {{$c.Top}}V{{$c.Bottom}}"/><text class="axis" x="{{.X}}" y="{{$c.H}}" dy="-8" text-anchor="middle">{{.Chapter}}</text>{{end}}
+    <path class="baseline" d="M{{.Left}} {{.Bottom}}H{{.Right}}"/>
+    <path class="best" d="{{.Best}}"/>
+    {{range .Arms}}<a class="weapon rarity-{{or .Tint "none"}}{{if .Record}} record{{end}}" href="/{{$v.Upto}}/entities/{{.ID}}"{{if not .Record}} tabindex="-1"{{end}}><title>{{.Entity.Name}}: attack power {{.Said}}, ch. {{.Chapter}}{{with .Rating}}, {{.}}{{end}}{{with .Holder.Text}}, held by {{.}}{{end}}</title><circle class="touch" cx="{{.X}}" cy="{{.Y}}" r="12"/><path d="M{{.X}} {{.Y}}m0 -{{.R}}l{{.R}} {{.R}}-{{.R}} {{.R}}-{{.R}} -{{.R}}z"/>{{if .Named}}<text x="{{.TextX}}" y="{{.TextY}}" text-anchor="{{.Anchor}}">{{.Short}}</text>{{end}}</a>{{end}}
+  </svg>{{end}}
+  </section>{{end}}
+  {{else}}
+  <section class="list hud" aria-label="Items">
+    {{template "narrow" .Total}}
+    <div class="rows" data-rows>
+    {{range .Items}}<a class="row rarity-{{or .Tint "none"}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
+      {{template "icon" "sword"}}<span class="what"><span class="name">{{.Entity.Name}}</span><span class="sr-only">, {{or .Rating "not rated"}}</span></span>
+      <span class="gauge">{{with .Holder.Text}}<small>{{.}}</small>{{end}}</span></a>
+    {{end}}
+    {{if .More}}<p class="all-of"><a class="btn" href="{{.More}}" data-more>Show all {{.Total}}</a></p>{{end}}
+    <p class="empty" data-nothing{{if .Items}} hidden{{end}}>{{if .Items}}No item fits.{{else if .Selected}}No item fits both filters.{{else}}No item has a stated rating or value up to here.{{end}}</p>
+    </div>
+  </section>
+  <section class="pane hud" data-pane aria-label="Beside the list"><div class="inside">
+    <a class="shut" href="{{.Back}}" data-shut>Back to the list</a>
+    {{with .Picked}}{{template "brief" (on $v .)}}{{end}}
+    {{with .Window}}<p class="held">{{if not .Holder.Text}}<span class="soft">Nobody is said to have it.</span>{{end}}{{with .Before}} <span class="soft">Before: {{range $i, $r := .}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</span>{{end}}</p>{{end}}
+  </div></section>
+  {{end}}
+</div>
+{{end}}{{end}}
