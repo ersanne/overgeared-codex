@@ -255,8 +255,16 @@ the database, so the site says less than the companion on your machine. Commit
 them and push to `main`: the workflow in `.github/workflows/site.yml` runs the
 checks, builds the site and puts it on GitHub Pages. That needs one setting,
 once: Settings, Pages, Source "GitHub Actions". A custom domain is entered on
-the same page. The workflow asks GitHub for the path of the site, which is the
-root under a domain and the name of the repository without one.
+the same page. The workflow asks GitHub for the address of the site, which is
+the domain if there is one and the name of the repository under `github.io`
+without one.
+
+A search engine does not run the program that makes the pages, so it reads the
+first page alone. That page says what the codex is and names nothing from the
+chapters. With the address of the site `publish` also writes onto it which
+address to keep and a picture for previews of links (`card.png`), and beside
+it a `sitemap.xml`. A site at the root of its host gets a `robots.txt`, which
+keeps crawlers out of the data files.
 
 The bookmark only hides later chapters on the site: whoever opens the data
 files can read all of them. Browsers run the site only from an https address or
@@ -265,8 +273,11 @@ from localhost, and it needs JavaScript.
 To build it for another host, write it to a directory:
 
 ```bash
-./ogcodex publish -from site-data -out ../codex-site -base /codex-site   # -base is the path on the host
+./ogcodex publish -from site-data -out ../codex-site -url https://example.org/codex-site   # the address it will have
 ```
+
+`-base /codex-site` gives the path alone, for a site whose host is not known
+yet. Search engines and previews are then told no address.
 
 `publish` needs Go and the source of this repository, because it builds the
 program that makes the pages in the browser. Without `-from` it takes all
@@ -399,7 +410,7 @@ mise run fill -- -results data/runs/A
 mise run companion
 mise run edit             # the companion with forms to correct
 mise run export -- -upto 1000
-mise run publish -- -from site-data -out ../codex-site -base /codex-site
+mise run publish -- -from site-data -out ../codex-site -url https://example.org/codex-site
 mise run demo
 mise run review -- -runs data/runs/A,data/runs/B
 mise run eval -- -runs data/runs/A,data/runs/B

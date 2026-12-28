@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -38,6 +39,51 @@ func CleanBase(base string) (string, error) {
 		return "", fmt.Errorf("%q is no path of a site", base)
 	}
 	return base, nil
+}
+
+var validHost = regexp.MustCompile(`^https?://[A-Za-z0-9.-]+(:[0-9]+)?$`)
+
+// Address is where a site is found.
+type Address struct {
+	// Host is the address of the host, such as "https://example.org". It is
+	// empty if nobody said where the site will be.
+	Host string
+	// Base is the path that the site is under, such as "/codex", or empty.
+	Base string
+}
+
+// Root returns the address of the first page, or "" without a host.
+func (a Address) Root() string {
+	if a.Host == "" {
+		return ""
+	}
+	return a.Host + a.Base + "/"
+}
+
+// Locate returns where a site is: at address, such as
+// "https://example.org/codex", or under the path base on a host that nobody
+// named if address is empty. A base beside an address has to be its path.
+func Locate(address, base string) (Address, error) {
+	base, err := CleanBase(base)
+	if err != nil || address == "" {
+		return Address{Base: base}, err
+	}
+	u, err := url.Parse(address)
+	if err != nil {
+		return Address{}, err
+	}
+	host := u.Scheme + "://" + u.Host
+	if !validHost.MatchString(host) || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+		return Address{}, fmt.Errorf("%q is no address of a site", address)
+	}
+	path, err := CleanBase(u.Path)
+	if err != nil {
+		return Address{}, err
+	}
+	if base != "" && base != path {
+		return Address{}, fmt.Errorf("the path %q is not the one of %s", base, address)
+	}
+	return Address{Host: host, Base: path}, nil
 }
 
 // Program is the program for the browser, with what starts it.
@@ -153,9 +199,17 @@ func replace(dir string, files map[string][]byte) error {
 	return nil
 }
 
-// Files returns the files of a site under base, by their paths.
-func Files(ctx context.Context, source companion.Source, program Program, base string) (map[string][]byte, error) {
+// templated are the endings of the files in web that are templates. The others
+// are published as they are.
+var templated = []string{".html", ".js", ".css", ".txt", ".xml"}
+
+// Files returns the files of a site at an address, by their paths.
+func Files(ctx context.Context, source companion.Source, program Program, at Address) (map[string][]byte, error) {
 	data, err := Data(ctx, source, 0)
+	if err != nil {
+		return nil, err
+	}
+	chapters, err := source.Chapters(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -173,26 +227,57 @@ func Files(ctx context.Context, source companion.Source, program Program, base s
 		fmt.Fprintf(h, "%s %d\n", name, len(files[name]))
 		h.Write(files[name])
 	}
-	fill := map[string]string{"Base": base, "Version": hex.EncodeToString(h.Sum(nil))[:12], "Program": "codex.wasm.gz"}
+	fill := map[string]any{
+		"Base": at.Base, "Version": hex.EncodeToString(h.Sum(nil))[:12], "Program": "codex.wasm.gz",
+		"Root": at.Root(), "First": slices.Min(chapters), "Last": slices.Max(chapters), "Missing": false,
+	}
 	entries, err := fs.ReadDir(web, "web")
 	if err != nil {
 		return nil, err
 	}
-	for _, entry := range entries {
-		t, err := template.ParseFS(web, "web/"+entry.Name())
+	written := func(name string) ([]byte, error) {
+		t, err := template.ParseFS(web, "web/"+name)
 		if err != nil {
 			return nil, err
 		}
 		var b bytes.Buffer
-		if err := t.Execute(&b, fill); err != nil {
+		err = t.Execute(&b, fill)
+		return b.Bytes(), err
+	}
+	for _, entry := range entries {
+		name := entry.Name()
+		if slices.Contains(templated, filepath.Ext(name)) {
+			files[name], err = written(name)
+		} else {
+			files[name], err = web.ReadFile("web/" + name)
+		}
+		if err != nil {
 			return nil, err
 		}
-		files[entry.Name()] = b.Bytes()
+	}
+	// The worker answers for the icon under this path once it is there, so the
+	// pages before and after it name the same one.
+	if files[companion.Icon], err = companion.Static(companion.Icon); err != nil {
+		return nil, err
 	}
 	// A host answers with 404.html where it has no file, which is every page
-	// until the worker is there.
-	files["index.html"], files["404.html"] = files["start.html"], files["start.html"]
+	// until the worker is there. Search engines are to keep the first page
+	// alone.
+	files["index.html"] = files["start.html"]
 	delete(files, "start.html")
+	fill["Missing"] = true
+	if files["404.html"], err = written("start.html"); err != nil {
+		return nil, err
+	}
+	// Crawlers read robots.txt at the root of a host only. A sitemap and the
+	// picture for previews are named by whole addresses.
+	if at.Base != "" {
+		delete(files, "robots.txt")
+	}
+	if at.Host == "" {
+		delete(files, "sitemap.xml")
+		delete(files, "card.png")
+	}
 	return files, nil
 }
 

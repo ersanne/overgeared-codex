@@ -20,7 +20,7 @@ mise run names -- -upto 100                      # entities as a reader of chapt
 mise run companion                               # the pages for reading, on data/codex.db
 mise run edit                                    # the same with forms to correct
 mise run export -- -upto 1000                    # the facts of the chapters, without sentences, into site-data
-mise run publish -- -from site-data -out DIR -base /NAME   # the pages as a static site
+mise run publish -- -from site-data -out DIR -url https://HOST/NAME   # the pages as a static site
 mise run demo                                    # an invented novel into data/demo.db, to see the pages
 mise run eval -- -runs data/runs/A,data/runs/B   # score runs against data/gold
 mise run candidates -- -runs data/runs/A,data/runs/B   # claims for a model to judge
@@ -71,7 +71,9 @@ mise run verdicts -- FILE                        # record a model's verdicts in 
   timeline follows. `static/keys.js` holds the keys and shows beside a list
   what its rows name.
 - `internal/site`: the companion as a static site. `wasm` is the program for the
-  browser, `web` the service worker and the page that installs it.
+  browser, `web` the service worker and the page that installs it, which is
+  the only one that search engines and previews of links read. `card.html` is
+  the source of the picture for those previews.
 - `site-data`: the facts of the published chapters, written by `export`. The
   workflow in `.github/workflows` builds the site from it.
 - `internal/demo`: an invented novel to build and show the companion with.
@@ -99,7 +101,9 @@ mise run verdicts -- FILE                        # record a model's verdicts in 
   bookmark. All of them read only those chapters from the database, and do
   not filter afterwards.
 - The static site is the exception: its files hold all published chapters, and
-  the bookmark only hides the later ones.
+  the bookmark only hides the later ones. What a search engine can show of it
+  (the first page, the picture for previews) names nothing from the chapters,
+  and `robots.txt` keeps crawlers out of the data files.
 - The companion's pages carry no inline styles or scripts and load nothing
   from outside the binary. They work without scripts, except on the static
   site. A script that builds an address puts `data-base` of the document before

@@ -17,15 +17,16 @@ func runPublish(ctx context.Context, args []string) error {
 	dataDir := flags.String("data", "data", "data directory")
 	db := flags.String("db", "", "database (default: DATA/codex.db)")
 	out := flags.String("out", "", "directory to write the site to: a new one, or one that holds an earlier site")
-	base := flags.String("base", "", "path of the site on its host, such as /REPOSITORY on GitHub Pages (default: the root)")
+	base := flags.String("base", "", "path of the site on its host, such as /REPOSITORY on GitHub Pages (default: the path of -url, or the root)")
+	address := flags.String("url", "", "address that the site will have, such as https://example.org: search engines and previews of links are told it")
 	from := flags.String("from", "", "directory with the files of the export command, to publish instead of a database")
 	flags.Parse(args)
 	if *out == "" {
 		return errors.New("publish: give the directory for the site with -out")
 	}
-	under, err := site.CleanBase(*base)
+	at, err := site.Locate(*address, *base)
 	if err != nil {
-		return fmt.Errorf("publish: -base: %w", err)
+		return fmt.Errorf("publish: -url and -base: %w", err)
 	}
 	source, done, err := openSource(ctx, *from, *db, *dataDir)
 	if err != nil {
@@ -37,7 +38,7 @@ func runPublish(ctx context.Context, args []string) error {
 	if err != nil {
 		return fmt.Errorf("publish: %w", err)
 	}
-	files, err := site.Files(ctx, source, program, under)
+	files, err := site.Files(ctx, source, program, at)
 	if err != nil {
 		return fmt.Errorf("publish: %w", err)
 	}

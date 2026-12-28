@@ -348,6 +348,15 @@ what did not happen, and the reasons for decisions about names stay out. Where
 a page needs a sentence, it makes one from the fields, such as "A beats B".
 The companion on the database shows the full text. The site cannot correct anything: it has no part that writes.
 
+A search engine or a preview of a link does not run the worker, so all it
+reads is the page that installs it. That page therefore says what the codex
+is, in words and in the tags that such readers look for, and names nothing
+from the chapters, because a search result has no bookmark. A host without a
+server program answers every other address with the same page and the status
+404, which keeps those addresses out of an index, and `robots.txt` does the
+same for the data files. Pages of single characters cannot be found by a
+search for that reason.
+
 `export` writes the same data files into `site-data`, and those are in the
 repository. A workflow can therefore build the site without the novel, the
 results or the corrections, none of which can be public. The files end at a

@@ -42,7 +42,7 @@ func demoNovel(t *testing.T) *store.Store {
 
 func files(t *testing.T, s companion.Source, base string) map[string][]byte {
 	t.Helper()
-	all, err := Files(t.Context(), s, Program{Code: []byte("code"), Starter: []byte("starter")}, base)
+	all, err := Files(t.Context(), s, Program{Code: []byte("code"), Starter: []byte("starter")}, Address{Base: base})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -325,6 +325,127 @@ func TestSplitHidesLaterNames(t *testing.T) {
 	}
 	if c.Listed[0].Is == "" {
 		t.Error("the codex itself was changed")
+	}
+}
+
+// What a search engine or a preview of a link reads is on the first page, and
+// the page that the host sends for every other address stays out of an index.
+func TestFirstPageIsFound(t *testing.T) {
+	s := demoNovel(t)
+	program := Program{Code: []byte("code"), Starter: []byte("starter")}
+	all, err := Files(t.Context(), s, program, Address{Host: "https://example.org"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, missing := string(all["index.html"]), string(all["404.html"])
+	for _, want := range []string{
+		`<meta name="description" content="`,
+		`<link rel="canonical" href="https://example.org/">`,
+		`<meta property="og:url" content="https://example.org/">`,
+		`<meta property="og:image" content="https://example.org/card.png">`,
+		`"url":"https://example.org/"`,
+		`<link rel="icon" href="/static/icon.svg"`,
+		"chapters 1 to " + strconv.Itoa(chapters),
+	} {
+		if !strings.Contains(first, want) {
+			t.Errorf("the first page lacks %s", want)
+		}
+	}
+	if strings.Contains(first, "noindex") {
+		t.Error("the first page stays out of an index")
+	}
+	if !strings.Contains(missing, `<meta name="robots" content="noindex">`) {
+		t.Error("the page for every other address can get into an index")
+	}
+	for _, own := range []string{"canonical", "og:url", "ld+json"} {
+		if strings.Contains(missing, own) {
+			t.Errorf("the page for every other address says %s, as if it were the first", own)
+		}
+	}
+	if robots := string(all["robots.txt"]); !strings.Contains(robots, "Disallow: /data/\n") || !strings.Contains(robots, "Sitemap: https://example.org/sitemap.xml\n") {
+		t.Errorf("robots.txt is %q", robots)
+	}
+	if !strings.Contains(string(all["sitemap.xml"]), "<loc>https://example.org/</loc>") {
+		t.Errorf("sitemap.xml is %q", all["sitemap.xml"])
+	}
+	if !bytes.HasPrefix(all["card.png"], []byte("\x89PNG")) {
+		t.Error("the picture for previews is no PNG")
+	}
+
+	// The names of the novel give away who is in it.
+	c, err := s.Read(t.Context(), chapters)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range c.Listed {
+		if strings.Contains(first, l.Name) {
+			t.Errorf("the first page names %s", l.Name)
+		}
+	}
+
+	icon, err := opened(t, all, "", 0).Get("/"+companion.Icon, false, "", Reader{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if icon.Status != http.StatusOK || !bytes.Equal(icon.Body, all[companion.Icon]) || icon.Header.Get("Content-Type") != "image/svg+xml" {
+		t.Errorf("the worker answers for the icon with status %d and type %q", icon.Status, icon.Header.Get("Content-Type"))
+	}
+
+	under, err := Files(t.Context(), s, program, Address{Host: "https://example.org", Base: "/codex"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := under["robots.txt"]; ok {
+		t.Error("a site under a path has a robots.txt, which crawlers read at the root of a host only")
+	}
+	for _, want := range []string{`<link rel="canonical" href="https://example.org/codex/">`, `content="https://example.org/codex/card.png"`, `href="/codex/static/icon.svg"`} {
+		if !strings.Contains(string(under["index.html"]), want) {
+			t.Errorf("the first page under a path lacks %s", want)
+		}
+	}
+
+	nowhere := files(t, s, "")
+	for _, name := range []string{"sitemap.xml", "card.png"} {
+		if _, ok := nowhere[name]; ok {
+			t.Errorf("a site without an address has %s", name)
+		}
+	}
+	for _, whole := range []string{"canonical", "og:url", "og:image", "ld+json"} {
+		if strings.Contains(string(nowhere["index.html"]), whole) {
+			t.Errorf("the first page of a site without an address says %s", whole)
+		}
+	}
+	if robots := string(nowhere["robots.txt"]); !strings.Contains(robots, "Disallow: /data/\n") || strings.Contains(robots, "Sitemap") {
+		t.Errorf("robots.txt without an address is %q", robots)
+	}
+}
+
+func TestLocate(t *testing.T) {
+	for _, c := range []struct {
+		address, base string
+		want          Address
+	}{
+		{"", "", Address{}},
+		{"", "codex", Address{Base: "/codex"}},
+		{"https://example.org", "", Address{Host: "https://example.org"}},
+		{"https://example.org/", "", Address{Host: "https://example.org"}},
+		{"https://name.example.org/codex/", "", Address{Host: "https://name.example.org", Base: "/codex"}},
+		{"http://localhost:8080/codex", "/codex", Address{Host: "http://localhost:8080", Base: "/codex"}},
+	} {
+		if got, err := Locate(c.address, c.base); err != nil || got != c.want {
+			t.Errorf("Locate(%q, %q) = %+v, %v; want %+v", c.address, c.base, got, err, c.want)
+		}
+	}
+	for _, c := range [][2]string{{"example.org", ""}, {"ftp://example.org", ""}, {"https://example.org/?a=b", ""}, {"https://example.org/#a", ""}, {"https://me@example.org", ""}, {`https://example.org/a"b`, ""}, {"https://example.org/codex", "/other"}, {"https://example.org", "/codex"}} {
+		if got, err := Locate(c[0], c[1]); err == nil {
+			t.Errorf("Locate(%q, %q) = %+v, want an error", c[0], c[1], got)
+		}
+	}
+	if root := (Address{Host: "https://example.org", Base: "/codex"}).Root(); root != "https://example.org/codex/" {
+		t.Errorf("the first page is at %s", root)
+	}
+	if root := (Address{Base: "/codex"}).Root(); root != "" {
+		t.Errorf("a site without a host has its first page at %s", root)
 	}
 }
 

@@ -3,6 +3,9 @@
 const version = "{{.Version}}";
 const program = "{{.Program}}";
 const base = new URL(registration.scope).pathname.replace(/\/$/, "");
+// The files that the host answers for itself: the script that keeps this worker
+// awake, and what search engines and previews of links read.
+const hosted = ["awake.js", "robots.txt", "sitemap.xml", "card.png"];
 importScripts("wasm_exec.js");
 
 // The files of this version are kept, so that the site works offline once
@@ -89,7 +92,7 @@ addEventListener("activate", (e) => e.waitUntil((async () => {
 addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin || !url.pathname.startsWith(base + "/")) return;
-  if (url.pathname === `${base}/awake.js`) return;
+  if (hosted.some((name) => url.pathname === `${base}/${name}`)) return;
   e.respondWith(answer(e.request).catch(failed));
 });
 // awake.js asks for this while a page is in view.

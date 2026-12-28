@@ -1,0 +1,7 @@
+# The files under data hold every chapter, so a search result from them would
+# give away the plot.
+User-agent: *
+Disallow: /data/
+{{with .Root}}
+Sitemap: {{.}}sitemap.xml
+{{end -}}

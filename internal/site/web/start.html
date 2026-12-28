@@ -4,17 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'">
-<title>Overgeared Codex</title>
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#07181a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'">
+<title>Overgeared Codex: a spoiler-free companion to the novel</title>
+<meta name="description" content="Look up the characters, levels, items, skills and factions of the web novel Overgeared as of the chapter you have read. Unlike a wiki, it gives nothing away.">
+{{if .Missing}}<meta name="robots" content="noindex">
+{{else if .Root}}<link rel="canonical" href="{{.Root}}">
+<meta property="og:url" content="{{.Root}}">
+{{end -}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Overgeared Codex">
+<meta property="og:title" content="Overgeared Codex: a spoiler-free companion to the novel">
+<meta property="og:description" content="The characters, levels, items, skills and factions of the web novel Overgeared as of the chapter you have read, and nothing from later ones.">
+{{with .Root}}<meta property="og:image" content="{{.}}card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Overgeared Codex, written on a night sky over mountains and a castle">
+<meta name="twitter:card" content="summary_large_image">
+{{end -}}
+<link rel="icon" href="{{.Base}}/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{.Base}}/start.css">
 <script src="{{.Base}}/start.js" defer></script>
+{{if and .Root (not .Missing)}}<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Overgeared Codex","url":"{{.Root}}","inLanguage":"en","description":"A reading companion to the web novel Overgeared that shows its characters and its world as of the chapter the reader has reached.","about":{"@type":"Book","name":"Overgeared"}}</script>
+{{end -}}
 </head>
 <body>
 <main>
 <h1>Overgeared Codex</h1>
+<p>A companion to the web novel Overgeared that knows how far you have read. Look up characters, levels, items, skills, factions and fights as of your chapter. Unlike a wiki, it shows nothing from later ones.</p>
 <p id="says" role="status">Loading the codex. The first time takes a moment.</p>
-<noscript><p>The pages are made in your browser, so they need JavaScript.</p></noscript>
+<noscript><p class="aside">The pages are made in your browser, so they need JavaScript.</p></noscript>
+<p class="aside">It covers chapters {{.First}} to {{.Last}}. A fan project without ties to the author or the publishers of the novel.</p>
 </main>
 </body>
 </html>

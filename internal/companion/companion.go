@@ -87,7 +87,7 @@ func (s *Server) Handler() http.Handler {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Cache-Control", "no-store")
@@ -114,6 +114,12 @@ func serveStatic(w http.ResponseWriter, r *http.Request) {
 	}
 	http.ServeFileFS(w, r, static, name)
 }
+
+// Icon is the path of the icon of the pages.
+const Icon = "static/icon.svg"
+
+// Static returns the embedded file that is served under a path, such as Icon.
+func Static(name string) ([]byte, error) { return static.ReadFile(name) }
 
 // version is a short hash of the embedded static files.
 var version = func() string {

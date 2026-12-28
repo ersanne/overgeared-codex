@@ -81,7 +81,7 @@ description = "Write the facts of the chapters, without sentences, into site-dat
 run = "go run ./cmd/ogcodex export"
 
 [tasks.publish]
-description = "Write the companion as a static site: mise run publish -- -out DIR [-from site-data] [-base /REPOSITORY]"
+description = "Write the companion as a static site: mise run publish -- -out DIR [-from site-data] [-url https://HOST/REPOSITORY]"
 run = "go run ./cmd/ogcodex publish"
 
 [tasks.demo]

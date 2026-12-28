@@ -200,6 +200,8 @@ Breakpoints: `75rem` (keys of the menu go), `68rem` (boards, home and the number
 - **Bout** (`.bout`): "A beats B", the winner in gold and the loser muted.
 - **Choice of characters** (`.whom`): whose levels the land shows, as a page (`/follow`) and as a panel.
 - **Forms to correct** (`.edit`): only with `companion -edit`. "Correct" stands behind the fact it corrects, and an error above the form.
+- **Icon** (`static/icon.svg`): a ridge of three steps with its gold edge and the flag on top, on the ground. It is the icon of every page.
+- **Card** (`internal/site/card.html`, drawn once into `web/card.png`): the gate with the name and one sentence, 1200 by 630, for previews of links to the public site. Like the gate, it shows nothing from the novel.
 
 Charts are SVG computed in Go and styled by class and presentation attributes.
 
