@@ -34,7 +34,7 @@ type compareView struct {
 	A, B *compareSide
 	// Others are entities to set against the one that is picked alone: those
 	// that events name with it if Met is true, and else the most present of
-	// its kind.
+	// its kind or, for a thing, those of its sort with values in common.
 	Others []rowView
 	Met    bool
 	// Pairs are comparisons to start from while nothing is picked.
@@ -167,7 +167,9 @@ func (s *Server) compare(v *view, r *http.Request) error {
 	rows := v.rows()
 	c := &compareView{}
 	for _, k := range byKind(rows) {
-		c.Choices = append(c.Choices, k.Entities[:min(len(k.Entities), choicesOfKind)]...)
+		// What has no values has nothing to compare.
+		some := slices.DeleteFunc(k.Entities, func(row rowView) bool { return !being(k.Kind) && len(v.measuresOf(v.owner[row.ID])) == 0 })
+		c.Choices = append(c.Choices, some[:min(len(some), choicesOfKind)]...)
 	}
 	v.Compare = c
 
@@ -360,14 +362,15 @@ func pairs(rows []rowView) [][2]rowView {
 	return all
 }
 
-// others returns entities of the same kind to set against the one with number
-// i: those that events name with it, the most often first, and true, or else
-// the most present ones.
+// others returns entities to set against the one with number i. For a being
+// these are those that events name with it, the most often first, and true, or
+// else the most present ones. For a thing they are those of its sort with
+// values of the same attributes.
 func (v *view) others(rows []rowView, i int) ([]rowView, bool) {
 	const most = 8
-	kind := rows[i].Entity.Kind
-	fits := func(j int) bool {
-		return j != i && rows[j].Entity.Kind == kind && !isNarrator(rows[j].Entity)
+	fits := func(j int) bool { return v.alike(i, j) }
+	if !being(rows[i].Entity.Kind) {
+		return v.measured(rows, i, most), false
 	}
 	times := map[int]int{}
 	var met []int
@@ -403,6 +406,26 @@ func (v *view) others(rows []rowView, i int) ([]rowView, bool) {
 		all = append(all, rows[j])
 	}
 	return all, found
+}
+
+// measured returns up to most things of the sort of the one with number i that
+// have values of the same attributes, those with the most in common first.
+func (v *view) measured(rows []rowView, i, most int) []rowView {
+	in := map[int]int{}
+	var all []int
+	for j := range rows {
+		if v.alike(i, j) {
+			if in[j] = v.shared(i, j); in[j] > 0 {
+				all = append(all, j)
+			}
+		}
+	}
+	slices.SortStableFunc(all, func(x, y int) int { return cmp.Compare(in[y], in[x]) })
+	var found []rowView
+	for _, j := range all[:min(most, len(all))] {
+		found = append(found, rows[j])
+	}
+	return found
 }
 
 var plainNumber = regexp.MustCompile(`^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?%?$`)

@@ -18,6 +18,8 @@ type Names struct {
 	Narrators map[int]names.Name `json:"narrators,omitempty"`
 	// Kinds are the kinds of entities that the chapters file differently.
 	Kinds []names.Filing `json:"kinds,omitempty"`
+	// Sortings are the sorts, races and factions of the names.
+	Sortings []names.Sorting `json:"sortings,omitempty"`
 }
 
 func (d Dir) namesFile() string { return filepath.Join(string(d), "names.json") }
@@ -42,6 +44,7 @@ func (d Dir) SaveNames(n Names) error {
 	slices.SortFunc(n.Kinds, func(x, y names.Filing) int {
 		return cmp.Or(cmp.Compare(x.Key, y.Key), cmp.Compare(x.Family, y.Family))
 	})
+	slices.SortStableFunc(n.Sortings, names.Sorting.Compare)
 	return jsonfile.Write(d.namesFile(), n)
 }
 

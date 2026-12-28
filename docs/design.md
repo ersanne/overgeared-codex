@@ -265,6 +265,26 @@ enough: an alias is hidden when another entity has that name, so an entity
 of a later chapter would change what an earlier one shows. A decision about two names is the one thing that can
 rest on later chapters, so it carries the chapter it counts from.
 
+### Sorts, races and factions are decided per name
+
+The extraction gives each entity one of nine kinds. That is too coarse to set
+things side by side: a dungeon and a kingdom are both places and share no
+value. A finer list in the prompt would need every chapter extracted again, and
+chapters would disagree about the sort as they do about the kind. So a sort is
+decided once for each name, like the question of which names belong together,
+and stored beside those decisions in `names.json`. It can be corrected with
+`sort`, and a new extraction does not touch it.
+
+The same record holds races and the factions that no chapter states as a tie,
+such as an order whose members only have its name as a title. A sort gives
+nothing away and holds from the start. A race or a membership can be a reveal,
+so it carries the chapter that states it. Classes, titles and quests have no
+sort.
+
+The sorts go into `site-data` with the export, because the site needs them.
+`export` therefore refuses to write over a directory that has sorts from a
+database that has none.
+
 ### The companion shows its sources
 
 The pages serve two purposes: looking somebody up, and checking by eye what
@@ -303,7 +323,7 @@ chapter that repeats a fact changes nothing.
 ### Counts say what they count
 
 The pages that set entities side by side rest on the same statements as the
-rest, and three choices keep them honest:
+rest, and a few choices keep them honest:
 
 - A fight counts once, however many events of a chapter tell it, and a later
   look back at it counts nothing. A record is a count of fights that the
@@ -315,6 +335,15 @@ rest, and three choices keep them honest:
   a death that later chapters mention again is listed once. Once later chapters
   tell what they do, the pages give the death as an event of the past, and do
   not claim a return that no chapter states.
+
+- Who is ahead of whom is what the narrator or the game system said last, and
+  holds until one of them says something else. A claim by a character is shown
+  and changes nothing. The page names whom it says it of and adds up no
+  strength.
+- An item is with whoever gained it last. Chapters often say in passing that
+  somebody has an item, also of an earlier holder, so such a statement moves it
+  only if the next one agrees. Materials and consumables are left out, because
+  many can have them at once.
 
 Whom the timeline follows is kept in a cookie like the bookmark, and without a
 choice it follows the five who appear most. Five lines are the most that can

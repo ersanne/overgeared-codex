@@ -141,6 +141,21 @@ kind that most chapters give counts, unless you say which it is:
 ./ogcodex kind "Oru" character   # -clear and the name take it back
 ```
 
+Things have a sort within their kind, such as weapon or dungeon, and characters
+a race where a chapter states one. The sorts of this novel are part of
+`site-data`. Take them over into your database once, and correct what is wrong:
+
+```bash
+./ogcodex sort -take site-data                          # keeps what you said yourself
+./ogcodex sort "Ember Hammer" tool
+./ogcodex sort -race -from 41 "Maren" "half giant"      # known from chapter 41 on
+./ogcodex sort -member -as 9th "Maren" "Night Wardens"  # belongs to a faction
+```
+
+`-clear` and the name take one back. A branch of a race stands after it, as in
+`"elf/wood elf"`. Names that are new in later
+extractions have no sort until you give them one.
+
 Decisions are kept in `data/corrections/names.json`. They stay when you run
 `build` again, for example after extracting more chapters into the same
 directory. `resolve` then asks only about new pairs. What you decide weighs
@@ -176,7 +191,8 @@ of a list or a line that opens. The keys 1 to 5 open the sections.
   around, for one faction or all, and shows who is chosen beside the list. The
   arrow keys walk through it. **Follow** puts a character on the land, up to
   five at once, and so does "Choose whose levels the land shows" under the
-  chapter at the top.
+  chapter at the top. Its view **Races** lists the races with their branches
+  and who is of them.
 - **Factions** lists them with their people by what they are there, their
   levels, allies and enemies. Its view **Realm** draws the great ones as a map.
   Drag a faction to move it: its people follow, and your browser keeps where
@@ -192,10 +208,11 @@ of a list or a line that opens. The keys 1 to 5 open the sections.
   fits one entity opens its page.
 - An entity's page opens on an overview: for a character the level, class,
   faction, main items, fights and latest changes. Its tabs hold the rest: the
-  life over the chapters, the values with every statement behind them, what
+  life over the chapters, the rivals with who was ahead when, for an item the
+  hands it went through, the values with every statement behind them, what
   belongs to it, a drawing of its ties, and its events with their quotes,
   twenty chapters at a time.
-- **Compare** sets two entities side by side: level, faction and the fights
+- **Compare** sets two characters, or two things of one sort, side by side: level, faction and the fights
   between them, and below, to open, their values, their levels over the
   chapters, the events in which one meets the other, and what each has. It
   gives no verdict.
@@ -432,7 +449,7 @@ Everything but the files for the site lives under `data/`, which git ignores.
 | `data/extractions/0001.json` | The entities and events of that chapter, and the model, prompt and tokens that produced them |
 | `data/runs/NAME/0001.json` | The same, for a run that is compared with others |
 | `data/corrections/0001.json` | What a person corrected in that chapter |
-| `data/corrections/names.json` | What was decided about names and their kinds, and who tells which chapter |
+| `data/corrections/names.json` | What was decided about names, their kinds, sorts and races, and who tells which chapter |
 | `data/codex.db` | SQLite database for the pages, made from the results and the corrections by `build` |
 | `data/demo.db`, `data/demo-files` | The same for the invented novel that `demo` writes, with its results and corrections |
 | `data/gold/0001.json` | The answer key of that chapter: the judged claims, each right or wrong, and who judged it |

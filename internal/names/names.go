@@ -165,6 +165,10 @@ type Book struct {
 	order     []Name
 	decisions map[Pair]Decision
 	kinds     map[Name]string
+	// sortings are what was decided about each name, and factions the names of
+	// the factions that somebody is said to belong to, by their key.
+	sortings map[Name][]Sorting
+	factions map[string]string
 }
 
 // record is what the chapters say about one name.
@@ -333,6 +337,12 @@ type Entity struct {
 	Chapters int
 	// Mentions are the IDs of its mentions, in the order of the chapters.
 	Mentions []int64
+	// Sort is the one of Sorts that was decided, or empty.
+	Sort string
+	// Races and Member are the races and the factions that were decided, the
+	// latter in the order of the chapters.
+	Races  []Race
+	Member []Sorting
 }
 
 // Spelling is one form of an entity's name.
@@ -460,6 +470,7 @@ func (b *Book) entity(group []Name, upto int) Entity {
 			break
 		}
 	}
+	b.sort(&e, upto)
 	e.First, e.Last, e.Chapters = mentions[0].Chapter, mentions[len(mentions)-1].Chapter, len(chapters)
 
 	// Spellings that differ only in typography or a label count as one.

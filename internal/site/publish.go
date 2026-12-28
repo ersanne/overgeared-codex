@@ -20,6 +20,7 @@ import (
 	"text/template"
 
 	"overgeared-codex/internal/companion"
+	"overgeared-codex/internal/names"
 )
 
 //go:embed web
@@ -167,6 +168,23 @@ func Read(dir string) (*Library, error) {
 		}
 	}
 	return l, nil
+}
+
+// Sortings returns the sorts, races and factions in a directory with the files of
+// Data. It returns none for a directory without them.
+func Sortings(dir string) ([]names.Sorting, error) {
+	content, err := os.ReadFile(filepath.Join(dir, indexFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	l, err := Open(content)
+	if err != nil {
+		return nil, err
+	}
+	return l.index.Sortings, nil
 }
 
 // WriteData puts the files of Data into dir, in place of earlier ones.

@@ -91,6 +91,15 @@ Confirmed:
 - The life of a character is one of the parts of their page, on one scale of
   chapters: level, presence, fights, deaths, classes, titles, factions and
   items.
+- Pages show what the statements amount to and not only list them: who was
+  ahead of somebody over the chapters, and through whose hands an item went.
+  Both follow what is stated, and say where only a character claims it.
+- Only like is set beside like. Things have a sort within their kind (weapon,
+  dungeon, guild), and Compare offers those of one sort that have a value in
+  common.
+- Somebody has a race where a chapter states it, from that chapter on, and
+  nobody is called human for lack of a statement. A race has a page with its
+  branches and its people.
 - The site remembers the last chapter the reader has read, the bookmark. The
   timeline moves freely from chapter 1 up to the bookmark and stops there.
   Moving the bookmark forward is a separate, deliberate step. Past it the
@@ -111,7 +120,8 @@ Confirmed:
   as such.
 - Names appear as the chapter writes them, beside the entity they were
   matched with.
-- Entities have a kind (such as character, item, skill, faction). Events
+- Entities have a kind (such as character, item, skill, faction), and most
+  have a sort or a race, which are decided per name and can be corrected. Events
   have a type, a source (narration, system, speech) and a time (now, past,
   hypothetical).
 - No external resources at run time: the pages work offline from the binary

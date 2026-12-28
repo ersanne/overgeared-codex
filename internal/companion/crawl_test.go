@@ -37,6 +37,9 @@ func TestEveryLinkOpensAPage(t *testing.T) {
 	if err := s.Decide(t.Context(), demo.Decisions()...); err != nil {
 		t.Fatal(err)
 	}
+	if err := s.SetSortings(t.Context(), demo.Sortings()); err != nil {
+		t.Fatal(err)
+	}
 	h := (&Server{Source: s}).Handler()
 	open := func(path string) (int, string) {
 		r := httptest.NewRequest(http.MethodGet, path, nil)

@@ -59,6 +59,9 @@ func runDemo(ctx context.Context, args []string) error {
 	if err == nil {
 		err = l.Decide(ctx, demo.Decisions()...)
 	}
+	if err == nil {
+		err = l.Sort(ctx, demo.Sortings()...)
+	}
 	if err != nil {
 		return fmt.Errorf("demo: %w", err)
 	}

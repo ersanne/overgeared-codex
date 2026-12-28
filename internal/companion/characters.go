@@ -28,6 +28,7 @@ type charactersView struct {
 	All   bool
 	Sort  string
 	Sorts []choice
+	Parts []choice
 	// Faction is the number of the faction whose people are shown, or 0.
 	Faction     int64
 	FactionName string
@@ -169,6 +170,7 @@ func (s *Server) characters(v *view, r *http.Request) error {
 	c.Factions = c.Factions[:min(len(c.Factions), shownSides)]
 	c.Factions = append([]choice{{Label: "everybody", On: c.Faction == 0, Address: address(c.Sort, 0, false, 0)}}, c.Factions...)
 
+	c.Parts = v.boardOfPeople(false)
 	v.Characters = c
 	return nil
 }

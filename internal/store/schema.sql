@@ -102,3 +102,15 @@ CREATE TABLE kind (
     kind   TEXT NOT NULL,
     PRIMARY KEY (name, family)
 ) STRICT;
+
+-- The sorts, races and factions of the names, kept like the decisions.
+CREATE TABLE sorting (
+    name         TEXT NOT NULL,
+    family       TEXT NOT NULL,
+    field        TEXT NOT NULL,    -- sort, race or member
+    value        TEXT NOT NULL,
+    label        TEXT NOT NULL,    -- what qualifies the value, such as half or 9th
+    from_chapter INTEGER NOT NULL, -- the chapter that states it
+    decided_by   TEXT NOT NULL,    -- person or model
+    PRIMARY KEY (name, family, field, value, from_chapter)
+) STRICT;

@@ -75,6 +75,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /{upto}/entities/{id}", s.page("entity.html", s.entity))
 	mux.HandleFunc("GET /{upto}/compare", s.page("compare.html", s.compare))
 	mux.HandleFunc("GET /{upto}/characters", s.page("characters.html", s.characters))
+	mux.HandleFunc("GET /{upto}/races", s.page("races.html", s.races))
 	mux.HandleFunc("GET /{upto}/factions", s.page("factions.html", s.factions))
 	mux.HandleFunc("GET /{upto}/armory", s.page("armory.html", s.armory))
 	mux.HandleFunc("GET /{upto}/chronicle", s.page("chronicle.html", s.chronicle))
@@ -349,7 +350,11 @@ type view struct {
 	Compare  *compareView
 	Kinds    []kindView
 	Kind     string
-	Shown    int
+	// Sort is the sort of the kind that the list keeps to, and Sorts what it
+	// offers. Both are empty unless a kind is picked.
+	Sort  string
+	Sorts []choice
+	Shown int
 	// Asked is true if the address picks a kind or looks something up. Without
 	// that the list names no entity.
 	Asked   bool
@@ -360,6 +365,7 @@ type view struct {
 	Flagged *flaggedView
 
 	Characters *charactersView
+	Races      *racesView
 	Factions   *factionsView
 	Armory     *armoryView
 	Chronicle  *chronicleView
@@ -396,6 +402,13 @@ type known struct {
 	// once something asks for them.
 	about  [][]codex.Event
 	states map[int]fold.State
+	// decided holds the events that stand for the factions that were decided for
+	// each entity, and ranks what somebody is in one, by the two entities.
+	decided map[int][]codex.Event
+	ranks   map[[2]int]string
+	// measures holds the attributes with a value of each entity, once something
+	// asks for them.
+	measures []map[string]bool
 }
 
 // view loads what the request may show. It loads nothing for a reader without
@@ -477,6 +490,7 @@ func (s *Server) known(ctx context.Context, upto int) (*known, error) {
 			k.owner[id] = i
 		}
 	}
+	k.belong()
 	if s.Fixed {
 		// A page needs two at most: its chapter and the bookmark.
 		if len(s.kept) >= 3 {
@@ -498,6 +512,8 @@ type kindView struct {
 	Entities []rowView
 	// Matches counts the entities with the name that is looked up.
 	Matches int
+	// Listed counts those of them that are of the sort the list keeps to.
+	Listed int
 	// Rows are those that the address asks for, and All leads to the rest of
 	// them, or is empty if there is no more.
 	Rows []rowView
@@ -566,7 +582,7 @@ func (k *known) eventsOf(i int) []codex.Event {
 func (k *known) state(i int) fold.State {
 	s, ok := k.states[i]
 	if !ok {
-		s = fold.Of(i, k.eventsOf(i), k.owner)
+		s = fold.Of(i, k.statedOf(i), k.owner)
 		if k.states == nil {
 			k.states = map[int]fold.State{}
 		}
@@ -605,6 +621,8 @@ type entityView struct {
 	Facts   []factView
 	News    []eventView
 	Telling []fold.Stat
+	// Comparable is true if something else has values of the same sort.
+	Comparable bool
 	// Folds are the lists of what is linked to it.
 	Folds []foldView
 	// Level is nil if no level is stated.
@@ -621,6 +639,11 @@ type entityView struct {
 	// Life is what a character or a monster went through, or nil if there is
 	// too little for it. It holds the levels and the fights too.
 	Life *lifeView
+	// Rivals are whom a character or a monster is measured against, and Hands
+	// the way of an item from holder to holder. Each is nil if there is too
+	// little for it.
+	Rivals *rivalsView
+	Hands  *handsView
 	// Follow is the button that puts it on the timeline, or nil.
 	Follow *followView
 	// Fate is what became of a character or a monster.
@@ -1007,11 +1030,12 @@ func parse() map[string]*template.Template {
 		"pick":   func(is string, from []string) map[string]any { return map[string]any{"Is": is, "From": from} },
 		"byKind": listedByKind,
 		"being":  being,
+		"called": called,
 	}
 	layout := template.Must(template.New("layout.html").Funcs(funcs).ParseFS(pages, "pages/layout.html"))
 	all := map[string]*template.Template{}
 	for _, name := range []string{"start.html", "past.html", "home.html", "compare.html", "entities.html", "entity.html", "chapter.html", "flagged.html", "unknown.html",
-		"characters.html", "factions.html", "armory.html", "chronicle.html", "follow.html",
+		"characters.html", "races.html", "factions.html", "armory.html", "chronicle.html", "follow.html",
 		"edit-event.html", "edit-entity.html", "edit-names.html", "edit-narrator.html", "corrections.html"} {
 		all[name] = template.Must(template.Must(layout.Clone()).ParseFS(pages, "pages/"+name))
 	}

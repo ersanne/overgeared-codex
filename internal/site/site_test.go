@@ -37,6 +37,9 @@ func demoNovel(t *testing.T) *store.Store {
 	if err := s.Decide(t.Context(), demo.Decisions()...); err != nil {
 		t.Fatal(err)
 	}
+	if err := s.SetSortings(t.Context(), demo.Sortings()); err != nil {
+		t.Fatal(err)
+	}
 	return s
 }
 
@@ -284,6 +287,16 @@ func TestDataUpTo(t *testing.T) {
 		t.Errorf("got the kinds %+v, want only %+v", c.Kinds, monster)
 	}
 	kept := facts(full, last)
+	// Sorts and races go along for the names and chapters that are published.
+	var sortings []names.Sorting
+	for _, o := range demo.Sortings() {
+		if o.From <= last && slices.ContainsFunc(full.Listed, func(l codex.Listed) bool { return names.Of(l.Name, l.Kind) == o.Name }) {
+			sortings = append(sortings, o)
+		}
+	}
+	if len(sortings) == 0 || !slices.Equal(c.Sortings, sortings) {
+		t.Errorf("got the sortings %+v, want %+v", c.Sortings, sortings)
+	}
 	if len(c.Events) != len(kept.Events) || len(c.Listed) != len(kept.Listed) {
 		t.Errorf("got %d events and %d names, want %d and %d", len(c.Events), len(c.Listed), len(kept.Events), len(kept.Listed))
 	}

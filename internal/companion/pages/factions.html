@@ -10,7 +10,8 @@
   {{if .Left}}<p class="soft">{{plural .Left "person" "people"}} of these factions with fewer chapters {{if eq .Left 1}}is{{else}}are{{end}} not on the map.</p>{{end}}
 </section>
 {{end}}{{else if .Factions}}
-<div class="board duo{{if .Opened}} opened{{end}}" data-board>
+<div class="board{{if not .Sorts}} duo{{end}}{{if .Opened}} opened{{end}}" data-board>
+  {{if .Sorts}}<div class="rail"><nav aria-label="Sort">{{range .Sorts}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav></div>{{end}}
   <section class="list hud" aria-label="Factions">
     {{template "narrow" (len .Factions)}}
     <div class="rows" data-rows>
@@ -25,7 +26,7 @@
     <a class="shut" href="{{.Back}}" data-shut>Back to the list</a>
     {{with .Picked}}{{$f := .}}<div class="brief {{.Size}}">
     <h2><a href="/{{$v.Upto}}/entities/{{.ID}}" data-page>{{.Entity.Name}}</a></h2>
-    <p class="is">{{template "icon" "banner"}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
+    <p class="is">{{template "icon" "banner"}}{{template "what" (on $v .Entity)}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
     {{with .About}}<p class="intro">{{.}}</p>{{end}}
     <dl class="big">
       <div><dt>People named</dt><dd>{{.Members}}</dd></div>

@@ -28,6 +28,7 @@ type Index struct {
 	Decisions []names.Decision   `json:"decisions"`
 	Narrators map[int]names.Name `json:"narrators"`
 	Kinds     []names.Filing     `json:"kinds,omitempty"`
+	Sortings  []names.Sorting    `json:"sortings,omitempty"`
 }
 
 // Part is a file with the chapters First to Last.
@@ -71,6 +72,11 @@ func Split(chapters []int, c *codex.Codex) (Index, map[string][]byte, error) {
 	for _, f := range c.Kinds {
 		if held[f.Name] {
 			index.Kinds = append(index.Kinds, f)
+		}
+	}
+	for _, s := range c.Sortings {
+		if held[s.Name] && s.From <= last {
+			index.Sortings = append(index.Sortings, s)
 		}
 	}
 	c = facts(c, last)
@@ -201,6 +207,7 @@ func Open(index []byte) (*Library, error) {
 		return nil, fmt.Errorf("read the index: %w", err)
 	}
 	l.codex.Decisions, l.codex.Narrators, l.codex.Kinds = l.index.Decisions, l.index.Narrators, l.index.Kinds
+	l.codex.Sortings = l.index.Sortings
 	return l, nil
 }
 

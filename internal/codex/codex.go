@@ -162,6 +162,8 @@ type Codex struct {
 	Narrators map[int]names.Name
 	// Kinds are the kinds of entities that the chapters file differently.
 	Kinds []names.Filing
+	// Sortings are the sorts, races and factions that were decided.
+	Sortings []names.Sorting
 }
 
 // Upto returns the part of c that a reader of chapter upto can know. The
@@ -221,5 +223,6 @@ func (c *Codex) Mentions() []names.Mention {
 func (c *Codex) Book() *names.Book {
 	b := names.NewBook(c.Mentions(), c.Decisions, c.Narrators)
 	b.File(c.Kinds)
+	b.Sort(c.Sortings)
 	return b
 }

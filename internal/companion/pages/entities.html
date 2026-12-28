@@ -22,8 +22,9 @@
 {{range .Kinds}}{{if .Rows}}
 <section class="sort" aria-labelledby="kind-{{.Kind}}">
   <h2 id="kind-{{.Kind}}">{{many .Kind}} <span class="soft n">{{.Matches}}</span></h2>
+  {{if $v.Sorts}}<nav class="chips" aria-label="Sort">{{range $v.Sorts}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>{{.Label}}{{if .Count}} <span class="soft">{{.Count}}</span>{{end}}</a>{{end}}</nav>{{end}}
   {{template "roll" (on $v .Rows)}}
-  {{if .All}}<p class="all"><a href="{{.All}}">All <b>{{.Matches}}</b> {{many .Kind}}</a></p>{{end}}
+  {{if .All}}<p class="all"><a href="{{.All}}">All <b>{{.Listed}}</b> {{if $v.Sort}}of the sort {{$v.Sort}}{{else}}{{many .Kind}}{{end}}</a></p>{{end}}
 </section>
 {{end}}{{end}}
 {{else if .Kinds}}<ul class="doors kinds">{{range .Kinds}}<li><a class="door" href="/{{$v.Upto}}/entities?kind={{.Kind}}">{{template "kind-icon" .Kind}}<span class="name">{{many .Kind}}</span> <span class="n">{{len .Entities}}</span></a> <span class="soft">{{range $i, $name := .Names}}{{if $i}}, {{end}}{{$name}}{{end}}</span></li>{{end}}</ul>

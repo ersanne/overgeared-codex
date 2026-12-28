@@ -35,11 +35,14 @@ var upgrade3 string
 //go:embed upgrade4.sql
 var upgrade4 string
 
+//go:embed upgrade5.sql
+var upgrade5 string
+
 // upgrades holds what turns a database of each version into the next.
-var upgrades = map[int]string{1: upgrade1, 2: upgrade2, 3: upgrade3, 4: upgrade4}
+var upgrades = map[int]string{1: upgrade1, 2: upgrade2, 3: upgrade3, 4: upgrade4, 5: upgrade5}
 
 // version changes with the schema.
-const version = 5
+const version = 6
 
 // Store is an open database.
 type Store struct{ db *sql.DB }
@@ -256,8 +259,8 @@ func (s *Store) Forget(ctx context.Context, pair names.Pair) error {
 	})
 }
 
-// SetNames replaces all decisions, narrators and kinds.
-func (s *Store) SetNames(ctx context.Context, decisions []names.Decision, narrators map[int]names.Name, kinds []names.Filing) error {
+// SetNames replaces all decisions, narrators, kinds and sortings.
+func (s *Store) SetNames(ctx context.Context, decisions []names.Decision, narrators map[int]names.Name, kinds []names.Filing, sortings []names.Sorting) error {
 	err := s.change(ctx, func(tx *sql.Tx) error {
 		for _, table := range []string{"decision", "narrator", "kind"} {
 			if _, err := tx.ExecContext(ctx, "DELETE FROM "+table); err != nil {
@@ -274,7 +277,7 @@ func (s *Store) SetNames(ctx context.Context, decisions []names.Decision, narrat
 				return err
 			}
 		}
-		return nil
+		return setSortings(ctx, tx, sortings)
 	})
 	if err != nil {
 		return err
@@ -305,6 +308,36 @@ func (s *Store) SetKind(ctx context.Context, f names.Filing) error {
 		_, err := tx.ExecContext(ctx, query, args...)
 		return err
 	})
+}
+
+// Sortings returns the sorts, races and factions that were decided.
+func (s *Store) Sortings(ctx context.Context) ([]names.Sorting, error) {
+	var sortings []names.Sorting
+	err := s.query(ctx, "SELECT name, family, field, value, label, from_chapter, decided_by FROM sorting ORDER BY name, family, field, from_chapter, value", nil, func(rows *sql.Rows) error {
+		var o names.Sorting
+		err := rows.Scan(&o.Key, &o.Family, &o.Field, &o.Value, &o.Label, &o.From, &o.By)
+		sortings = append(sortings, o)
+		return err
+	})
+	return sortings, err
+}
+
+// SetSortings replaces all sorts, races and factions.
+func (s *Store) SetSortings(ctx context.Context, sortings []names.Sorting) error {
+	return s.change(ctx, func(tx *sql.Tx) error { return setSortings(ctx, tx, sortings) })
+}
+
+func setSortings(ctx context.Context, tx *sql.Tx, sortings []names.Sorting) error {
+	if _, err := tx.ExecContext(ctx, "DELETE FROM sorting"); err != nil {
+		return err
+	}
+	for _, o := range sortings {
+		_, err := tx.ExecContext(ctx, "INSERT OR REPLACE INTO sorting VALUES (?, ?, ?, ?, ?, ?, ?)", o.Key, o.Family, o.Field, o.Value, o.Label, o.From, o.By)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Narrators returns who tells the chapters that do not name their narrator.

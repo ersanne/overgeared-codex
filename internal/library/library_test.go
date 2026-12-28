@@ -181,6 +181,13 @@ func TestNamesComeFromTheirFile(t *testing.T) {
 		}
 	}
 
+	armed := names.Sorting{Name: names.Of("Tobben", "character"), Field: names.AsRace, Value: "giant", From: 2, By: names.ByPerson}
+	for _, o := range []names.Sorting{{Name: armed.Name, Field: armed.Field, Value: "elf", By: names.ByModel}, armed} {
+		if err := l.Sort(ctx, o); err != nil {
+			t.Fatal(err)
+		}
+	}
+
 	// A database made from the files knows what the lost one did.
 	s, err := store.Create(ctx, filepath.Join(t.TempDir(), "codex.db"))
 	if err != nil {
@@ -198,6 +205,12 @@ func TestNamesComeFromTheirFile(t *testing.T) {
 	if len(c.Kinds) != 1 || c.Kinds[0] != mare {
 		t.Errorf("got the kinds %+v, want only %+v", c.Kinds, mare)
 	}
+	if len(c.Sortings) != 1 || c.Sortings[0] != armed {
+		t.Errorf("got the sortings %+v, want only %+v", c.Sortings, armed)
+	}
+	if err := l.Unsort(ctx, armed.Field, armed.Name); err != nil {
+		t.Fatal(err)
+	}
 	if err := l.SetKind(ctx, names.Filing{Name: mare.Name}); err != nil {
 		t.Fatal(err)
 	}
@@ -205,8 +218,8 @@ func TestNamesComeFromTheirFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	build(t, s, origin)
-	if c, _ := s.Read(ctx, store.AllChapters); len(c.Decisions)+len(c.Kinds) != 0 {
-		t.Errorf("got %+v and %+v after they were taken back", c.Decisions, c.Kinds)
+	if c, _ := s.Read(ctx, store.AllChapters); len(c.Decisions)+len(c.Kinds)+len(c.Sortings) != 0 {
+		t.Errorf("got %+v, %+v and %+v after they were taken back", c.Decisions, c.Kinds, c.Sortings)
 	}
 }
 

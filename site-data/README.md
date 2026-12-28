@@ -2,7 +2,7 @@
 
 What the chapters of the novel state, as `ogcodex export` wrote it: the
 entities and events of a hundred chapters per file, and `index.json.gz` with
-the list of the files and the decisions about names. The site is built from
+the list of the files and the decisions about names, with their sorts and races. The site is built from
 these files.
 
 They hold facts and no text: names, values, ties, how fights ended, and one

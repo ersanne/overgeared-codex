@@ -1,7 +1,7 @@
 {{define "title"}}Characters, chapter {{.Upto}}{{end}}
 {{define "styles"}}<link rel="stylesheet" href="{{asset "boards.css"}}">{{end}}
 {{define "main"}}{{$v := .}}{{with .Characters}}{{$c := .}}
-<header class="page-head">{{template "icon" "helm"}}<h1>Characters</h1>
+<header class="page-head">{{template "icon" "helm"}}<h1>Characters</h1>{{if .Parts}}{{template "board-parts" .Parts}}{{end}}
   <div data-live>{{if and $v.Timeline $v.Timeline.Chosen}}{{template "unfollow" $v}}{{end}}</div>
 </header>
 <div class="board{{if .Opened}} opened{{end}}" data-board>

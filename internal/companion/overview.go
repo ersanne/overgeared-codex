@@ -87,6 +87,8 @@ func (v *view) partsOf(e *entityView, asked string) (parts []choice, shown strin
 	}{
 		{"", "Overview", true},
 		{"life", "Life", e.Life != nil},
+		{"rivals", "Rivals", e.Rivals != nil},
+		{"hands", "Hands", e.Hands != nil},
 		{"values", "Values", len(e.State.Stats) > 0 || len(e.State.Loose) > 0},
 		{"has", map[bool]string{true: "Belongings", false: "Links"}[being(e.Entity.Kind)], len(e.Folds) > 0},
 		{"ties", "Ties", e.Web != nil},

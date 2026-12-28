@@ -82,6 +82,41 @@ g.span:hover text { text-decoration: none; }
 .span.claim .sure, .span.claim .on { stroke-dasharray: 5 4; }
 .span.claim .sure { stroke-width: 2; }
 
+/* Rivals and hands: rows over the chapters, in the way of the life. */
+.told { max-width: 68ch; margin: var(--s-2) 0 var(--s-3); font: 400 var(--t-18)/1.5 var(--font-name); }
+.rivals .stand { margin: var(--s-5) 0 var(--s-1); }
+.rivals .lane { grid-template-columns: 12rem minmax(0, 1fr); align-items: center; padding: var(--s-1) 0; }
+.rival { margin: 0; font: 400 var(--t-18)/1.2 var(--font-display); }
+.rival a { text-decoration: none; }
+.rival a:hover { text-decoration: underline; }
+.even { stroke: var(--parchment); stroke-opacity: .22; }
+.band.ahead { fill: var(--steel); }
+.band.behind { fill: var(--gold); }
+.band.level { fill: var(--parchment); }
+a:hover > .band { fill-opacity: .8; }
+.rivals circle.claim, .hands circle.claim { fill: var(--ink); stroke: var(--tag-speech); stroke-width: 1.5; }
+.fight { stroke: var(--ink); stroke-width: 2; }
+.fight.won, .gains { fill: var(--gold); }
+.fight.lost { fill: var(--steel); }
+.hands { max-width: 72rem; }
+.ways { display: grid; grid-template-columns: fit-content(12rem) minmax(0, 1fr); column-gap: var(--s-4); }
+.ways ol { margin: 0; padding: 0; list-style: none; }
+.ways li { height: 40px; overflow: hidden; font: 400 var(--t-18)/40px var(--font-display); text-overflow: ellipsis; white-space: nowrap; }
+.ways li a { text-decoration: none; }
+.ways li a:hover { text-decoration: underline; }
+.ways svg { display: block; overflow: visible; }
+.stay { stroke: var(--gold); stroke-width: 4; }
+.gains { stroke: var(--ink); stroke-width: 2; }
+.loses { fill: none; stroke: var(--rose); stroke-width: 2.5; }
+.hands circle.has { fill: var(--ink); stroke: var(--parchment); stroke-width: 1.5; }
+.rivals .key::before, .hands .key::before { background: var(--gold); }
+.rivals .key.ahead::before, .rivals .key.behind::before, .rivals .key.level::before { width: 18px; height: 8px; transform: none; }
+.rivals .key.level::before { height: 3px; background: var(--parchment); vertical-align: .25em; }
+.rivals .key.ahead::before, .rivals .key.lost::before { background: var(--steel); }
+.rivals .key.claim::before, .hands .key.claim::before, .hands .key.has::before { border: 1.5px solid var(--tag-speech); border-radius: 50%; background: none; }
+.hands .key.has::before { border-color: var(--parchment); }
+.hands .key.loses::before { content: "×"; width: auto; height: auto; transform: none; background: none; color: var(--rose); font-weight: 700; vertical-align: baseline; }
+
 /* The course of the level */
 .course h2 { margin-top: var(--s-6); margin-bottom: var(--s-4); }
 .course .chart { width: 100%; height: auto; }
@@ -152,8 +187,9 @@ g.span:hover text { text-decoration: none; }
   .rating summary, .attributes summary, .stats summary, .more > summary, .descriptions summary { min-height: 2.75rem; padding-top: var(--s-2); }
   .actions > * { flex: 1; }
   .actions .follow button { width: 100%; }
-  .lane { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+  .lane, .rivals .lane { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
   .life .step { display: none; }
+  .ways { grid-template-columns: fit-content(7rem) minmax(0, 1fr); }
   .lane-sum { display: inline-block; margin-right: var(--s-3); }
   .stats dt { padding-top: var(--s-2); }
   .fold-body .links li > a { display: inline-block; padding: var(--s-2) 0; }

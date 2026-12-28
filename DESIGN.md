@@ -170,9 +170,9 @@ The row at the top (`.top`) holds the brand, the chapter with its controls, and 
 **The First Screen Rule.** The first view of a page answers the usual question and names what else there is. What does not fit goes behind a part (`.parts`), a row of a list, a fold (`.fold`), a filter (`.sifter`) or a door (`.doors`), and each of them says what is behind it. Nothing is left out that a press does not bring back.
 
 - **Home**: the chapter as a large number. Below: what just changed, the cast, the latest fights, who else is around, the world by kind, and a small map of the realm.
-- **Entity**: the name, the rating or the kind, one sentence, and the parts: overview, life, values, belongings, ties, events. Below the first screen stand the facts with their sources beside the latest changes. The other parts have a head of one line, with the level in a badge.
+- **Entity**: the name, the rating or the kind, one sentence, and the parts: overview, life, rivals, hands, values, belongings, ties, events. Below the first screen stand the facts with their sources beside the latest changes. The other parts have a head of one line, with the level in a badge.
 - **Boards** (`.board`: characters, factions, armory): what narrows the list, the list, and what its chosen row names. The row is in the address (`?of=`), so the page is whole without scripts, and with them the pane changes in place. On a desktop the board fills the window and its parts scroll. Below `68rem` the filters are rows above it, and on a phone what a row names opens over the list.
-- **Views of a board**: the realm beside the list of factions, and the rise of arms beside the items. They are parts in the head of the page, with addresses of their own.
+- **Views of a board**: the races beside the list of characters, the realm beside the list of factions, and the rise of arms beside the items. They are parts in the head of the page, with addresses of their own.
 - **Chronicle, chapter, index, comparison, follow, flagged, corrections and the forms**: a head and one window.
 - **Gates** (`.gate-window`): one centred window with one question.
 
@@ -194,6 +194,9 @@ Breakpoints: `75rem` (keys of the menu go), `68rem` (boards, home and the number
 - **Absent**: "not stated", or a short dash (`.dash`) with a text for screen readers. Never a zero.
 - **Presence** (`.presence`): a bar of the chapters, lit cell by cell.
 - **Life** (`.life`): lanes over the same chapters: level, presence, fights, deaths, classes, titles, factions, items. A bar is bold up to the last chapter that states the thing, thin after it, and dashed for what only characters say.
+- **Rivals** (`.rivals`): a row for each one that the chapters measure somebody against. Steel above the line where the other is ahead, gold below it where the one of the page is, a thin line where they are level. Hollow circles are claims and move nothing, diamonds are fights.
+- **Hands** (`.hands`): a row for each holder and one gold line on the row of who has the item. A diamond gains it, a rose cross loses it, a circle only says who has it.
+- **Sort and race**: in words beside the kind icon in the head of a page, a race with the chapter that states it and a link to its page. A branch of a race stands indented below it (`.row.branch`).
 - **Realm** (`.realm`): the great factions with their people around them. `realm.go` places them and `realm.js` moves them by the same rules.
 - **Rise of arms** (`.arms-chart`): attack power where a chapter first states it. The line follows the strongest so far.
 - **Ties** (`.web`): somebody in the middle and at most 14 others around them, each with its label in words. A phone shows the list instead.

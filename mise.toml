@@ -68,6 +68,10 @@ run = "go run ./cmd/ogcodex narrator"
 description = "Say what kind of thing a name stands for: mise run kind -- NAME KIND"
 run = "go run ./cmd/ogcodex kind"
 
+[tasks.sort]
+description = "Say what sort of thing a name is, or of which race: mise run sort -- [-race|-member] NAME SORT"
+run = "go run ./cmd/ogcodex sort"
+
 [tasks.companion]
 description = "Look up what the chapters say, up to the one you have read: mise run companion"
 run = "go run ./cmd/ogcodex companion"

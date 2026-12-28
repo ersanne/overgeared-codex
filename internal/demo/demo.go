@@ -44,6 +44,36 @@ func Decisions() []names.Decision {
 	}
 }
 
+// Sortings returns what a person would have said about the sorts of things and
+// the races of people in the novel.
+func Sortings() []names.Sorting {
+	var all []names.Sorting
+	add := func(kind, field, value, label string, from int, of ...string) {
+		for _, name := range of {
+			all = append(all, names.Sorting{Name: names.Of(name, kind), Field: field, Value: value, Label: label, From: from, By: names.ByPerson})
+		}
+	}
+	add("item", names.AsSort, "weapon", "", 0, "Halden's Maul", "Saltglass Bow", "Redthorn Lance", "Stonehide Cleaver")
+	add("item", names.AsSort, "tool", "", 0, "Ember Hammer", "Pilgrim's Lantern", "Cinder Compass", "Cogwork Satchel")
+	add("item", names.AsSort, "armor", "", 0, "Thornmail")
+	add("item", names.AsSort, "accessory", "", 0, "Greywater Signet")
+	add("item", names.AsSort, "relic", "", 0, "Tideglass Orb")
+	add("place", names.AsSort, "city", "", 0, "Saltmere", "Greywater", "Vantry")
+	add("place", names.AsSort, "region", "", 0, "Hollow Ford", "The Cinder Pass", "Glasswood", "Morrowfen", "The Pale Stair")
+	add("place", names.AsSort, "dungeon", "", 0, "Kettle Deep")
+	add("faction", names.AsSort, "guild", "", 0, "Ninth Anvil Guild")
+	add("faction", names.AsSort, "company", "", 0, "Oru Trading House")
+	add("faction", names.AsSort, "order", "", 0, "Order of the Pale Lamp")
+	add("faction", names.AsSort, "people", "", 0, "Stonehide Clans")
+	add("character", names.AsRace, "human", "", 0, lead, "Pell Ostrander", "Tobin Hale", "Duke Arvend")
+	add("character", names.AsRace, "giant/hill giant", "", 131, "Brakk")
+	add("character", names.AsRace, "selkie", "half", 330, "Nyssa Brell")
+	add("character", names.AsMember, "Ninth Anvil Guild", "1st", 176, lead)
+	add("character", names.AsMember, "Ninth Anvil Guild", "4th", 120, "Pell Ostrander")
+	slices.SortStableFunc(all, names.Sorting.Compare)
+	return all
+}
+
 // generator holds what carries over from one chapter to the next.
 type generator struct {
 	rng    *rand.Rand

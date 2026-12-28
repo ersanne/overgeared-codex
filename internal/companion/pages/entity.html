@@ -1,5 +1,5 @@
 {{define "title"}}{{.Entity.Entity.Name}}, chapter {{.Upto}}{{end}}
-{{define "styles"}}<link rel="stylesheet" href="{{asset "entity.css"}}">{{if .Entity}}{{if eq .Entity.Show "life"}}<script src="{{asset "life.js"}}" defer></script>{{end}}{{end}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "entity.css"}}">{{if .Entity}}{{if or (eq .Entity.Show "life") (eq .Entity.Show "rivals")}}<script src="{{asset "life.js"}}" defer></script>{{end}}{{end}}{{end}}
 {{define "main"}}{{$v := .}}{{with .Entity}}{{$e := .}}
 {{if .Show}}
 <header class="page-head">
@@ -11,7 +11,7 @@
 {{else}}
 <header class="opening {{.Size}}{{with .Sheet.Tint}} rarity-{{.}}{{end}}">
   <h1><span class="called" data-glide>{{.Entity.Name}}</span></h1>
-  <p class="is">{{template "kind-icon" .Entity.Kind}}{{with .Sheet.Rating}}<a class="rated" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}" title="rated in chapter {{.Value.Chapter}}">{{.Value.Value}}</a> {{end}}<span>{{.Entity.Kind}}</span></p>
+  <p class="is">{{template "kind-icon" .Entity.Kind}}{{with .Sheet.Rating}}<a class="rated" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}" title="rated in chapter {{.Value.Chapter}}">{{.Value.Value}}</a> {{end}}{{template "what" (on $v .Entity)}}</p>
   {{template "who" (on $v .)}}
   {{template "fate" (on $v .)}}
   {{if gt (len .Parts) 1}}{{template "entity-parts" .}}{{end}}
@@ -28,7 +28,7 @@
     {{if gt (len .) 3}}<details class="descriptions"><summary>{{plural (add (len .) -3) "more name" "more names"}}</summary><p class="aliases">{{template "names" (on $v (restOf 3 .))}}.</p></details>{{end}}{{end}}
     <p class="seen soft">In {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}.</p>
     {{if gt $v.Upto 1}}<div class="trace">{{template "presence" .Presence}}{{template "scale" $v.Scale}}</div>{{end}}
-    <div class="actions"><a class="btn" href="/{{$v.Upto}}/compare?a={{.ID}}">Compare with…</a>{{with .Follow}}{{template "follow" (on $v .)}}{{end}}{{if $v.Editable}} <a class="btn" href="/{{$v.Upto}}/edit/names?id={{.ID}}">Correct the names</a>{{end}}</div>
+    <div class="actions">{{if .Comparable}}<a class="btn" href="/{{$v.Upto}}/compare?a={{.ID}}">Compare with…</a>{{end}}{{with .Follow}}{{template "follow" (on $v .)}}{{end}}{{if $v.Editable}} <a class="btn" href="/{{$v.Upto}}/edit/names?id={{.ID}}">Correct the names</a>{{end}}</div>
   </section>
 </div>
 <div class="column">
@@ -48,6 +48,9 @@
 {{end}}
 
 {{if eq .Show "life"}}{{template "life" (on $v .)}}{{end}}
+
+{{if eq .Show "rivals"}}{{template "rivals" (on $v .)}}{{end}}
+{{if eq .Show "hands"}}{{template "hands" (on $v .)}}{{end}}
 
 {{if eq .Show "ties"}}
 {{with .Web}}{{$w := .}}
@@ -213,6 +216,47 @@
   {{end}}
   <div class="lane axis-lane"><span></span>{{template "scale" $v.Scale}}</div>
   {{with $e.Levels}}<details class="more"><summary>{{plural (len .) "stated level" "stated levels"}}</summary>{{template "levels" (on $v .)}}</details>{{end}}
+</section>
+{{end}}{{end}}{{end}}
+
+{{/* Whom the chapters measure somebody against: above the line of a row the
+     other is ahead, below it the one of the page. */}}
+{{define "rivals"}}{{$v := .V}}{{with .Item}}{{$e := .}}{{$name := .Entity.Name}}{{with .Rivals}}{{$r := .}}
+<section class="life rivals" id="rivals" data-life data-to="{{$v.Upto}}">
+  <h2>{{if .Ahead}}{{.Ahead}} of {{.Count}} {{if eq .Ahead 1}}is{{else}}are{{end}} ahead of {{$name}}{{else}}None of {{.Count}} is ahead of {{$name}}{{end}}</h2>
+  <p class="told">{{if .Passed}}{{range $i, $p := .Passed}}{{if $i}}, {{end}}{{template "ref" (on $v $p)}}{{end}} {{if eq (len .Passed) 1}}was{{else}}were{{end}} ahead once and {{if eq (len .Passed) 1}}is{{else}}are{{end}} not any more. {{end}}These are the ones that the chapters compare with {{$name}} most.{{if .More}} <a href="/{{$v.Upto}}/entities/{{$e.ID}}?show=events&amp;type=comparison">{{plural .More "other" "others"}}</a> only now and then.{{end}}</p>
+  <p class="keys"><span class="key ahead">the other is ahead</span><span class="key behind">{{$name}} is ahead</span><span class="key level">level</span><span class="key claim">a character says so</span><span class="key won">fight won</span><span class="key lost">fight lost</span></p>
+  {{range .Groups}}
+  <h3 class="stand">{{if eq .Stand "ahead"}}Ahead of {{$name}}{{else if eq .Stand "level"}}Level with {{$name}}{{else if eq .Stand "behind"}}Behind {{$name}}{{else}}Only characters compare them{{end}}</h3>
+  {{range .Rows}}<div class="lane"><p class="rival">{{template "ref" (on $v .)}}</p>
+    <svg width="100%" height="36" role="group" aria-label="{{.Text}} and {{$name}} over the chapters">
+      {{template "life-rules" $r}}<line class="even" x1="0" x2="100%" y1="18" y2="18"/>{{$other := .Text}}
+      {{range .Bands}}<a href="/{{$v.Upto}}/chapters/{{.From}}#event-{{.Event}}"><title>{{if eq .Stand "ahead"}}{{$other}} is stronger{{else if eq .Stand "behind"}}{{$name}} is stronger{{else}}Equally strong{{end}}, stated in ch. {{.From}}{{with .To}}, until ch. {{.}}{{end}}</title><rect class="band {{.Stand}}" x="{{.X}}%" width="{{.Width}}%" y="{{if eq .Stand "ahead"}}5{{else if eq .Stand "behind"}}18{{else}}16{{end}}" height="{{if eq .Stand "level"}}4{{else}}13{{end}}"/></a>{{end}}
+      {{range .Claims}}<a href="/{{$v.Upto}}/chapters/{{.Chapter}}#event-{{.Event}}"><title>{{if eq .Stand "ahead"}}{{$other}} is stronger{{else if eq .Stand "behind"}}{{$name}} is stronger{{else}}Equally strong{{end}}, says {{or .Speaker "a character"}} in ch. {{.Chapter}}</title><circle class="claim" cx="{{.X}}%" cy="{{.Y}}" r="4"/></a>{{end}}
+      {{range .Fights}}<a href="/{{$v.Upto}}/chapters/{{.Chapter}}#event-{{.Event}}"><title>{{if .Won}}{{$name}} beats {{$other}}{{else}}{{$other}} beats {{$name}}{{end}}, ch. {{.Chapter}}</title><svg x="{{.X}}%" y="18" overflow="visible"><path class="fight {{if .Won}}won{{else}}lost{{end}}" d="M0 -7l7 7-7 7-7-7z"/></svg></a>{{end}}
+    </svg></div>
+  {{end}}{{end}}
+  <div class="lane axis-lane"><span></span>{{template "scale" $v.Scale}}</div>
+  <p class="hint">A stretch lasts until the next chapter where the narrator or the game system says something else. Nobody is measured in between.</p>
+</section>
+{{end}}{{end}}{{end}}
+
+{{/* The way of an item: a row for each holder, and the line on the row of the
+     one who has it. */}}
+{{define "hands"}}{{$v := .V}}{{with .Item}}{{$name := .Entity.Name}}{{with .Hands}}{{$h := .}}
+<section class="life hands" id="hands">
+  <h2>Through {{.Count}} hands</h2>
+  <p class="told">{{if .Now.Text}}{{template "ref" (on $v .Now)}} has it as of chapter {{$v.Upto}}.{{else}}Nobody is said to have it as of chapter {{$v.Upto}}.{{end}}</p>
+  <p class="keys"><span class="key won">gains it</span><span class="key loses">loses it</span><span class="key has">is said to have it</span><span class="key claim">a character says so</span></p>
+  <div class="ways"><ol>{{range .Holders}}<li>{{template "ref" (on $v .)}}</li>{{end}}</ol>
+  <div><svg width="100%" height="{{.Height}}" role="group" aria-label="Who has {{$name}}, from chapter {{.From}} to {{.To}}">
+    {{range .Rules}}<line class="rule" x1="{{.X}}%" x2="{{.X}}%" y1="0" y2="100%"/>{{end}}
+    {{range .Lines}}<line class="even" x1="0" x2="100%" y1="{{.}}" y2="{{.}}"/>{{end}}
+    {{range .Stays}}<a href="/{{$v.Upto}}/chapters/{{.From}}#event-{{.Event}}"><title>{{.Text}} has it from ch. {{.From}}{{with .To}} to {{.}}{{end}}</title><line class="stay" x1="{{.X}}%" x2="{{.X2}}%" y1="{{.Y}}" y2="{{.Y}}"/></a>{{if .Next}}<line class="stay" x1="{{.X2}}%" x2="{{.X2}}%" y1="{{.Y}}" y2="{{.Next}}"/>{{end}}{{end}}
+    {{range .Marks}}<a href="/{{$v.Upto}}/chapters/{{.Chapter}}#event-{{.Event}}"><title>{{.Text}} {{if eq .Change "gains"}}gains it{{else if eq .Change "loses"}}loses it{{else if eq .Change "has"}}has it{{else}}has it, as a character says{{end}}, ch. {{.Chapter}}</title><svg x="{{.X}}%" y="{{.Y}}" overflow="visible">{{if eq .Change "gains"}}<path class="gains" d="M0 -8l8 8-8 8-8-8z"/>{{else if eq .Change "loses"}}<path class="loses" d="M-5.5 -5.5l11 11m0 -11l-11 11"/>{{else}}<circle class="{{.Change}}" r="4"/>{{end}}</svg></a>{{end}}
+  </svg>
+  {{template "scale" .Scale}}</div></div>
+  <p class="hint">Whoever gains it has it. Where a chapter only says that somebody else has it, the line moves if the next one agrees.</p>
 </section>
 {{end}}{{end}}{{end}}
 

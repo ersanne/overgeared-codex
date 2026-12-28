@@ -1,0 +1,39 @@
+{{define "title"}}Races, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "boards.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Races}}
+<header class="page-head">{{template "icon" "helm"}}<h1>Characters</h1>{{if .Parts}}{{template "board-parts" .Parts}}{{end}}</header>
+{{if .Races}}
+<div class="board duo{{if .Opened}} opened{{end}}" data-board>
+  <section class="list hud" aria-label="Races">
+    {{template "narrow" (len .Races)}}
+    <div class="rows" data-rows>
+    {{range .Races}}<a class="row{{if .Branch}} branch{{end}}" data-row="{{.Race}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
+      {{template "icon" "helm"}}<span class="what"><span class="name">{{.Name}}</span></span>
+      <span class="gauge">{{if .Beings}}<b>{{.Beings}}</b>{{else}}<small>nobody named</small>{{end}}</span></a>
+    {{end}}
+    <p class="empty" data-nothing hidden>No race fits.</p>
+    </div>
+  </section>
+  <section class="pane hud" data-pane aria-label="Beside the list"><div class="inside">
+    <a class="shut" href="{{.Back}}" data-shut>Back to the list</a>
+    {{with .Picked}}<div class="brief">
+    <h2><a href="{{.Address}}" data-page>{{.Name}}</a></h2>
+    <p class="is">{{template "icon" "helm"}}<span class="soft">{{with .Of}}a branch of <a href="{{.Address}}">{{.Name}}</a>{{else}}a race{{end}}{{with .First}}, first stated of somebody in {{template "ch" (on $v .)}}{{end}}</span></p>
+    <dl class="big">
+      <div><dt>Named</dt><dd>{{.Beings}}</dd></div>
+      {{with .Highest}}<div><dt>Highest level, {{template "ref" (on $v .)}}</dt><dd>{{.Level}}</dd></div>{{end}}
+    </dl>
+    {{with .Peoples}}<dl class="facts"><div><dt>As a people</dt><dd>{{range $i, $r := .}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div></dl>{{end}}
+    <div class="ranks">{{range .Groups}}<div class="rank">
+      <h3>{{if .Address}}<a href="{{.Address}}">{{.Name}}</a>{{else}}{{.Name}}{{end}} <span class="soft">{{len .Members}}</span></h3>
+      {{template "of-race" (on $v (firstOf 18 .Members))}}
+      {{if gt (len .Members) 18}}<details class="more"><summary>{{add (len .Members) -18}} more</summary>{{template "of-race" (on $v (restOf 18 .Members))}}</details>{{end}}
+    </div>{{end}}</div>
+    <p class="hint">Only those whose race a chapter states are named here.</p>
+    </div>{{end}}
+  </div></section>
+</div>
+{{else}}<div class="hud paper"><p class="empty">The chapters up to here state nobody's race.</p></div>{{end}}
+{{end}}{{end}}
+
+{{define "of-race"}}{{$v := .V}}<ul>{{range .Item}}<li{{if .Fate.Gone}} class="gone"{{end}}>{{template "ref" (on $v .)}}{{if .HasLevel}} <b>{{.Level}}</b>{{end}}{{with .Label}} <span class="label">{{.}}</span>{{end}}{{if .Fate.Gone}} <span class="note">dead {{.Fate.When}} ch. {{.Fate.Dead}}</span>{{end}}</li>{{end}}</ul>{{end}}

@@ -140,11 +140,7 @@ func (v *view) life(i int, s fold.State, entries []entryView) *lifeView {
 	if l.Levels == nil && l.Bouts == nil && l.Fates == nil && l.Lanes == nil {
 		return nil
 	}
-	for _, label := range scale(v.Upto) {
-		if label.Anchor == "middle" {
-			l.Rules = append(l.Rules, label)
-		}
-	}
+	l.Rules = v.rules()
 	return l
 }
 

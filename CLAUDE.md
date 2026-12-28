@@ -17,6 +17,8 @@ mise run recheck -- -results data/runs/A         # current checks on stored resu
 mise run build-db -- -results data/runs/A        # results into data/codex.db
 mise run resolve -- -send                        # ask a model which names belong together
 mise run names -- -upto 100                      # entities as a reader of chapter 100 knows them
+mise run sort -- "Ember Hammer" weapon            # correct a sort, a race (-race) or a faction (-member)
+mise run sort -- -take site-data                 # take over the sorts that the repository holds
 mise run companion                               # the pages for reading, on data/codex.db
 mise run edit                                    # the same with forms to correct
 mise run export -- -upto 1000                    # the facts of the chapters, without sentences, into site-data
@@ -33,8 +35,8 @@ mise run verdicts -- FILE                        # record a model's verdicts in 
 
 - `cmd/ogcodex`: the commands. `extract.go` holds `extract` with its batch
   mode, `main.go` holds `recheck`, `names.go` holds `build`, `resolve`,
-  `names`, `decide`, `narrator` and `kind`, `fill.go` and `publish.go` the commands of
-  their names.
+  `names`, `decide`, `narrator` and `kind`, `fill.go`, `sort.go` and
+  `publish.go` the commands of their names.
 - `internal/novel`: the output types that define the request schema, and the
   problems that checks report. It and `codex`, `names`, `fold` and `companion`
   also run in the browser, so they import neither the SDK nor SQLite.
@@ -46,6 +48,8 @@ mise run verdicts -- FILE                        # record a model's verdicts in 
 - `internal/names`: decides which names belong to one entity. `candidates.go`
   finds pairs to ask about, `judge.md` is the question. `internal/judge` sends
   it. `heading.go` writes the name of an entity as the pages show it.
+  `sorting.go` holds the sorts of things, the races and the factions that were
+  decided for names.
 - `internal/codex`: what is known about a novel, with a number for each
   statement.
 - `internal/corrections`: the files with what a person corrected or decided.
@@ -61,11 +65,13 @@ mise run verdicts -- FILE                        # record a model's verdicts in 
   templates, `static` the style sheets, the scripts and the fonts).
   `timeline.go` holds the levels over the chapters and `land.go` draws them as
   the land that every page stands on (`static/land.css`), `life.go` the lanes
-  on the page of a character, `realm.go` the map of the factions and `arms.go`
+  on the page of a character, `rivals.go` who was ahead of them, `hands.go` who
+  had an item, `realm.go` the map of the factions and `arms.go`
   the chart of the armory. `realm.go` and `static/realm.js` place people by
   the same forces and names by the same rule: change them together. `edit.go`
-  holds the forms to correct. `characters.go`, `factions.go`, `armory.go` and
-  `chronicle.go` are the pages of their names, `overview.go` what an entity
+  holds the forms to correct. `characters.go`, `factions.go`, `armory.go`,
+  `races.go` and `chronicle.go` are the pages of their names, `sorts.go` says
+  what is alike enough to compare, `overview.go` what an entity
   page shows first and what it folds, `head.go` the head of it, `ties.go` the
   drawing on it, `fate.go` whether somebody is dead, `follow.go` whom the
   timeline follows. `static/keys.js` holds the keys and shows beside a list

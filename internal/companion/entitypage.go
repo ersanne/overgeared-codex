@@ -358,10 +358,13 @@ func (v *view) sheet(i int, entries []entryView) *entityView {
 		e.State = withoutEffects(e.State)
 		e.Fate = v.fate(i)
 		e.Life = v.life(i, e.State, entries)
+		e.Rivals = v.rivals(i, entries)
 	}
+	e.Hands = v.hands(i)
 	// Without its sentence such an event says nothing beyond its values.
 	e.State.Does = slices.DeleteFunc(slices.Clone(e.State.Does), func(e codex.Event) bool { return e.Summary == "" })
 	e.Sheet = sheetOf(e.Entity.Kind, e.State.Stats)
+	e.Comparable = v.comparable(i)
 	e.Level = headLevel(e.Entity.Kind, e.State)
 	e.Levels = e.State.Levels()
 	if e.Life == nil {

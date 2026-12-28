@@ -85,6 +85,16 @@ func (s *Server) entities(v *view, r *http.Request) error {
 		v.Kind = kind
 	}
 	v.Asked = len(words) > 0 || v.Kind != ""
+	v.Sort = pickedSort(v.Kind, r.FormValue("sort"))
+	address := func(kind, sort string, all bool) string {
+		q := url.Values{"kind": {kind}}
+		set(q, "sort", sort)
+		set(q, "q", v.Query)
+		if all {
+			q.Set("all", "1")
+		}
+		return pageAt(v.Upto, "/entities?"+q.Encode())
+	}
 	var now []rosterNow
 	if v.Asked {
 		now = v.roster()
@@ -105,7 +115,18 @@ func (s *Server) entities(v *view, r *http.Request) error {
 		if !v.Asked || v.Kind != "" && v.Kind != k.Kind {
 			continue
 		}
-		v.Shown += k.Matches
+		if v.Kind != "" {
+			counts := map[string]int{}
+			for _, row := range found {
+				counts[row.Entity.Sort]++
+			}
+			v.Sorts = sortChoices(v.Kind, counts, v.Sort, func(sort string) string { return address(v.Kind, sort, false) })
+			if v.Sort != "" {
+				found = slices.DeleteFunc(found, func(row rowView) bool { return row.Entity.Sort != v.Sort })
+			}
+		}
+		k.Listed = len(found)
+		v.Shown += k.Listed
 		if r.FormValue("all") == "" || v.Kind == "" {
 			found = found[:min(len(found), listedFirst)]
 		}
@@ -113,12 +134,8 @@ func (s *Server) entities(v *view, r *http.Request) error {
 			found[n].Now = now[v.owner[found[n].ID]]
 		}
 		k.Rows = found
-		if len(found) < k.Matches {
-			query := url.Values{"kind": {k.Kind}, "all": {"1"}}
-			if v.Query != "" {
-				query.Set("q", v.Query)
-			}
-			k.All = pageAt(v.Upto, "/entities?"+query.Encode())
+		if len(found) < k.Listed {
+			k.All = address(k.Kind, v.Sort, true)
 		}
 	}
 	return nil

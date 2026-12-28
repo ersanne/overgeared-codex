@@ -27,7 +27,10 @@ func (s *Store) Read(ctx context.Context, upto int) (*codex.Codex, error) {
 	if c.Narrators, err = s.Narrators(ctx); err != nil {
 		return nil, err
 	}
-	c.Kinds, err = s.Kinds(ctx)
+	if c.Kinds, err = s.Kinds(ctx); err != nil {
+		return nil, err
+	}
+	c.Sortings, err = s.Sortings(ctx)
 	return c, err
 }
 

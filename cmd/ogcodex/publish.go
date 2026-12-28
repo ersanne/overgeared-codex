@@ -85,6 +85,9 @@ func runExport(ctx context.Context, args []string) error {
 		return fmt.Errorf("export: %w", err)
 	}
 	defer s.Close()
+	if err := keepsSortings(ctx, s, *out); err != nil {
+		return fmt.Errorf("export: %w", err)
+	}
 	files, err := site.Data(ctx, s, *upto)
 	if err != nil {
 		return fmt.Errorf("export: %w", err)

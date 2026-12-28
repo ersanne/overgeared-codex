@@ -41,6 +41,8 @@ type armoryView struct {
 	More     string
 	Rating   string
 	Ratings  []choice
+	Sort     string
+	Sorts    []choice
 	Holder   int64
 	HeldBy   string
 	Holders  []choice
@@ -89,33 +91,31 @@ var telling = []string{"attack power", "physical attack power", "magic attack po
 	"agility", "dexterity", "intelligence", "stamina", "movement speed", "magic resistance", "accuracy", "cooldown", "duration", "durability", "required level", "enhancement", "price", "weight"}
 
 func (s *Server) armory(v *view, r *http.Request) error {
-	a := &armoryView{Rating: r.FormValue("rating")}
+	a := &armoryView{Rating: r.FormValue("rating"), Sort: pickedSort("item", r.FormValue("sort"))}
 	a.Holder = v.picked(r.FormValue("holder"))
 	if a.Rating != "other" && !slices.Contains(ratings, a.Rating) {
 		a.Rating = ""
 	}
-	a.Selected = a.Rating != "" || a.Holder != 0
-	address := func(show, rating string, holder int64, all bool, of int64) string {
+	a.Selected = a.Rating != "" || a.Sort != "" || a.Holder != 0
+	address := func(show, rating, sort string, holder int64, all bool, of int64) string {
 		q := url.Values{}
-		if rating != "" {
-			q.Set("rating", rating)
-		}
+		set(q, "rating", rating)
+		set(q, "sort", sort)
 		if holder != 0 {
 			q.Set("holder", formatID(holder))
 		}
 		if all {
 			q.Set("all", "1")
 		}
-		if show != "" {
-			q.Set("show", show)
-		}
+		set(q, "show", show)
 		if of != 0 {
 			q.Set("of", formatID(of))
 		}
 		return withQuery(pageAt(v.Upto, "/armory"), q)
 	}
 
-	counts, hands := map[string]int{}, map[int64]int{}
+	// Each filter counts what the others leave.
+	counts, sorted, hands := map[string]int{}, map[string]int{}, map[int64]int{}
 	names := map[int64]string{}
 	for i, e := range v.entities {
 		if e.Kind != "item" {
@@ -127,18 +127,22 @@ func (s *Server) armory(v *view, r *http.Request) error {
 			// The chapters say nothing of it that a window could show.
 			continue
 		}
-		fits := a.Holder == 0 || slices.Contains(item.held, a.Holder)
-		if fits {
+		held := a.Holder == 0 || slices.Contains(item.held, a.Holder)
+		rated, sort := a.Rating == "" || a.Rating == word, a.Sort == "" || a.Sort == e.Sort
+		if held && sort {
 			counts[word]++
 		}
-		if a.Rating != "" && a.Rating != word {
+		if held && rated {
+			sorted[e.Sort]++
+		}
+		if !rated || !sort {
 			continue
 		}
 		for _, id := range item.held {
 			hands[id]++
 			names[id] = v.entities[v.owner[id]].Name
 		}
-		if fits {
+		if held {
 			a.Items = append(a.Items, item)
 		}
 	}
@@ -152,32 +156,33 @@ func (s *Server) armory(v *view, r *http.Request) error {
 		// What is picked stays in the list.
 		a.Items = append(slices.Clip(a.Items[:shownItems]), a.Items[max(at, shownItems):max(at+1, shownItems)]...)
 		at = min(at, len(a.Items)-1)
-		a.More = address("", a.Rating, a.Holder, true, 0)
+		a.More = address("", a.Rating, a.Sort, a.Holder, true, 0)
 	}
 	for i := range a.Items {
-		a.Items[i].On, a.Items[i].Address = i == at, address("", a.Rating, a.Holder, all, a.Items[i].ID)
+		a.Items[i].On, a.Items[i].Address = i == at, address("", a.Rating, a.Sort, a.Holder, all, a.Items[i].ID)
 	}
 	if len(a.Items) > 0 {
 		a.Window, a.Picked = &a.Items[at], v.brief(v.owner[a.Items[at].ID])
 	}
-	a.Back = address("", a.Rating, a.Holder, all, 0)
+	a.Back = address("", a.Rating, a.Sort, a.Holder, all, 0)
 	if a.Arms != nil {
 		if r.FormValue("show") == "arms" {
 			a.Show = "arms"
 		}
 		a.Parts = []choice{
-			{Label: "Items", Address: address("", a.Rating, a.Holder, false, 0), On: a.Show == ""},
-			{Label: "The rise of arms", Value: "arms", Address: address("arms", a.Rating, a.Holder, false, 0), On: a.Show == "arms"}}
+			{Label: "Items", Address: address("", a.Rating, a.Sort, a.Holder, false, 0), On: a.Show == ""},
+			{Label: "The rise of arms", Value: "arms", Address: address("arms", a.Rating, a.Sort, a.Holder, false, 0), On: a.Show == "arms"}}
 	}
 
-	a.Ratings = []choice{{Label: "all", On: a.Rating == "", Address: address(a.Show, "", a.Holder, false, 0)}}
+	a.Ratings = []choice{{Label: "all", On: a.Rating == "", Address: address(a.Show, "", a.Sort, a.Holder, false, 0)}}
 	for _, word := range append(slices.Clone(ratings), "other") {
 		if counts[word] > 0 || word == a.Rating {
-			a.Ratings = append(a.Ratings, choice{Label: word, Value: word, Count: counts[word], On: word == a.Rating, Address: address(a.Show, word, a.Holder, false, 0)})
+			a.Ratings = append(a.Ratings, choice{Label: word, Value: word, Count: counts[word], On: word == a.Rating, Address: address(a.Show, word, a.Sort, a.Holder, false, 0)})
 		}
 	}
+	a.Sorts = sortChoices("item", sorted, a.Sort, func(sort string) string { return address(a.Show, a.Rating, sort, a.Holder, false, 0) })
 	for id, n := range hands {
-		a.Holders = append(a.Holders, choice{Label: names[id], Value: formatID(id), Count: n, On: id == a.Holder, Address: address(a.Show, a.Rating, id, false, 0)})
+		a.Holders = append(a.Holders, choice{Label: names[id], Value: formatID(id), Count: n, On: id == a.Holder, Address: address(a.Show, a.Rating, a.Sort, id, false, 0)})
 	}
 	slices.SortFunc(a.Holders, func(x, y choice) int {
 		return cmp.Or(cmp.Compare(y.Count, x.Count), cmp.Compare(x.Label, y.Label))
@@ -189,7 +194,7 @@ func (s *Server) armory(v *view, r *http.Request) error {
 	if i, ok := v.owner[a.Holder]; ok {
 		a.HeldBy = v.entities[i].Name
 	}
-	a.Holders = append([]choice{{Label: "anybody", On: a.Holder == 0, Address: address(a.Show, a.Rating, 0, false, 0)}}, a.Holders...)
+	a.Holders = append([]choice{{Label: "anybody", On: a.Holder == 0, Address: address(a.Show, a.Rating, a.Sort, 0, false, 0)}}, a.Holders...)
 	v.Armory = a
 	return nil
 }

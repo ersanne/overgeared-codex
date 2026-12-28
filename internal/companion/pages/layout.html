@@ -79,6 +79,9 @@
 <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.6 6.9L21.5 12l-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6z"/></symbol>
 </defs></svg>{{end}}
 
+{{/* What sort of thing an entity is, and of which race. */}}
+{{define "what"}}{{$v := .V}}{{with .Item}}<span>{{called .}}</span>{{range .Races}} <span class="race">{{if .Former}}once {{else}}{{with .Label}}{{.}} {{end}}{{end}}<a href="{{$v.RaceAt .Name}}">{{.Own}}</a>{{with .From}} {{template "ch" (on $v .)}}{{end}}</span>{{end}}{{end}}{{end}}
+
 {{/* The name of the icon of a kind. */}}
 {{define "kind-icon"}}{{if eq . "character"}}{{template "icon" "helm"}}{{else if eq . "monster"}}{{template "icon" "skull"}}{{else if eq . "faction"}}{{template "icon" "banner"}}{{else if eq . "place"}}{{template "icon" "keep"}}{{else if eq . "quest"}}{{template "icon" "scroll"}}{{else if eq . "class"}}{{template "icon" "hammer"}}{{else if eq . "title"}}{{template "icon" "crown"}}{{else if eq . "skill"}}{{template "icon" "rune"}}{{else if eq . "item"}}{{template "icon" "sword"}}{{else}}{{template "icon" "star"}}{{end}}{{end}}
 
@@ -274,7 +277,7 @@
 
 {{define "kinds"}}{{if eq . "faction"}}Factions{{else if eq . "place"}}Places{{else if eq . "quest"}}Quests{{else if eq . "item"}}Items{{else if eq . "skill"}}Skills{{else if eq . "title"}}Titles{{else if eq . "class"}}Classes{{else}}Monsters{{end}}{{end}}
 
-{{define "part-icon"}}{{if eq . "life"}}{{template "icon" "road"}}{{else if eq . "values"}}{{template "icon" "rune"}}{{else if eq . "has"}}{{template "icon" "sword"}}{{else if eq . "ties"}}{{template "icon" "knot"}}{{else if eq . "events"}}{{template "icon" "scroll"}}{{else if eq . "realm"}}{{template "icon" "keep"}}{{else if eq . "arms"}}{{template "icon" "road"}}{{else}}{{template "icon" "star"}}{{end}}{{end}}
+{{define "part-icon"}}{{if eq . "life"}}{{template "icon" "road"}}{{else if eq . "rivals"}}{{template "icon" "scales"}}{{else if eq . "hands"}}{{template "icon" "knot"}}{{else if eq . "values"}}{{template "icon" "rune"}}{{else if eq . "has"}}{{template "icon" "sword"}}{{else if eq . "ties"}}{{template "icon" "knot"}}{{else if eq . "events"}}{{template "icon" "scroll"}}{{else if eq . "realm"}}{{template "icon" "keep"}}{{else if eq . "arms"}}{{template "icon" "road"}}{{else}}{{template "icon" "star"}}{{end}}{{end}}
 
 {{/* What is asked first about a thing or somebody. */}}
 {{define "facts"}}{{$v := .V}}{{with .Item}}{{if or .Facts .Record .Telling}}<dl class="facts">{{range .Facts}}<div><dt>{{.Name}}</dt><dd>{{range $i, $r := .Links}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}{{.Text}}{{with .Note}} <span class="label">{{.}}</span>{{end}}{{if .Claim}} <span class="tag source-speech">only characters say so</span>{{end}}</dd></div>{{end}}
@@ -322,7 +325,7 @@
      the ways to its page. */}}
 {{define "brief"}}{{$v := .V}}{{with .Item}}{{$e := .}}<div class="brief {{.Size}}{{with .Sheet.Tint}} rarity-{{.}}{{end}}">
   <h2><a href="/{{$v.Upto}}/entities/{{.ID}}" data-page>{{.Entity.Name}}</a></h2>
-  <p class="is">{{template "kind-icon" .Entity.Kind}}{{with .Sheet.Rating}}<a class="rated" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}">{{.Value.Value}}</a> {{end}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
+  <p class="is">{{template "kind-icon" .Entity.Kind}}{{with .Sheet.Rating}}<a class="rated" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}">{{.Value.Value}}</a> {{end}}{{template "what" (on $v .Entity)}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
   {{template "who" (on $v .)}}
   {{template "fate" (on $v .)}}
   {{template "standing" (on $v .)}}
@@ -331,7 +334,7 @@
   {{if .News}}<h3>Latest changes</h3>{{template "news" (on $v .)}}{{end}}
   {{if gt $v.Upto 1}}<div class="trace">{{template "presence" .Presence}}{{template "scale" $v.Scale}}</div>{{end}}
   <p class="ways"><a class="btn btn-gold" href="/{{$v.Upto}}/entities/{{.ID}}">All about {{.Entity.Name}}</a>{{range .Parts}}{{if .Value}}<a href="{{.Address}}"{{if eq .Value "ties"}} data-part="ties"{{end}}>{{.Label}}</a>{{end}}{{end}}</p>
-  <div class="actions"><a class="btn" href="/{{$v.Upto}}/compare?a={{.ID}}">Compare with…</a>{{with .Follow}}{{template "follow" (on $v .)}}{{end}}</div>
+  <div class="actions">{{if .Comparable}}<a class="btn" href="/{{$v.Upto}}/compare?a={{.ID}}">Compare with…</a>{{end}}{{with .Follow}}{{template "follow" (on $v .)}}{{end}}</div>
 </div>{{end}}{{end}}
 
 {{/* The tools above a list: what narrows it, and how much it holds. */}}

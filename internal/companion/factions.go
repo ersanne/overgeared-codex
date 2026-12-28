@@ -4,7 +4,10 @@ import (
 	"cmp"
 	"math"
 	"net/http"
+	"net/url"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -24,6 +27,10 @@ type factionsView struct {
 	Realm *realmView
 	// Factions are all of them, those of the most chapters first.
 	Factions []factionRow
+	// Sort is the sort that the list keeps to, or empty, and Sorts what it
+	// offers.
+	Sort  string
+	Sorts []choice
 	// Picked is the one shown beside the list with its people. Opened is true
 	// if the address names it, and Back leads to the list without it.
 	Picked *factionView
@@ -99,24 +106,50 @@ func placeOf(label string) int {
 	return 2
 }
 
+var ordinals = regexp.MustCompile(`^(\d+)(?:st|nd|rd|th)$`)
+
+// ordinal returns the number that a label is, or 0.
+func ordinal(label string) int {
+	if m := ordinals.FindStringSubmatch(label); m != nil {
+		n, _ := strconv.Atoi(m[1])
+		return n
+	}
+	return 0
+}
+
 var rankNames = []string{"Leads", "Holds an office", "Belongs to it"}
 
 func (s *Server) factions(v *view, r *http.Request) error {
 	page := pageAt(v.Upto, "/factions")
-	f := &factionsView{Back: page}
+	f := &factionsView{Sort: pickedSort("faction", r.FormValue("sort"))}
+	address := func(sort string, of int64) string {
+		q := url.Values{}
+		set(q, "sort", sort)
+		if of != 0 {
+			q.Set("of", formatID(of))
+		}
+		return withQuery(page, q)
+	}
+	f.Back = address(f.Sort, 0)
+	counts := map[string]int{}
 	of := v.picked(r.FormValue("of"))
 	at := 0
 	for i, e := range v.entities {
 		if e.Kind != "faction" {
 			continue
 		}
+		counts[e.Sort]++
+		if f.Sort != "" && f.Sort != e.Sort {
+			continue
+		}
 		row := factionRow{rowView: v.row(i), People: v.people(i)}
-		row.Address = page + "?of=" + formatID(row.ID)
+		row.Address = address(f.Sort, row.ID)
 		if row.ID == of {
 			at, f.Opened = len(f.Factions), true
 		}
 		f.Factions = append(f.Factions, row)
 	}
+	f.Sorts = sortChoices("faction", counts, f.Sort, func(sort string) string { return address(sort, 0) })
 	if realm := v.realm(false); realm != nil {
 		if r.FormValue("show") == "realm" {
 			f.Show, f.Realm = "realm", realm
@@ -175,7 +208,7 @@ func (v *view) places(i int, subject bool) map[int]string {
 	words := map[int]map[string]int{}
 	total := map[int]int{}
 	ended := map[int]bool{} // what was said before a tie ended says nothing about now
-	for _, e := range slices.Backward(v.eventsOf(i)) {
+	for _, e := range slices.Backward(v.statedOf(i)) {
 		if e.Type != "affiliation" || e.Label == "" && e.Change != "loses" || e.Doubtful() || e.Time != "now" || e.Temporary != "" || e.Change == "none" || bondOf(e.Label) == enmity {
 			continue
 		}
@@ -210,6 +243,15 @@ func (v *view) places(i int, subject bool) map[int]string {
 			if have := counts[places[to]]; n > have || n == have && word < places[to] {
 				places[to] = word
 			}
+		}
+	}
+	for to := range words {
+		pair := [2]int{to, i}
+		if subject {
+			pair = [2]int{i, to}
+		}
+		if rank := v.ranks[pair]; rank != "" {
+			places[to] = rank
 		}
 	}
 	return places
@@ -259,6 +301,7 @@ func (v *view) faction(i int) factionView {
 		}
 	}
 	ranks := make([]rankView, len(rankNames))
+	var numbered []memberView
 	stand := func(groups []fold.Group, of bool) {
 		for _, g := range groups {
 			if g.Type != "affiliation" {
@@ -290,6 +333,10 @@ func (v *view) faction(i int) factionView {
 						f.Highest = &m
 					}
 					f.Members++
+					if ordinal(m.Label) > 0 {
+						numbered = append(numbered, m)
+						continue
+					}
 					at := &ranks[placeOf(m.Label)]
 					at.Members = append(at.Members, m)
 				}
@@ -298,6 +345,12 @@ func (v *view) faction(i int) factionView {
 	}
 	stand(s.HeldBy, true)
 	stand(s.Has, false)
+	if len(numbered) > 0 {
+		// All of them are named, because a number that is left out would seem not
+		// to be stated.
+		slices.SortStableFunc(numbered, func(x, y memberView) int { return cmp.Compare(ordinal(x.Label), ordinal(y.Label)) })
+		f.Ranks = append(f.Ranks, rankView{Name: "By number", Members: numbered})
+	}
 	for n := range ranks {
 		if len(ranks[n].Members) == 0 {
 			continue

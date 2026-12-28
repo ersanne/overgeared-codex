@@ -46,6 +46,10 @@ const usage = `usage:
   ogcodex decide [-from CHAPTER] [-data DIR] [-db FILE] same|different NAME NAME
   ogcodex narrator -chapters LIST [-clear] [-data DIR] [-db FILE] [NAME]
   ogcodex kind [-clear] [-data DIR] [-db FILE] NAME [KIND]
+  ogcodex sort [-clear] [-data DIR] [-db FILE] NAME [SORT]
+  ogcodex sort -race [-from CHAPTER] [-clear] [-data DIR] [-db FILE] NAME [RACE...]
+  ogcodex sort -member [-from CHAPTER] [-as LABEL] [-clear] [-data DIR] [-db FILE] NAME [FACTION]
+  ogcodex sort -take DIR [-data DIR] [-db FILE]
   ogcodex companion [-edit] [-data DIR] [-db FILE] [-from DIR] [-addr HOST:PORT]
   ogcodex export [-out DIR] [-upto CHAPTER] [-data DIR] [-db FILE]
   ogcodex publish -out DIR [-base PATH] [-data DIR] [-db FILE] [-from DIR]
@@ -89,6 +93,8 @@ func main() {
 		err = runNarrator(ctx, os.Args[2:])
 	case "kind":
 		err = runKind(ctx, os.Args[2:])
+	case "sort":
+		err = runSort(ctx, os.Args[2:])
 	case "companion":
 		err = runCompanion(ctx, os.Args[2:])
 	case "export":

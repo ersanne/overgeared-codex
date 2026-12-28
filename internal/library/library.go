@@ -87,9 +87,9 @@ func Build(ctx context.Context, s *store.Store, origin store.Origin, numbers []i
 		return nil, built, err
 	}
 	if found {
-		return all, built, s.SetNames(ctx, decided.Decisions, decided.Narrators, decided.Kinds)
+		return all, built, s.SetNames(ctx, decided.Decisions, decided.Narrators, decided.Kinds, decided.Sortings)
 	}
-	if decided, err = l.inDatabase(ctx); err != nil || len(decided.Decisions)+len(decided.Narrators)+len(decided.Kinds) == 0 {
+	if decided, err = l.inDatabase(ctx); err != nil || len(decided.Decisions)+len(decided.Narrators)+len(decided.Kinds)+len(decided.Sortings) == 0 {
 		return all, built, err
 	}
 	built.Exported = true
@@ -106,7 +106,11 @@ func (l *Library) inDatabase(ctx context.Context) (corrections.Names, error) {
 		return corrections.Names{}, err
 	}
 	kinds, err := l.Store.Kinds(ctx)
-	return corrections.Names{Decisions: decisions, Narrators: narrators, Kinds: kinds}, err
+	if err != nil {
+		return corrections.Names{}, err
+	}
+	sortings, err := l.Store.Sortings(ctx)
+	return corrections.Names{Decisions: decisions, Narrators: narrators, Kinds: kinds, Sortings: sortings}, err
 }
 
 // changeNames applies a change to the file of the names. A database without
@@ -166,6 +170,30 @@ func (l *Library) SetKind(ctx context.Context, f names.Filing) error {
 		return err
 	}
 	return l.Store.SetKind(ctx, f)
+}
+
+// Sort stores sorts, races and factions of names, as names.Sort puts them among
+// the earlier ones.
+func (l *Library) Sort(ctx context.Context, sortings ...names.Sorting) error {
+	return l.changeSortings(ctx, func(all []names.Sorting) []names.Sorting { return names.Sort(all, sortings...) })
+}
+
+// Unsort takes back what was stored about a field of the names.
+func (l *Library) Unsort(ctx context.Context, field string, of ...names.Name) error {
+	return l.changeSortings(ctx, func(all []names.Sorting) []names.Sorting { return names.Unsort(all, field, of...) })
+}
+
+func (l *Library) changeSortings(ctx context.Context, change func([]names.Sorting) []names.Sorting) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if err := l.changeNames(ctx, func(n *corrections.Names) { n.Sortings = change(n.Sortings) }); err != nil {
+		return err
+	}
+	all, err := l.Store.Sortings(ctx)
+	if err != nil {
+		return err
+	}
+	return l.Store.SetSortings(ctx, change(all))
 }
 
 // applied returns the result of a chapter with its corrections, and these.

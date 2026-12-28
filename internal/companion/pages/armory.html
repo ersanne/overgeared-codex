@@ -5,6 +5,7 @@
 <div class="board{{if .Opened}} opened{{end}}{{if .Show}} drawn{{end}}"{{if not .Show}} data-board{{end}}>
   <div class="rail">
     <nav aria-label="Rating">{{range .Ratings}}<a href="{{.Address}}"{{if .Value}} class="rarity-{{.Value}}"{{end}}{{if .On}} aria-current="true"{{end}}>{{template "icon" "sword"}}<span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>
+    {{if .Sorts}}<nav aria-label="Sort"><h2>Sort</h2>{{range .Sorts}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>{{end}}
     {{if gt (len .Holders) 1}}<nav aria-label="Holder"><h2>Held by</h2>{{range .Holders}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>{{end}}
   </div>
   {{if .Show}}
@@ -27,7 +28,7 @@
       <span class="gauge">{{with .Holder.Text}}<small>{{.}}</small>{{end}}</span></a>
     {{end}}
     {{if .More}}<p class="all-of"><a class="btn" href="{{.More}}" data-more>Show all {{.Total}}</a></p>{{end}}
-    <p class="empty" data-nothing{{if .Items}} hidden{{end}}>{{if .Items}}No item fits.{{else if .Selected}}No item fits both filters.{{else}}No item has a stated rating or value up to here.{{end}}</p>
+    <p class="empty" data-nothing{{if .Items}} hidden{{end}}>{{if .Items}}No item fits.{{else if .Selected}}No item fits all filters.{{else}}No item has a stated rating or value up to here.{{end}}</p>
     </div>
   </section>
   <section class="pane hud" data-pane aria-label="Beside the list"><div class="inside">

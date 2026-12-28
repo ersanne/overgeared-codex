@@ -148,7 +148,7 @@ func TestArmoryPage(t *testing.T) {
 	epic := get(t, web+"/4/armory?rating=epic", 200)
 	inOrder(t, epic, `class="rarity-epic" aria-current="true"`, "data-rows", ">Salt Cloak</span>")
 	lacks(t, epic, ">Tin Lantern</span>")
-	contains(t, get(t, web+"/4/armory?rating=epic&holder=999999", 200), "No item fits both filters.")
+	contains(t, get(t, web+"/4/armory?rating=epic&holder=999999", 200), "No item fits all filters.")
 }
 
 func TestChroniclePage(t *testing.T) {

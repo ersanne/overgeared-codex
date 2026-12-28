@@ -92,6 +92,10 @@ func TestDecisionsSurviveABuild(t *testing.T) {
 	decide(names.Same, names.ByPerson)
 	// A model does not overrule a person.
 	decide(names.Different, names.ByModel)
+	sorted := []names.Sorting{{Name: names.Of("Maren", "character"), Field: names.AsRace, Value: "selkie", Label: "half", From: 2, By: names.ByPerson}}
+	if err := s.SetSortings(ctx, sorted); err != nil {
+		t.Fatal(err)
+	}
 	if err := s.Build(ctx, Origin{}, []novel.Extraction{result(1)}); err != nil {
 		t.Fatal(err)
 	}
@@ -109,6 +113,9 @@ func TestDecisionsSurviveABuild(t *testing.T) {
 	want := []names.Decision{{Pair: pair, Verdict: names.Same, By: names.ByPerson, From: 3, Reason: "why", Seen: 9}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("decisions:\n got %+v\nwant %+v", got, want)
+	}
+	if got, err := s.Sortings(ctx); err != nil || !reflect.DeepEqual(got, sorted) {
+		t.Errorf("sortings: got %+v, %v; want %+v", got, err, sorted)
 	}
 	decide(names.Different, names.ByPerson)
 	if got, _ := s.Decisions(ctx); got[0].Verdict != names.Different {
