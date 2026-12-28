@@ -483,5 +483,4 @@ names and its world, which belong to their author and publishers, nor what was
 extracted from it into `site-data`.
 
 The fonts under `internal/companion/static/fonts` are under the SIL Open Font
-License, with the licences beside them. The skill under
-`.claude/skills/impeccable` is third-party work under the Apache License 2.0.
+License, with the licences beside them.
