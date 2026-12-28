@@ -198,6 +198,7 @@ func (v *view) roster() []rosterNow {
 		holder string
 	}
 	stated := map[tie]bool{}
+	held := make([]int, len(v.entities)) // the chapter that names the holder last
 	for _, e := range v.events {
 		if e.Doubtful() || e.Time != "now" || e.Temporary != "" {
 			continue
@@ -227,6 +228,7 @@ func (v *view) roster() []rosterNow {
 				}
 				stated[key] = stated[key] || e.Source != "speech"
 				all[object].Holder, all[object].HolderClaim = holder, !stated[key]
+				held[object] = e.Chapter
 			}
 			continue
 		}
@@ -246,6 +248,19 @@ func (v *view) roster() []rosterNow {
 				s.Value = fold.Rating(s.Value)
 				all[subject].Rating.state(s, false)
 			}
+		}
+	}
+	for i, now := range all {
+		if v.entities[i].Kind != "item" || now.Holder.Text == "" {
+			continue
+		}
+		over := v.fate(i).Gone()
+		if who, ok := v.owner[now.Holder.ID]; ok && !over {
+			f := v.fate(who)
+			over = f.Gone() && held[i] <= f.Dead
+		}
+		if over {
+			all[i].Holder, all[i].HolderClaim = refView{}, false
 		}
 	}
 	return all

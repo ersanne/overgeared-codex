@@ -73,7 +73,8 @@ type realmLine struct {
 	Path  string
 }
 
-// realm returns the map, or nil for fewer than two factions with people.
+// realm returns the map, or nil for fewer than two factions with people. A
+// faction that is no more has no place on it.
 func (v *view) realm(small bool) *realmView {
 	m := &realmView{W: realmWide, H: realmHigh, Small: small}
 	at := map[int]int{} // the node of an entity
@@ -83,7 +84,7 @@ func (v *view) realm(small bool) *realmView {
 			continue
 		}
 		f := v.faction(i)
-		if f.Members < realmFew {
+		if f.Members < realmFew || f.Fate.Gone() {
 			continue
 		}
 		at[i] = len(houses)

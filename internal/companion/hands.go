@@ -175,6 +175,16 @@ func (v *view) hands(i int) *handsView {
 			move(chapter, who, event)
 		}
 	}
+	// The line stops at the end of the item, or of the last one to have it.
+	if current >= 0 {
+		item, holder := v.fate(i), v.fate(current)
+		switch {
+		case item.Gone() && item.Dead >= stays[len(stays)-1].from:
+			move(item.Dead, -1, 0)
+		case holder.Gone() && holder.Dead >= chapters[len(chapters)-1]:
+			move(holder.Dead, -1, 0)
+		}
+	}
 	reached := map[int]bool{}
 	for _, s := range stays {
 		reached[s.who] = true

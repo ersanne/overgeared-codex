@@ -589,7 +589,7 @@ func (k *known) eventsOf(i int) []codex.Event {
 func (k *known) state(i int) fold.State {
 	s, ok := k.states[i]
 	if !ok {
-		s = fold.Of(i, k.statedOf(i), k.owner)
+		s = k.past(i, fold.Of(i, k.statedOf(i), k.owner))
 		if k.states == nil {
 			k.states = map[int]fold.State{}
 		}
@@ -653,7 +653,7 @@ type entityView struct {
 	Hands  *handsView
 	// Follow is the button that puts it on the timeline, or nil.
 	Follow *followView
-	// Fate is what became of a character or a monster.
+	// Fate is what became of a being, a place, a faction or an item.
 	Fate fateView
 	// Intro says who somebody is in what the chapters state, or is nil. About is
 	// the description that says most of what the others say too.

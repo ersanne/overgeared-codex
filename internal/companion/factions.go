@@ -51,12 +51,14 @@ type factionRow struct {
 	People int
 	// Part is true for one that stands below the faction it is a part of.
 	Part    bool
+	Fate    fateView
 	Address string
 	On      bool
 }
 
 type factionView struct {
 	rowView
+	Fate     fateView
 	Presence presenceView
 	About    string
 	// Members is how many people hold a place in it, and Highest the member
@@ -168,7 +170,7 @@ func (s *Server) factions(v *view, r *http.Request) error {
 	at := 0
 	var add func(i int, part bool)
 	add = func(i int, part bool) {
-		row := factionRow{rowView: v.row(i), People: v.people(i), Part: part}
+		row := factionRow{rowView: v.row(i), People: v.people(i), Part: part, Fate: v.fate(i)}
 		row.Address = address(f.World, f.Sort, row.ID)
 		if row.ID == of {
 			at, f.Opened = len(f.Factions), true
@@ -336,7 +338,7 @@ func (v *view) telling(i int) descriptionView {
 }
 
 func (v *view) faction(i int) factionView {
-	f := factionView{rowView: v.row(i), Presence: v.presence(i)}
+	f := factionView{rowView: v.row(i), Fate: v.fate(i), Presence: v.presence(i)}
 	s := v.state(i)
 	places := v.places(i, false)
 	if whole, ok := v.whole[i]; ok {

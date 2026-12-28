@@ -353,10 +353,10 @@ func (v *view) sheet(i int, entries []entryView) *entityView {
 	e.Events = len(v.eventsOf(i))
 	e.Holders = headHolders(e.Entity.Kind, e.State)
 	e.Presence, e.Web, e.Record = v.presence(i), v.web(i, e.State), v.record(e.ID, entries)
+	e.Fate = v.fate(i)
 	if being(e.Entity.Kind) {
 		// What a hit or a potion does says nothing about how somebody is.
 		e.State = withoutEffects(e.State)
-		e.Fate = v.fate(i)
 		e.Life = v.life(i, e.State, entries)
 		e.Rivals = v.rivals(i, entries)
 	}

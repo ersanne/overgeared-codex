@@ -15,8 +15,8 @@
   <section class="list hud" aria-label="Factions">
     {{template "narrow" (len .Factions)}}
     <div class="rows" data-rows>
-    {{range .Factions}}<a class="row{{if .Part}} branch{{end}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
-      {{template "mark" (on $v .)}}<span class="what"><span class="name">{{.Entity.Name}}</span></span>
+    {{range .Factions}}<a class="row{{if .Part}} branch{{end}}{{if .Fate.Gone}} gone{{end}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
+      {{template "mark" (on $v .)}}<span class="what"><span class="name">{{.Entity.Name}}</span>{{if .Fate.Gone}}<span class="sub">{{.Fate.Word}} {{.Fate.When}} ch. {{.Fate.Dead}}</span>{{end}}</span>
       <span class="gauge"><small>{{if .People}}{{plural .People "person" "people"}}{{else}}{{plural .Entity.Chapters "chapter" "chapters"}}{{end}}</small></span></a>
     {{end}}
     <p class="empty" data-nothing hidden>No faction fits.</p>
@@ -29,6 +29,7 @@
     <h2><a href="/{{$v.Upto}}/entities/{{.ID}}" data-page>{{.Entity.Name}}</a></h2>
     <p class="is">{{template "icon" "banner"}}{{template "what" (on $v .Entity)}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
     {{with .About}}<p class="intro">{{.}}</p>{{end}}
+    {{template "fate" (on $v .)}}
     <dl class="big">
       <div><dt>People named</dt>{{if .Members}}<dd>{{.Members}}</dd>{{else}}<dd class="unsaid">nobody up to here</dd>{{end}}</div>
       {{with .Stated}}<div><dt>Members stated</dt><dd>{{.}}</dd></div>{{end}}

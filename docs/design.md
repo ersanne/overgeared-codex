@@ -347,11 +347,21 @@ rest, and a few choices keep them honest:
   chapters tell, and not of strength.
 - What somebody is in a faction is the label that most of the last statements
   use, because a single chapter can call a leader a member.
-- Somebody is dead as of the last chapter that says so, and no longer once a
+- Somebody is dead as of the first chapter that says so, and no longer once a
   chapter says that they live. What only a character claims does not count, and
   a death that later chapters mention again is listed once. Once later chapters
   tell what they do, the pages give the death as an event of the past, and do
   not claim a return that no chapter states.
+- A place, a faction or an item ends with a state that says so, such as
+  destroyed or disbanded, and is there again once a chapter says that it was
+  restored or that somebody gains the item. Damage, a seal or the loss of a
+  part is not its end. The chapters go on to name what is no more, so other
+  events do not bring it back. Whatever ties others had to it are over from
+  then on, because no chapter lists every member of a guild that is disbanded.
+  Its own page keeps the people who were in it at the end.
+- The items and quests of the dead, and of a faction at its end, are over with
+  them, unless a later chapter says that they still have one. Class, titles and
+  allies stay, because they say who somebody was.
 
 - Who is ahead of whom is what the narrator or the game system said last, and
   holds until one of them says something else. A claim by a character is shown

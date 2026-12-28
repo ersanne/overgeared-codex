@@ -215,7 +215,7 @@
 {{define "links"}}{{$v := .V}}<ul class="links">{{range .Item}}<li>{{template "ref" (on $v ($v.Link .To))}}{{with .Label}} <span class="label">{{.}}</span>{{end}}
   <span class="range soft">{{if eq .First .Last}}ch. {{.Last}}{{else}}ch. {{.First}}–{{.Last}}, {{.Count}}×{{end}}</span>
   {{with .Latest.Values}}<span class="vals">{{range .}}<span class="value">{{.Attribute}} <b>{{.Value}}</b></span> {{end}}</span>{{end}}
-  {{with .Ended}}<span class="tag turn">{{if eq . "loses"}}lost{{else if eq . "completes"}}completed{{else}}failed{{end}}</span>{{end}}
+  {{with .Ended}}<span class="tag turn">{{if eq . "loses"}}lost{{else if eq . "completes"}}completed{{else if eq . "fails"}}failed{{else}}{{.}}{{end}}</span>{{end}}
   {{if .Claim}}<span class="tag source-speech">only characters say so</span>{{end}}
   {{with .Latest.Summary}}<span class="latest">{{.}}</span>{{end}}</li>{{end}}</ul>{{end}}
 
@@ -291,7 +291,7 @@
 {{/* Who or what it is, in one sentence. */}}
 {{define "who"}}{{$v := .V}}{{with .Item}}{{if .Intro}}{{with .Intro}}<p class="intro">{{if .Class.Text}}{{template "ref" (on $v .Class)}}{{end}}{{if .Side.Text}}{{if .Class.Text}}, {{end}}{{with .Role}}{{.}} of{{else}}with{{end}} {{.Article}}{{template "ref" (on $v .Side)}}{{end}}</p>{{end}}{{else if .About.Text}}<p class="intro">{{.About.Text}} {{template "ch" (on $v .About.Chapter)}}</p>{{end}}{{end}}{{end}}
 
-{{define "fate"}}{{$v := .V}}{{with .Item.Fate}}{{if or .Told .Dead}}<p class="fate">{{with .Told}}Died in the past, told in <a class="ch" href="/{{$v.Upto}}/chapters/{{.}}#event-{{$.Item.Fate.ToldEvent}}">ch. {{.}}</a>.{{end}}{{if .Gone}} {{if .Before}}Died{{else}}Dead{{end}} {{.When}} <a class="ch" href="/{{$v.Upto}}/chapters/{{.Dead}}#event-{{.DeadEvent}}">ch. {{.Dead}}</a>.{{else if .Dead}} Called dead in <a class="ch" href="/{{$v.Upto}}/chapters/{{.Dead}}#event-{{.DeadEvent}}">ch. {{.Dead}}</a>, and in events again from <a class="ch" href="/{{$v.Upto}}/chapters/{{.Acts}}#event-{{.ActsEvent}}">ch. {{.Acts}}</a> on.{{end}}</p>{{end}}{{end}}{{end}}
+{{define "fate"}}{{$v := .V}}{{with .Item.Fate}}{{if or .Told .Dead}}<p class="fate">{{with .Told}}Died in the past, told in <a class="ch" href="/{{$v.Upto}}/chapters/{{.}}#event-{{$.Item.Fate.ToldEvent}}">ch. {{.}}</a>.{{end}}{{if .Gone}} {{if ne .Word "dead"}}{{.Title}}{{else if .Before}}Died{{else}}Dead{{end}} {{.When}} <a class="ch" href="/{{$v.Upto}}/chapters/{{.Dead}}#event-{{.DeadEvent}}">ch. {{.Dead}}</a>.{{else if .Dead}} Called dead in <a class="ch" href="/{{$v.Upto}}/chapters/{{.Dead}}#event-{{.DeadEvent}}">ch. {{.Dead}}</a>, and in events again from <a class="ch" href="/{{$v.Upto}}/chapters/{{.Acts}}#event-{{.ActsEvent}}">ch. {{.Acts}}</a> on.{{end}}</p>{{end}}{{end}}{{end}}
 
 {{/* The level, the holders or the size of something with the sources. */}}
 {{define "standing"}}{{$v := .V}}{{with .Item}}{{$e := .}}{{if or .Level .Holders .People}}<div class="standing">
