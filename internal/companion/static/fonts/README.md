@@ -1,9 +1,6 @@
 # Fonts
 
-Subsets of Figtree and Junicode, each under the SIL Open Font License in the
-file `OFL-*.txt` beside it. Junicode is there condensed for names and numbers
-(`junicode-cond-*`) and in its usual width for sentences. The subsets hold the
-Latin letters with their marks.
-
-The files of Junicode are modified: their numerals are the lining ones, which
-the original only has as a feature.
+Subsets of Figtree and Noto Serif Display, each under the SIL Open Font License
+in the file `OFL-*.txt` beside it. Noto Serif Display is there in one cut:
+italic, weight 800, width 75%. The subsets hold the Latin letters with their
+marks.

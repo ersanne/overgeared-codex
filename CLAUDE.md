@@ -72,7 +72,8 @@ mise run verdicts -- FILE                        # record a model's verdicts in 
   holds the forms to correct. `characters.go`, `factions.go`, `armory.go`,
   `races.go` and `chronicle.go` are the pages of their names, `sorts.go` says
   what is alike enough to compare, `overview.go` what an entity
-  page shows first and what it folds, `head.go` the head of it, `ties.go` the
+  page shows first and what it folds, `head.go` the head of it, `crest.go` and
+  `emblem.go` choose the drawings of factions and items (`pages/emblems.html`), `ties.go` the
   drawing on it, `fate.go` whether somebody is dead, `follow.go` whom the
   timeline follows. `static/keys.js` holds the keys and shows beside a list
   what its rows name.

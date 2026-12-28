@@ -19,7 +19,7 @@
     {{template "narrow" (len .Factions)}}
     <div class="rows" data-rows>
     {{range .Factions}}<a class="row{{if .Part}} branch{{end}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
-      {{template "icon" "banner"}}<span class="what"><span class="name">{{.Entity.Name}}</span></span>
+      {{template "mark" (on $v .)}}<span class="what"><span class="name">{{.Entity.Name}}</span></span>
       <span class="gauge"><small>{{if .People}}{{plural .People "person" "people"}}{{else}}{{plural .Entity.Chapters "chapter" "chapters"}}{{end}}</small></span></a>
     {{end}}
     <p class="empty" data-nothing hidden>No faction fits.</p>
@@ -28,6 +28,7 @@
   <section class="pane hud" data-pane aria-label="Beside the list"><div class="inside">
     <a class="shut" href="{{.Back}}" data-shut>Back to the list</a>
     {{with .Picked}}{{$f := .}}<div class="brief {{.Size}}">
+    <div class="mark">{{template "mark" (on $v .)}}</div>
     <h2><a href="/{{$v.Upto}}/entities/{{.ID}}" data-page>{{.Entity.Name}}</a></h2>
     <p class="is">{{template "icon" "banner"}}{{template "what" (on $v .Entity)}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
     {{with .About}}<p class="intro">{{.}}</p>{{end}}

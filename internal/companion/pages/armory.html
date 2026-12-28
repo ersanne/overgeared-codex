@@ -24,7 +24,7 @@
     {{template "narrow" .Total}}
     <div class="rows" data-rows>
     {{range .Items}}<a class="row rarity-{{or .Tint "none"}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
-      {{template "icon" "sword"}}<span class="what"><span class="name">{{.Entity.Name}}</span><span class="sr-only">, {{or .Rating "not rated"}}</span></span>
+      {{template "mark" (on $v .)}}<span class="what"><span class="name">{{.Entity.Name}}</span><span class="sr-only">, {{or .Rating "not rated"}}</span></span>
       <span class="gauge">{{with .Holder.Text}}<small>{{.}}</small>{{end}}</span></a>
     {{end}}
     {{if .More}}<p class="all-of"><a class="btn" href="{{.More}}" data-more>Show all {{.Total}}</a></p>{{end}}

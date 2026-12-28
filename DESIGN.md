@@ -2,52 +2,52 @@
 name: Overgeared Codex
 description: A reading companion that stands on a land drawn from the levels of its characters.
 colors:
-  ground: "#07181a"
-  panel: "#0e2a2d"
-  glass: "rgb(6 22 25 / .86)"
-  parchment: "#f6eed6"
-  muted: "#b9cbbd"
-  gold: "#f0c766"
-  line: "#c9a55a"
-  steel: "#8fbfe6"
-  moss: "#9fd0a2"
-  violet: "#c3a6ea"
-  rose: "#f19a8e"
-  warn: "#f5a3a8"
-  tag-system: "#8fd0c6"
+  ground: "#0a0a18"
+  panel: "#191c40"
+  glass: "rgb(11 17 44 / .88)"
+  parchment: "#fff6ee"
+  muted: "#b9c3dc"
+  gold: "#ff8a3d"
+  line: "#79c3ff"
+  steel: "#79c3ff"
+  moss: "#7fe0b0"
+  violet: "#c79bff"
+  rose: "#ff7d8a"
+  warn: "#ff9fb0"
+  tag-system: "#7fe3f5"
   tag-speech: "#cdbbe8"
-  tag-past: "#d9c08f"
+  tag-past: "#e6c391"
   tag-hypothetical: "#a9c3e8"
   tag-temporary: "#e3b1d3"
-  myth: "#f19a8e"
-  legendary: "#f0a552"
-  unique: "#f0c766"
-  epic: "#c3a6ea"
-  rare: "#8fbfe6"
-  normal: "#f6eed6"
-  flag: "#b5382c"
-  sun: "#ffe9b2"
-  hair: "rgb(201 165 90 / .5)"
-  hair-faint: "rgb(201 165 90 / .24)"
+  myth: "#ff6b78"
+  legendary: "#ffa04d"
+  unique: "#ffd84f"
+  epic: "#c79bff"
+  rare: "#79c3ff"
+  normal: "#fff6ee"
+  flag: "#e0182d"
+  sun: "#fff0c4"
+  hair: "rgb(121 195 255 / .46)"
+  hair-faint: "rgb(121 195 255 / .18)"
 typography:
   display:
-    fontFamily: "Junicode Condensed, Junicode, Georgia, serif"
+    fontFamily: "Noto Serif Display, Bodoni 72, Georgia, serif"
     fontSize: "3.375rem"
-    fontWeight: 300
+    fontWeight: 800
     lineHeight: 0.98
     letterSpacing: "-0.012em"
   headline:
-    fontFamily: "Junicode Condensed, Junicode, Georgia, serif"
+    fontFamily: "Noto Serif Display, Bodoni 72, Georgia, serif"
     fontSize: "1.875rem"
-    fontWeight: 400
+    fontWeight: 800
     lineHeight: 1.1
   name:
-    fontFamily: "Junicode Condensed, Junicode, Georgia, serif"
-    fontSize: "1.3125rem"
-    fontWeight: 400
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "1.1875rem"
+    fontWeight: 600
     lineHeight: 1.2
   reading:
-    fontFamily: "Junicode, Georgia, serif"
+    fontFamily: "Figtree, system-ui, sans-serif"
     fontSize: "1.1875rem"
     fontWeight: 400
     lineHeight: 1.55
@@ -99,9 +99,9 @@ components:
 
 ## Overview
 
-**Creative North Star: "The land of levels"**
+**Creative North Star: "Hot metal, cold System"**
 
-The companion is the screen of a fantasy game in a medieval world, with a modern HUD over it. What the screen shows is the novel itself: the levels of the characters over the chapters are a land of ridges. A flag stands on the ridge at the chapter shown, and the sun behind it is the higher, and the sky the brighter, the closer that chapter is to the reader's bookmark. Early chapters lie in the night.
+The look follows the drawn versions of the novel, its anime and its webtoon: hard slanted cuts, heavy italic titles, flat shading with sharp edges, and two temperatures. What is forged, chosen or gained glows from red to orange. What the game says comes in cold blue windows. All of it is drawn for the codex, and no art of either is used. What the screen shows is the novel itself: the levels of the characters over the chapters are a land of ridges. A flag stands on the ridge at the chapter shown, and the sun behind it is the higher, and the sky the brighter, the closer that chapter is to the reader's bookmark. Early chapters lie in the night.
 
 The home page and the first page of an entity give the land the whole screen, with one name or number written large on the sky and hardly anything else. Everything the codex knows lies below the ground or in the parts of the page. Every other page keeps the land as a low horizon at the foot of the window, and sets what it says in windows of the game above it. It is dark only.
 
@@ -110,8 +110,8 @@ The home page and the first page of an entity give the land the whole screen, wi
 - The first screen is calm: one large name or number, one sentence, the parts of the page.
 - Nothing is left out. What the first screen does not say is one press away and says how much it is.
 - The land is the timeline. It is drawn from what the chapters state, and dragging along it moves through them.
-- Windows have notched corners with a stud in each. Every corner is square.
-- One condensed book face for names and numbers, its wide form for sentences, a sans for data.
+- Windows are cold glass with two corners cut off. The same cut, at the size of the screen, is the crimson slab that the large title stands on.
+- One heavy italic for titles and large numbers, a sans for everything else.
 - Nothing past the bookmark is drawn, counted or hinted at.
 - Every page works without scripts. Only the public site needs them.
 
@@ -119,31 +119,30 @@ The home page and the first page of an entity give the land the whole screen, wi
 
 Tokens stand in `:root` of `base.css`, the shades of the land in `land.css`.
 
-- **Ground** is the earth that the menu and the text stand on. **Glass** is the inside of a window, nearly the ground, so that the land shows through at its edge and text keeps its contrast. **Panel** is a menu or a row under the pointer.
-- **Parchment** is text, **muted** is secondary text (10:1 on the ground).
-- **Gold** is what is chosen, the edge of the ridge in front, headings of a list and the main button. **Line** is the darker gold of frames and icons.
+- **Ground** is the blue black that the menu and the text stand on. **Glass** is the inside of a window, nearly the ground, so that the land shows through at its edge and text keeps its contrast. **Panel** is a menu or a row under the pointer.
+- **Parchment** is text, a warm white. **Muted** is secondary text (over 10:1 on the ground).
+- **Gold** is hot metal: what is chosen, headings of a list and the main button. **Line** is the light of the System: frames and icons.
 - **Steel**, **moss**, **violet** and **rose** name a series, a side of a comparison or a sort of tie. The second side of a comparison is steel. An enemy is rose, an ally moss.
 - **Ratings** colour an item, a skill and their names: normal, rare, epic, unique, legendary, myth. A rating word outside this list stays muted.
 - **Tag colours** say where a statement comes from or when it was: a system message, what a character claims, the past, a hypothesis, a passing state. **Warn** is for flagged records only.
-- **The sky** goes from `#040f16` by night to a green day with a yellow horizon, and the ridges behind get lighter with the distance. Their greens belong to the land and name nothing.
+- **The sky** is a violet storm by night and burns from crimson to orange at the horizon by day. The mountains have a lit side and a dark one with a hard edge between them, and crystals hang in the sky of a first screen. These colours belong to the land and name nothing.
 
-**The Named Colour Rule.** A colour on a word or a mark always says something: which side, which source, which rating. The words stay beside it, so colour is never the only signal.
+**The Named Colour Rule.** A colour on a word or a mark always says something: which side, which source, which rating. The words stay beside it, so colour is never the only signal. The colours of a crest are the exception: they only tell factions apart and show which belong together.
 
 ## Typography
 
-- **Junicode Condensed** (300, 400): names, headings, large numbers, buttons, the menu.
-- **Junicode** (400, 500): sentences, descriptions, quotes.
-- **Figtree** (400 to 600): labels, values in tables, chapters, controls.
+- **Noto Serif Display** (italic, 800, width 75%): titles, the menu, the parts of a page and large numbers. Nothing below 22px, because its thin strokes break up.
+- **Figtree** (400 to 600): names in lists, sentences, labels, values, controls.
 
-All are hosted under `static/fonts` with their licences. The files of Junicode have lining numerals in the place of the old style ones, because a level is read as a number and not as a word.
+Both are hosted under `static/fonts` with their licences.
 
-- **First screen** (`.opening h1`): 300, `clamp(4.5rem, 12vw, 11.5rem)` at `.82`. A longer name gets a smaller size (`.long`, `.longer`, `.longest`), chosen on the server by its length.
-- **Page** (`h1`): 300, `3.375rem`. **Window** (`h2`): 400, `1.875rem`. **List** (`h3`): Figtree 600, `.9375rem`, gold.
-- **A name in a list**: 400, `--t-21`. **A value asked for first** (`.standing-value`): 300, `3.5rem`.
-- **Sentences**: Junicode, `--t-18`, at most `68ch`. The one that introduces somebody is `1.625rem`.
+- **First screen** (`.opening h1`): `clamp(4.5rem, 12vw, 11.5rem)` at `.82`. A longer name gets a smaller size (`.long`, `.longer`, `.longest`), chosen on the server by its length.
+- **Page** (`h1`): `3.375rem`. **Window** (`h2`): `1.875rem`. **List** (`h3`): Figtree 600, `.9375rem`, gold.
+- **A name in a list**: Figtree 600, `--t-18`. **A value asked for first** (`.standing-value`): `3.5rem`.
+- **Sentences**: Figtree, `--t-18`, at most `68ch`. The one that introduces somebody is `1.625rem`.
 - Labels are written as sentences are. There are no tracked capitals and no small words above a heading.
 
-**The Three Voices Rule.** What the novel says is Junicode, what the codex measures is Figtree, and names and what the menu calls things are Junicode Condensed.
+**The Two Voices Rule.** The italic announces: a title, a place in the menu, a number that somebody grew to. Everything that is read or compared is Figtree.
 
 ## The land
 
@@ -161,7 +160,9 @@ Rules for the drawing:
 - The lights below the edge are the brighter, the more of those chapters name the person.
 - The stretch after the chapter shown is unlit, not hidden, because the reader has read it. The end of the ridge is the bookmark, and the mountains and the castle after it hold nothing.
 - The number beside the flag is dark on the bright sky (`.light`) and parchment by night.
-- The art (stars, mountains, castle) is drawn for the codex and stands as data URIs in `land.css`.
+- A first screen has a crimson slab with a slanted edge behind its title. The edge glows only on the wide home page, where no text crosses it. Every other page has the title on a banner of the same cut.
+- Rays with hard edges stand around the sun of a first screen, and sparks rise from the ridge at the flag.
+- The art (stars, crystals, mountains, castle) is drawn for the codex and stands as data URIs in `land.css`.
 
 ## Layout
 
@@ -180,12 +181,15 @@ Breakpoints: `75rem` (keys of the menu go), `68rem` (boards, home and the number
 
 ## Components
 
-- **Window** (`.hud`, with `.paper` for text): a `border-image` with notched corners and studs, over glass that is cut to the same shape. A window never stands in another. A plain hairline (`.frame`) holds the status and item windows on the page of values.
+- **Window** (`.hud`, with `.paper` for text): a `border-image` with the corners at the top left and bottom right cut off, over glass that is cut to the same shape and lit from the top left. A window never stands in another. A plain hairline (`.frame`) holds the status and item windows on the page of values.
 - **Badge** (`.badge`): a level in a double diamond in the head of a part.
-- **Buttons** (`button`, `.btn`): square, gold outline, gold when pointed at. `.btn-gold` is solid and the one main action of a window.
-- **Parts** (`.parts`): links with an icon, the current one gold over a line with a diamond.
-- **Rows** (`.row`): an icon in the colour of the rating, the name, one line about it, and the number or the holder at the right. The chosen one is lit gold.
+- **Buttons** (`button`, `.btn`): square, gold outline, gold when pointed at. `.btn-gold` is solid, in two tones with a slanted edge, and the one main action of a window.
+- **Parts** (`.parts`): links with an icon, the current one gold over a bar with a slanted cut.
+- **Rows** (`.row`): an icon in the colour of the rating, the name, one line about it, and the number or the holder at the right. The chosen one is solid hot metal with a slanted edge and dark writing. A chosen filter is crimson.
 - **Icons** (`.i`): one set of 24 by 24 line drawings in `layout.html`, stroke 1.5. They stand beside a word and never replace it, except the lens of the lookup.
+- **Emblems** (`.emblem`): what an item is, as a solid shape with a shaded side in the colour of its rating. A word in its name picks the drawing (`emblem.go`), then its sort. Where neither says enough it is crossed swords for a weapon and a chest for the rest, never a guess.
+- **Crests** (`.crest`): one for each faction, on its row, its page and the realm. The outline is its sort (a crown stands on a country), and a part wears the colours of the greatest faction it belongs to. A word in the name picks the charge (`crest.go`), and otherwise the name picks one that fits the sort. A crest follows the earliest name, so it stays the same when a later chapter uses another. It is a drawing of the codex and states nothing about arms in the novel.
+- The drawings of both stand in `emblems.html` on a grid of 32.
 - **Folds** (`.fold`): a `details` with one line: an outlined diamond, the name, the first names it holds, its size. An address that leads into one opens it (`reveal.js`).
 - **Doors** (`.doors`): a kind of thing with its icon, how many there are, and the first three names.
 - **Tags** (`.tag`): coloured words without a box: `.source-system`, `.source-speech`, `.time-past`, `.time-hypothetical`, `.temporary`, `.flag`, `.turn`, `.corrected`. Narration about the present has none. Something from before the story reads "past, told in ch. N", or how long before it was where the sentence says so.
@@ -214,7 +218,7 @@ All of it sits under `prefers-reduced-motion: no-preference`.
 
 - From page to page the land grows or sinks in 520ms, a pressed name glides into the head of its page in 420ms (`glide.js`), the menu holds still and the rest cross-fades.
 - Along the land the flag, the sun, the sky and the numbers follow the pointer directly. Numbers step from one stated level to the next.
-- The flag sways. Nothing else moves by itself.
+- The flag sways and sparks rise beside it. Nothing else moves by itself, and without motion there are no sparks.
 - Folds open in 280ms, controls ease their colours in 150ms.
 
 ## Accessibility

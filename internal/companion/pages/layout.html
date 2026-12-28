@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#07181a">
+<meta name="theme-color" content="#0a0a18">
 <title>{{block "title" .}}Overgeared Codex{{end}}</title>
 <link rel="icon" href="{{asset "icon.svg"}}" type="image/svg+xml">
 <link rel="stylesheet" href="{{asset "base.css"}}">
@@ -19,7 +19,7 @@
 </head>
 {{$land := .Land}}<body class="at-{{$land.Scene}}{{if $land.Light}} light{{end}}">
 <a class="skip" href="#content">Skip to the content</a>
-{{template "icons"}}
+{{template "icons"}}{{template "emblems"}}
 {{template "sky" $land}}
 <header class="top">
   <a class="brand" href="{{if .Upto}}/{{.Upto}}{{else}}/{{end}}"{{if and .Upto .Home}} aria-current="page"{{end}}>Overgeared Codex</a>
@@ -124,7 +124,7 @@
      shares of the width and the height. */}}
 {{define "timeline"}}{{$v := .V}}{{with .Item}}{{$l := .}}
 <section class="timeline land" aria-label="Timeline" data-from="{{.From}}" data-to="{{.To}}" data-view="{{.View}}" data-max="{{.Max}}" data-page="{{$v.Page}}"{{if .Own}} data-own{{end}}>
-  <svg class="sunway" aria-hidden="true"><defs><radialGradient id="halo"><stop offset=".2"/><stop offset="1"/></radialGradient></defs><svg data-sun x="{{.At}}%" y="{{.SunY}}%" overflow="visible"><circle class="halo"/><circle class="sun"/></svg></svg>
+  <svg class="sunway" aria-hidden="true"><defs><radialGradient id="halo"><stop offset=".2"/><stop offset="1"/></radialGradient><radialGradient id="rays" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1100"><stop offset=".08"/><stop offset="1"/></radialGradient></defs><svg data-sun x="{{.At}}%" y="{{.SunY}}%" overflow="visible"><path class="rays" d="M0 0L1782 251 1767 343zM0 0L1644 732 1618 789zM0 0L1250 1295 1058 1456zM0 0L616 1691 526 1721zM0 0L219 1787 157 1793zM0 0L-126 1796 -374 1761zM0 0L-873 1574 -1007 1492zM0 0L-1474 1032 -1510 980zM0 0L-1680 645 -1730 496zM0 0L-1798 94 -1800 0zM0 0L-1669 -674 -1644 -732zM0 0L-1438 -1083 -1379 -1157zM0 0L-1181 -1358 -1058 -1456zM0 0L-466 -1739 -313 -1773zM0 0L63 -1799 157 -1793zM0 0L556 -1712 703 -1657zM0 0L1204 -1338 1316 -1228zM0 0L1510 -980 1589 -845zM0 0L1778 -282 1800 -31z"/><circle class="halo"/><circle class="sun"/></svg></svg>
   <div class="peaks far"></div><div class="peaks near"></div><div class="keep"></div>
   <div class="terrain" data-plot data-top="{{$l.Top}}">
     {{template "ridges" (on $v .)}}
@@ -162,7 +162,7 @@
   {{range .Marks}}<svg class="post" x="{{.X}}%" y="{{.Y}}%" overflow="visible">{{if .Linked}}<a href="/{{$v.Upto}}/chapters/{{.Chapter}}#event-{{.Event}}">{{end}}<path d="M0-4l4 4-4 4-4-4z"/><text x="10" y="26"><tspan class="post-level">{{.Level}}</tspan> <tspan class="post-chapter">ch. {{.Chapter}}</tspan></text>{{if .Linked}}</a>{{end}}</svg>{{end}}
   {{if ge .Page 0.0}}<svg class="page-mark" x="{{.Page}}%" y="100%" overflow="visible"><path d="M0 0v-40"/><text y="-46" text-anchor="{{if gt .Page 50.0}}end{{else}}start{{end}}">this page: {{$v.Chapter.Number}}</text></svg>{{end}}
   <svg class="ghost" data-ghost overflow="visible" hidden><path d="M0 0V2000"/></svg>
-  <svg class="banner-pole" data-flag x="{{.At}}%" y="{{.Top}}%" overflow="visible"><g class="flag"><path class="pole" d="M0 3V-80"/><path class="tip" d="M0-83l3 3-3 3-3-3z"/><g class="cloth"><path class="field-red" d="M1.5-75h50L39-61l12.5 14H1.5z"/><path class="trim" d="M1.5-72h43M1.5-50h43"/><path class="charge" d="M19-68l7 7-7 7-7-7z"/></g></g>
+  <svg class="banner-pole" data-flag x="{{.At}}%" y="{{.Top}}%" overflow="visible"><g class="sparks"><path class="spark s1" d="M-150 20l4 -8 2 6z"/><path class="spark s2" d="M-118 -6l3 -6 2 4z"/><path class="spark s3" d="M-92 14l5 -10 3 7z"/><path class="spark s4" d="M-70 -20l3 -6 2 4z"/><path class="spark s1" d="M-44 -4l4 -8 2 6z"/><path class="spark s2" d="M-26 -30l3 -6 2 4z"/><path class="spark s3" d="M-184 34l3 -6 2 4z"/><path class="spark s4" d="M-10 6l4 -8 2 6z"/></g><g class="flag"><path class="pole" d="M0 3V-80"/><path class="tip" d="M0-83l3 3-3 3-3-3z"/><g class="cloth"><path class="field-red" d="M1.5-75h50L39-61l12.5 14H1.5z"/><path class="trim" d="M1.5-72h43M1.5-50h43"/><path class="charge" d="M19-68l7 7-7 7-7-7z"/></g></g>
   {{if and .Number (or (eq .Scene "home") (eq .Scene "person") (eq .Scene "thing"))}}<g class="summit{{if .Low}} above{{end}}{{if .Past}} past{{end}}" data-summit>{{if .WordID}}<a href="/{{$v.Upto}}/entities/{{.WordID}}">{{end}}<text class="summit-name" y="28">{{.Word}}</text><text class="summit-level" y="104"{{if .Live}} data-level-now{{end}}>{{.Number}}</text>{{if .WordID}}</a>{{end}}</g>{{end}}</svg>
 </svg>{{end}}{{end}}
 
@@ -245,7 +245,7 @@
 <svg class="realm{{if $small}} small{{end}}" viewBox="0 0 {{.W}} {{.H}}" data-realm data-w="{{.W}}" data-h="{{.H}}" role="{{if $small}}img{{else}}group{{end}}" aria-label="Map of the factions{{if not $small}} and their people{{end}}">
   {{range .Ties}}<path class="tie-in" data-a="{{.A}}" data-b="{{.B}}" d="{{.Path}}"/>{{end}}
   {{range .Bonds}}<path class="bond {{.Class}}" data-a="{{.A}}" data-b="{{.B}}" d="{{.Path}}"/>{{end}}
-  {{range .Nodes}}{{if .House}}{{if $small}}<g{{else}}<a href="/{{$v.Upto}}/entities/{{.ID}}"{{end}} class="house{{if .Quiet}} quiet{{end}}" data-node="{{.R}}" data-house="{{.ID}}" transform="translate({{.X}} {{.Y}})"><title>{{.Text}}, {{plural .People "person" "people"}}</title><path d="M0 -{{.R}}l{{.R}} {{.R}}-{{.R}} {{.R}}-{{.R}} -{{.R}}z"/><text class="house-name" y="{{.NameY}}" text-anchor="middle">{{.Text}}</text>{{if not $small}}<text class="house-size" y="5" text-anchor="middle">{{.People}}</text></a>{{else}}</g>{{end}}
+  {{range .Nodes}}{{$n := .}}{{if .House}}{{if $small}}<g{{else}}<a href="/{{$v.Upto}}/entities/{{.ID}}"{{end}} class="house{{if .Quiet}} quiet{{end}}" data-node="{{.R}}" data-house="{{.ID}}" transform="translate({{.X}} {{.Y}})"><title>{{.Text}}, {{plural .People "person" "people"}}</title>{{with $v.Crest .ID}}<svg class="crest t-{{.Field}} m-{{.Metal}}" viewBox="0 0 48 56" x="-{{$n.R}}" y="-{{$n.R}}" width="{{$n.Across}}" height="{{$n.Across}}">{{template "arms-of" .}}</svg>{{end}}<text class="house-name" y="{{.NameY}}" text-anchor="middle">{{.Text}}</text>{{if not $small}}<g class="house-size" transform="translate({{.Beside}} {{.Beside}})"><circle r="12"/><text y="5" text-anchor="middle">{{.People}}</text></g></a>{{else}}</g>{{end}}
   {{else}}{{if $small}}<g{{else}}<a href="/{{$v.Upto}}/entities/{{.ID}}" tabindex="-1"{{end}} class="person{{if .Shared}} shared{{end}}{{if .Quiet}} quiet{{end}}" data-node="{{.R}}" transform="translate({{.X}} {{.Y}})">{{if not $small}}<title>{{.Text}}, in {{plural .Chapters "chapter" "chapters"}}</title>{{end}}<path d="M0 -{{.R}}l{{.R}} {{.R}}-{{.R}} {{.R}}-{{.R}} -{{.R}}z"/>{{if not $small}}<text x="{{.TextX}}" y="{{.TextY}}" text-anchor="{{.Anchor}}">{{.Short}}</text></a>{{else}}</g>{{end}}
   {{end}}{{end}}
 </svg>
@@ -324,6 +324,7 @@
 {{/* What is asked first about the entity that a list shows beside its rows, with
      the ways to its page. */}}
 {{define "brief"}}{{$v := .V}}{{with .Item}}{{$e := .}}<div class="brief {{.Size}}{{with .Sheet.Tint}} rarity-{{.}}{{end}}">
+  {{if marked .Entity.Kind}}<div class="mark">{{template "mark" (on $v .)}}</div>{{end}}
   <h2><a href="/{{$v.Upto}}/entities/{{.ID}}" data-page>{{.Entity.Name}}</a></h2>
   <p class="is">{{template "kind-icon" .Entity.Kind}}{{with .Sheet.Rating}}<a class="rated" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}">{{.Value.Value}}</a> {{end}}{{template "what" (on $v .Entity)}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
   {{template "who" (on $v .)}}

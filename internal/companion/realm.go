@@ -56,6 +56,13 @@ type realmNode struct {
 	Quiet bool
 }
 
+// Across is the width of the mark.
+func (n realmNode) Across() float64 { return 2 * n.R }
+
+// Beside is where the number of the people stands, right of the mark's middle
+// and below it.
+func (n realmNode) Beside() float64 { return round(n.R * .74) }
+
 type realmLine struct {
 	A, B int
 	// Class is ally, foe or in.

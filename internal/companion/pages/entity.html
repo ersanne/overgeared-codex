@@ -3,13 +3,14 @@
 {{define "main"}}{{$v := .}}{{with .Entity}}{{$e := .}}
 {{if .Show}}
 <header class="page-head">
-  {{if and .Level .Level.Exact (being .Entity.Kind)}}<p class="badge"><span class="sr-only">Level </span><span data-now>{{.Level.Value.Value}}</span></p>{{else}}{{template "kind-icon" .Entity.Kind}}{{end}}
+  {{if and .Level .Level.Exact (being .Entity.Kind)}}<p class="badge"><span class="sr-only">Level </span><span data-now>{{.Level.Value.Value}}</span></p>{{else}}{{template "mark" (on $v .)}}{{end}}
   <h1{{with .Sheet.Tint}} class="rarity-{{.}}"{{end}}><a class="called" data-glide href="/{{$v.Upto}}/entities/{{.ID}}">{{.Entity.Name}}</a></h1>
   {{template "entity-parts" .}}
 </header>
 <article class="sheet hud paper">
 {{else}}
 <header class="opening {{.Size}}{{with .Sheet.Tint}} rarity-{{.}}{{end}}">
+  {{if marked .Entity.Kind}}<div class="mark">{{template "mark" (on $v .)}}</div>{{end}}
   <h1><span class="called" data-glide>{{.Entity.Name}}</span></h1>
   <p class="is">{{template "kind-icon" .Entity.Kind}}{{with .Sheet.Rating}}<a class="rated" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}" title="rated in chapter {{.Value.Chapter}}">{{.Value.Value}}</a> {{end}}{{template "what" (on $v .Entity)}}</p>
   {{template "who" (on $v .)}}

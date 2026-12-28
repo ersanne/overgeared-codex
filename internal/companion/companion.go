@@ -1011,9 +1011,12 @@ func parse() map[string]*template.Template {
 		// tail returns the last n statements.
 		"tail": func(n int, all []fold.Statement) []fold.Statement { return all[max(0, len(all)-n):] },
 		// head returns the first n values of an entity, and rest the others.
-		"head":    func(n int, all []fold.Stat) []fold.Stat { return all[:min(n, len(all))] },
-		"rest":    func(n int, all []fold.Stat) []fold.Stat { return all[min(n, len(all)):] },
-		"add":     func(a, b int) int { return a + b },
+		"head":   func(n int, all []fold.Stat) []fold.Stat { return all[:min(n, len(all))] },
+		"rest":   func(n int, all []fold.Stat) []fold.Stat { return all[min(n, len(all)):] },
+		"add":    func(a, b int) int { return a + b },
+		"emblem": emblem,
+		// marked reports whether a kind has a drawing of its own for each entity.
+		"marked":  func(kind string) bool { return kind == "faction" || kind == "item" },
 		"firstOf": firstOf,
 		"restOf":  restOf,
 		// on passes an item to a template together with the page it is on.
@@ -1036,7 +1039,7 @@ func parse() map[string]*template.Template {
 		"being":  being,
 		"called": called,
 	}
-	layout := template.Must(template.New("layout.html").Funcs(funcs).ParseFS(pages, "pages/layout.html"))
+	layout := template.Must(template.New("layout.html").Funcs(funcs).ParseFS(pages, "pages/layout.html", "pages/emblems.html"))
 	all := map[string]*template.Template{}
 	for _, name := range []string{"start.html", "past.html", "home.html", "compare.html", "entities.html", "entity.html", "chapter.html", "flagged.html", "unknown.html",
 		"characters.html", "races.html", "factions.html", "armory.html", "chronicle.html", "follow.html",

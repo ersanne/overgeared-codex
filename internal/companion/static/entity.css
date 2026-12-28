@@ -7,7 +7,7 @@
 .column .paper + .paper { margin-top: 0; }
 .about h2 { margin-top: var(--s-2); }
 .aliases, .seen { font-size: var(--t-15); }
-.aliases b { font: 400 var(--t-21) var(--font-display); }
+.aliases b { font: 600 var(--t-18) var(--font-data); }
 .descriptions { max-width: 68ch; font-size: var(--t-15); }
 .descriptions summary { color: var(--muted); }
 .page-head h1 { color: var(--rarity, inherit); }
@@ -27,8 +27,8 @@
 .enmity { --bond: var(--rose); }
 .other { --bond: var(--muted); }
 .web text { fill: var(--parchment); }
-.web .self { fill: var(--gold); font: 500 24px var(--font-name); }
-.web .tied { font: 500 17px var(--font-name); }
+.web .self { fill: var(--gold); font: 500 24px var(--font-data); }
+.web .tied { font: 500 17px var(--font-data); }
 .web .as { fill: var(--muted); font: 400 13px var(--font-data); }
 .web a { text-decoration: none; }
 .web a:hover .tied { text-decoration: underline; }
@@ -41,7 +41,7 @@
    place things by shares of the width, so the text keeps its size. */
 .life { position: relative; }
 .lane { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: var(--s-4); padding: var(--s-3) 0; border-top: 1px solid var(--hair-faint); }
-.lane h3 { margin: 0; font: 400 var(--t-18)/1.5 var(--font-display); color: var(--gold); }
+.lane h3 { margin: 0; font: 600 var(--t-17)/1.5 var(--font-data); color: var(--gold); }
 .lane-sum { margin: 2px 0 0; font-size: var(--t-14); line-height: 1.4; color: var(--muted); }
 .lane-sum b { color: var(--parchment); }
 .lane > svg { display: block; overflow: visible; }
@@ -75,7 +75,7 @@ a:hover > .touch { fill-opacity: .1; }
 .span .sure { stroke: currentColor; stroke-width: 3; }
 .span .from { fill: currentColor; }
 .span .end { fill: var(--ink); stroke: currentColor; stroke-width: 1.5; }
-.span text { fill: var(--parchment); font: 500 15px var(--font-name); paint-order: stroke; stroke: var(--ink); stroke-width: 4px; stroke-linejoin: round; }
+.span text { fill: var(--parchment); font: 500 15px var(--font-data); paint-order: stroke; stroke: var(--ink); stroke-width: 4px; stroke-linejoin: round; }
 .span:hover text { text-decoration: underline; }
 g.span:hover text { text-decoration: none; }
 /* What only characters say is drawn in dashes. */
@@ -83,10 +83,10 @@ g.span:hover text { text-decoration: none; }
 .span.claim .sure { stroke-width: 2; }
 
 /* Rivals and hands: rows over the chapters, in the way of the life. */
-.told { max-width: 68ch; margin: var(--s-2) 0 var(--s-3); font: 400 var(--t-18)/1.5 var(--font-name); }
+.told { max-width: 68ch; margin: var(--s-2) 0 var(--s-3); font: 400 var(--t-18)/1.5 var(--font-data); }
 .rivals .stand { margin: var(--s-5) 0 var(--s-1); }
 .rivals .lane { grid-template-columns: 12rem minmax(0, 1fr); align-items: center; padding: var(--s-1) 0; }
-.rival { margin: 0; font: 400 var(--t-18)/1.2 var(--font-display); }
+.rival { margin: 0; font: 600 var(--t-17)/1.2 var(--font-data); }
 .rival a { text-decoration: none; }
 .rival a:hover { text-decoration: underline; }
 .even { stroke: var(--parchment); stroke-opacity: .22; }
@@ -101,7 +101,7 @@ a:hover > .band { fill-opacity: .8; }
 .hands { max-width: 72rem; }
 .ways { display: grid; grid-template-columns: fit-content(12rem) minmax(0, 1fr); column-gap: var(--s-4); }
 .ways ol { margin: 0; padding: 0; list-style: none; }
-.ways li { height: 40px; overflow: hidden; font: 400 var(--t-18)/40px var(--font-display); text-overflow: ellipsis; white-space: nowrap; }
+.ways li { height: 40px; overflow: hidden; font: 600 var(--t-17)/40px var(--font-data); text-overflow: ellipsis; white-space: nowrap; }
 .ways li a { text-decoration: none; }
 .ways li a:hover { text-decoration: underline; }
 .ways svg { display: block; overflow: visible; }
@@ -131,7 +131,7 @@ a:hover > .band { fill-opacity: .8; }
 .values-sheet.fold > .stats, .values-sheet.fold > .more, .loose > .stats { margin-left: 1.5rem; }
 .day > .event { margin-left: calc(1.5rem - var(--s-3)); }
 .whole { margin: var(--s-2) 0 var(--s-5) 1.5rem; font-size: var(--t-15); }
-.values-sheet h3, .attributes h3 { font: 400 var(--t-18) var(--font-display); color: var(--parchment); }
+.values-sheet h3, .attributes h3 { font: 600 var(--t-17) var(--font-data); color: var(--parchment); }
 .values-sheet h3 { border-bottom: 1px solid var(--hair); padding-bottom: var(--s-2); margin: 0; }
 .values-sheet .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }
 .stats summary { line-height: 1.6rem; }
@@ -147,7 +147,7 @@ a:hover > .band { fill-opacity: .8; }
 /* The window of an item or a skill */
 .window { max-width: 38rem; margin-top: var(--s-5); }
 .window[class*="rarity-"] { border-top-color: var(--rarity); }
-.window .window-name { margin: 0; text-align: center; font: 300 2.25rem/1.1 var(--font-name); color: var(--parchment); overflow-wrap: anywhere; }
+.window .window-name { margin: 0; text-align: center; font: italic 800 2.25rem/1.1 var(--font-display); color: var(--parchment); overflow-wrap: anywhere; }
 .rating { text-align: center; }
 .rating summary { list-style: none; min-height: 2rem; padding-top: var(--s-1); }
 .rating summary::-webkit-details-marker { display: none; }
@@ -158,7 +158,7 @@ a:hover > .band { fill-opacity: .8; }
 .window .stats { margin-top: var(--s-3); border-top: 1px solid var(--hair-faint); }
 .window .stats > div { padding: var(--s-1) 0; }
 .window .stats > div:last-child { border-bottom: 0; }
-.window .version { margin: var(--s-5) 0 0; font: 400 var(--t-21)/1.4 var(--font-display); color: var(--parchment); }
+.window .version { margin: var(--s-5) 0 0; font: 600 var(--t-18)/1.4 var(--font-data); color: var(--parchment); }
 
 /* The status window: the plain numbers, large */
 .attributes { margin-top: var(--s-5); }
@@ -168,7 +168,7 @@ a:hover > .band { fill-opacity: .8; }
 .attributes dt { font-size: var(--t-14); overflow-wrap: anywhere; }
 .attributes summary { list-style: none; }
 .attributes summary::-webkit-details-marker { display: none; }
-.attributes summary > b { display: block; font: 300 2.875rem/1.05 var(--font-display); overflow-wrap: anywhere; }
+.attributes summary > b { display: block; font: italic 800 2.875rem/1.05 var(--font-display); overflow-wrap: anywhere; }
 .attributes summary:hover > b { color: var(--gold); }
 .attributes summary .soft { font-size: var(--t-14); }
 .attributes .tag { display: block; }

@@ -1,4 +1,4 @@
 .card { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
 .card main { display: block; max-width: none; min-height: 0; margin: 0; padding: 84px 0 0 88px; }
-.card h1 { font-size: 168px; line-height: .9; }
-.card p { max-width: 800px; margin-top: 30px; font: 400 42px/1.25 var(--font-name); }
+.card h1 { font-size: 150px; line-height: .9; }
+.card p { max-width: 800px; margin-top: 30px; font: 400 38px/1.35 var(--font-data); }

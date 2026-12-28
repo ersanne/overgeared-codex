@@ -3,13 +3,13 @@
 .edit label { display: grid; align-content: start; gap: var(--s-1); font-size: var(--t-14); color: var(--muted); }
 .edit input, .edit select, .edit textarea { width: 100%; min-width: 0; color: var(--parchment); font: 400 var(--t-15)/1.45 var(--font-data); }
 .edit input[type="number"] { width: 100%; }
-.edit textarea { min-height: 4rem; padding: var(--s-2) var(--s-3); border: 1px solid var(--hair); border-radius: 0; background: var(--ink); font-family: var(--font-name); resize: vertical; }
+.edit textarea { min-height: 4rem; padding: var(--s-2) var(--s-3); border: 1px solid var(--hair); border-radius: 0; background: var(--ink); font-family: var(--font-data); resize: vertical; }
 .edit textarea:hover { border-color: var(--gold); }
 .edit .check { display: flex; align-items: center; align-self: end; gap: var(--s-2); min-height: var(--control); }
 .edit .check input { width: 1.1rem; min-height: 1.1rem; accent-color: var(--gold); }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--s-4); }
 .edit fieldset { display: grid; gap: var(--s-2); margin: 0; padding: var(--s-4) 0; border: 0; border-block: 1px solid var(--hair-faint); }
-.edit legend { padding: 0 var(--s-3) 0 0; font: 400 var(--t-18) var(--font-display); color: var(--gold); }
+.edit legend { padding: 0 var(--s-3) 0 0; font: 600 var(--t-17) var(--font-data); color: var(--gold); }
 .value-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-3); }
 .edit .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); margin: 0; }
 .edit .hint { max-width: 68ch; margin: 0; }

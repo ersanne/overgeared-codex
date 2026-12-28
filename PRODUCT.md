@@ -156,6 +156,9 @@ The reader chose the look from clickable prototypes: a land drawn from the
 levels, with sky, sun, flag and castle, under the windows of a game. It stays
 close to a medieval fantasy game and is modern like the HUD of one. First
 screens are calm and striking, and the information lies behind them, complete.
+The reader found the first version of it too generic, so its colours, lettering
+and shapes follow the anime and the webtoon of the novel, without using their
+art.
 
 It must not read like a wiki: long neutral pages and tables that could
 belong to any novel. The reader asked for a site that is striking to look

@@ -1,6 +1,6 @@
-html { min-height: 100%; background: linear-gradient(#040f16, #08202a 55%, #123a40 82%, #28524c) fixed; color: #f6eed6; font: 400 1.125rem/1.55 Georgia, serif; }
+html { min-height: 100%; background: linear-gradient(#07071a, #150d35 50%, #33154f 80%, #5a2058) fixed; color: #fff6ee; font: 400 1.0625rem/1.55 system-ui, sans-serif; }
 body { display: grid; place-content: center; min-height: 90vh; margin: 0; padding: 1rem; text-align: center; }
-h1 { margin: 0 0 1rem; font: 400 clamp(2.5rem, 7vw, 4.5rem)/1 Georgia, serif; letter-spacing: -.012em; }
+h1 { margin: 0 0 1rem; font: italic 800 clamp(2.5rem, 7vw, 4.5rem)/1 "Bodoni 72", Georgia, serif; letter-spacing: -.012em; }
 p { max-width: 34rem; margin: 0 auto; }
-#says { margin-top: 1.5rem; color: #f0c766; }
-.aside { margin-top: 1.5rem; color: #b9cbbd; font-size: .9375rem; }
+#says { margin-top: 1.5rem; color: #ff8a3d; }
+.aside { margin-top: 1.5rem; color: #b9c3dc; font-size: .9375rem; }
