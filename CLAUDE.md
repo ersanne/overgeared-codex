@@ -66,7 +66,7 @@ mise run verdicts -- FILE                        # record a model's verdicts in 
   `timeline.go` holds the levels over the chapters and `land.go` draws them as
   the land that every page stands on (`static/land.css`), `life.go` the lanes
   on the page of a character, `rivals.go` who was ahead of them, `hands.go` who
-  had an item, `realm.go` the map of the factions and `arms.go`
+  had an item, `itemwindow.go` the window of an item beside the armory, `realm.go` the map of the factions and `arms.go`
   the chart of the armory. `realm.go` and `static/realm.js` place people by
   the same forces and names by the same rule: change them together. `edit.go`
   holds the forms to correct. `characters.go`, `factions.go`, `armory.go`,

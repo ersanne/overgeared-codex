@@ -3,7 +3,12 @@
 {{define "main"}}{{$v := .}}{{with .Home}}
 <header class="opening">
   <h1><span class="word">Chapter</span> <span class="count" data-number>{{$v.Upto}}</span></h1>
-  {{if .Changed}}<p class="latest-of"><a href="#changed">What just changed</a></p>{{end}}
+  {{if .Changed}}<p class="latest-of"><a href="#changed">What just changed</a></p>
+{{end}}
+  {{with $v.Land}}{{if .Lines}}<section class="roster" aria-labelledby="roster">
+    <h2 id="roster">On the timeline</h2> <a class="others" href="/{{$v.Upto}}/follow?back=%2f" data-pick>Choose others</a>
+    <ul data-live>{{range .Lines}}<li class="{{.Class}}" data-who="{{.Class}}">{{if .ID}}<a href="/{{$v.Upto}}/entities/{{.ID}}">{{else}}<span>{{end}}<span class="who-is">{{.Name}}</span> <b{{if .ID}} data-level-of="{{.ID}}"{{end}}>{{if .Stated}}{{.Level}}{{else}}–{{end}}</b>{{if .ID}}</a>{{else}}</span>{{end}}</li>{{end}}</ul>
+  </section>{{end}}{{end}}
 </header>
 <div class="below">
   <section class="hud paper changed" id="changed">
@@ -19,7 +24,6 @@
       <thead><tr><th>Name</th><th class="level">Level</th><th class="on">{{template "scale" $v.Scale}}<span class="sr-only">Appears in</span></th><th class="count">Chapters</th></tr></thead>
       <tbody>{{range .Cast}}{{template "cast" (on $v .)}}{{end}}</tbody>
     </table>
-    {{with $v.Timeline}}{{if .Series}}<p class="on-land soft">The land shows {{range $i, $s := .Series}}{{if $i}}, {{end}}{{if .ID}}<a href="/{{$v.Upto}}/entities/{{.ID}}">{{.Name}}</a>{{else}}<span>{{.Name}}</span>{{end}}{{end}}. <a href="/{{$v.Upto}}/follow?back=%2f" data-pick>Choose others</a></p>{{end}}{{end}}
     <p class="onward"><a href="/{{$v.Upto}}/characters">All characters</a></p>
     {{else}}<p class="quiet">No characters yet.</p>{{end}}
   </section>

@@ -1,13 +1,10 @@
 {{define "title"}}Factions, chapter {{.Upto}}{{end}}
 {{define "styles"}}<link rel="stylesheet" href="{{asset "boards.css"}}">{{if .Factions}}{{if .Factions.Realm}}<script src="{{asset "realm.js"}}" defer></script>{{end}}{{end}}{{end}}
 {{define "main"}}{{$v := .}}{{with .Factions}}
-<header class="page-head">{{template "icon" "shield"}}<h1>Factions</h1>{{if .Parts}}{{template "board-parts" .Parts}}{{end}}</header>
+<header class="page-head">{{template "icon" "shield"}}<h1>Factions</h1>{{if .Realm}}{{with .Realm}}<div class="realm-says"><p class="keys"><span class="key in">in several factions</span><span class="key ally">allies</span><span class="key foe">enemies</span></p><p class="soft">The number counts its people.{{if .Left}} {{.Left}} in fewer chapters are not shown.{{end}} <span class="realm-help">Drag a faction or use the arrow keys to move it. <button type="button" data-reset hidden>Put all back</button></span></p></div>{{end}}{{end}}{{if .Parts}}{{template "board-parts" .Parts}}{{end}}</header>
 {{if .Realm}}{{with .Realm}}
-<section class="realm-map hud paper" aria-label="The realm">
-  <p class="keys"><span class="key in">in several factions</span><span class="key ally">allies</span><span class="key foe">enemies</span> <span class="soft">A number counts the people of a faction. The larger a mark, the more chapters name the person.</span></p>
-  <p class="realm-help"><span class="soft">Drag a faction to move it, or press the arrow keys while it has the focus. Its people come along.</span> <button type="button" data-reset hidden>Put all back</button></p>
+<section class="realm-map" aria-label="The realm">
   <div class="realm-scroll">{{template "realm" (on $v .)}}</div>
-  {{if .Left}}<p class="soft">{{plural .Left "person" "people"}} of these factions with fewer chapters {{if eq .Left 1}}is{{else}}are{{end}} not on the map.</p>{{end}}
 </section>
 {{end}}{{else if .Factions}}
 <div class="board{{if not (or .Sorts .Worlds)}} duo{{end}}{{if .Opened}} opened{{end}}" data-board>
@@ -33,7 +30,7 @@
     <p class="is">{{template "icon" "banner"}}{{template "what" (on $v .Entity)}}<span class="soft">in {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}</span></p>
     {{with .About}}<p class="intro">{{.}}</p>{{end}}
     <dl class="big">
-      <div><dt>People named</dt><dd>{{.Members}}</dd></div>
+      <div><dt>People named</dt>{{if .Members}}<dd>{{.Members}}</dd>{{else}}<dd class="unsaid">nobody up to here</dd>{{end}}</div>
       {{with .Stated}}<div><dt>Members stated</dt><dd>{{.}}</dd></div>{{end}}
       {{with .Highest}}<div><dt>Highest level, {{template "ref" (on $v .)}}</dt><dd>{{.Level}}</dd></div>{{end}}
     </dl>

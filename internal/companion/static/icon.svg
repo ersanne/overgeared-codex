@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<rect width="32" height="32" fill="#0a0a18"/>
-<path d="M0 32V25h7v-6h6v-6h8v6h6v6h5v7z" fill="#5a2459"/>
-<path d="M0 25h7v-6h6v-6h8v6h6v6h5M17 13V3" fill="none" stroke="#ff8a3d" stroke-width="2"/>
-<path d="M18 3l7 2.75L18 8.5z" fill="#e0182d"/>
+<defs><linearGradient id="h" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="30"><stop stop-color="#fff0d0"/><stop offset=".25" stop-color="#ffbe62"/><stop offset=".55" stop-color="#ff7f2a"/><stop offset="1" stop-color="#93280f"/></linearGradient></defs>
+<rect width="32" height="32" fill="#0c0908"/>
+<path d="M0 32V26h8v-6h8v-7h8V6h8v26z" fill="url(#h)" fill-opacity=".45"/>
+<path d="M0 26h8v-6h8v-7h8V6h8" fill="none" stroke="url(#h)" stroke-width="3"/>
 </svg>

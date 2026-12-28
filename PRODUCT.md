@@ -70,7 +70,8 @@ Confirmed:
 
 - The chapter is the main control. Navigation is a timeline over the
   chapters, drawn as a land whose ridges are the levels: the reader moves
-  along it and sees the characters and the world as of that chapter.
+  along it and sees the characters and the world as of that chapter. It stays
+  in reach on every page, however far the reader scrolls.
 - The timeline shows the level of the lead characters over the chapters, as
   the chapters state it, so the reader sees how their power grew. The reader
   chooses whom it follows, up to five characters: one by one, or the most
@@ -152,13 +153,13 @@ binary `ogcodex`.
 The codex speaks plainly and says what it does not know: "It misses what
 the chapters do not state."
 
-The reader chose the look from clickable prototypes: a land drawn from the
-levels, with sky, sun, flag and castle, under the windows of a game. It stays
-close to a medieval fantasy game and is modern like the HUD of one. First
-screens are calm and striking, and the information lies behind them, complete.
-The reader found the first version of it too generic, so its colours, lettering
-and shapes follow the anime and the webtoon of the novel, without using their
-art.
+The reader chose the look from clickable prototypes: a dark, warm room lit by
+a fire, the levels as a bar of hot metal that is in reach on every page, and
+cold windows of the game. It stays close to a medieval fantasy game and is
+modern like the HUD of one. First screens are calm and striking, and the
+information lies behind them, complete. Items have no drawings of their own,
+because there are hundreds of them. No art of the novel, its anime or its
+webtoon is used.
 
 It must not read like a wiki: long neutral pages and tables that could
 belong to any novel. The reader asked for a site that is striking to look

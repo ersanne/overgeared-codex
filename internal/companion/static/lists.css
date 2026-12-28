@@ -19,12 +19,14 @@
 .kinds .name { font-size: var(--t-23); }
 .kinds .n { margin-left: var(--s-2); font-size: var(--t-15); }
 
-/* A kind: its heading stays while its rows pass */
-.sort h2 { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; height: 2.75rem; margin: var(--s-6) 0 0; background: #0d1029; }
+/* A kind: its heading stays while its rows pass, on the glass of the window
+   without what shines through it */
+.sort { --sheet: var(--cold); }
+.sort h2 { position: sticky; top: 0; z-index: 3; height: 2.75rem; line-height: 2.75rem; margin: var(--s-6) 0 0; background: var(--sheet); }
 .sort h2 .n { margin-left: var(--s-3); }
 .roll { table-layout: fixed; }
 .roll th, .roll td { padding: 5px var(--s-4) 5px 0; vertical-align: baseline; }
-.roll thead th { position: sticky; top: 2.75rem; z-index: 2; background: #0d1029; padding-top: 2px; }
+.roll thead th { position: sticky; top: 2.75rem; z-index: 2; background: var(--sheet); padding-top: 2px; }
 .roll .nm { width: 32%; }
 .roll .gauge { width: 9rem; }
 .roll .in { width: 5.5rem; }
@@ -49,7 +51,6 @@
 /* A chapter: what it changed, then all of it to open */
 .in-short { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--s-7); margin-bottom: var(--s-6); }
 .in-short > :only-child { grid-column: 1 / -1; max-width: 60rem; }
-.in-short h2 { margin-top: var(--s-5); }
 .chapter-head h1 { margin-right: auto; }
 .go-to { display: flex; align-items: center; gap: var(--s-2); }
 .go-to label { font-size: var(--t-14); color: var(--muted); }
@@ -79,8 +80,8 @@ main > .hint { max-width: 50ch; }
   .roll tr { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 5.5rem 4.5rem 4.5rem 3rem; align-items: baseline; border-bottom: 1px solid var(--hair-faint); }
   .roll th, .roll td { width: auto; min-width: 0; border-bottom: 0; }
   .roll .nm, .roll .trait, .roll .gauge, .roll .in, .roll .last, .roll .flags { width: auto; }
-  .roll thead { position: sticky; top: 2.75rem; z-index: 2; background: #0d1029; }
-  .roll thead tr { border-bottom-color: rgb(121 195 255 / .35); }
+  .roll thead { position: sticky; top: 2.75rem; z-index: 2; background: var(--sheet); }
+  .roll thead tr { border-bottom-color: rgb(155 214 255 / .35); }
   .roll thead th { position: static; }
   .roll .first { display: none; }
 }
@@ -102,7 +103,6 @@ main > .hint { max-width: 50ch; }
   .roll td.nm { padding-block: 0; }
   .roll .aka { margin-top: calc(-1 * var(--s-2)); padding-bottom: var(--s-1); }
   .roll td.nm a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  .chapter-head h1 { flex: 1 1 60%; }
   .go-to { flex: 1 1 100%; }
   .chapter-head .pager, .chapter-foot .pager { width: 100%; }
   .pager .btn { flex: 1; min-width: 0; min-height: 2.75rem; }

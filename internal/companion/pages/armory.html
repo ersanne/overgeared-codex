@@ -2,7 +2,7 @@
 {{define "styles"}}<link rel="stylesheet" href="{{asset "boards.css"}}">{{end}}
 {{define "main"}}{{$v := .}}{{with .Armory}}{{$a := .}}
 <header class="page-head">{{template "icon" "sword"}}<h1>Armory</h1>{{if .Parts}}{{template "board-parts" .Parts}}{{end}}</header>
-<div class="board{{if .Opened}} opened{{end}}{{if .Show}} drawn{{end}}"{{if not .Show}} data-board{{end}}>
+<div class="board armory{{if .Opened}} opened{{end}}{{if .Show}} drawn{{end}}"{{if not .Show}} data-board{{end}}>
   <div class="rail">
     <nav aria-label="Rating">{{range .Ratings}}<a href="{{.Address}}"{{if .Value}} class="rarity-{{.Value}}"{{end}}{{if .On}} aria-current="true"{{end}}>{{template "icon" "sword"}}<span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>
     {{if .Sorts}}<nav aria-label="Sort"><h2>Sort</h2>{{range .Sorts}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>{{end}}
@@ -33,9 +33,35 @@
   </section>
   <section class="pane hud" data-pane aria-label="Beside the list"><div class="inside">
     <a class="shut" href="{{.Back}}" data-shut>Back to the list</a>
-    {{with .Picked}}{{template "brief" (on $v .)}}{{end}}
-    {{with .Window}}<p class="held">{{if not .Holder.Text}}<span class="soft">Nobody is said to have it.</span>{{end}}{{with .Before}} <span class="soft">Before: {{range $i, $r := .}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</span>{{end}}</p>{{end}}
+    {{with .Picked}}{{template "item-window" (on $v .)}}{{end}}
   </div></section>
   {{end}}
 </div>
 {{end}}{{end}}
+
+{{define "at"}}<a class="ch" href="/{{.V.Upto}}/chapters/{{.Item.Chapter}}#event-{{.Item.Event}}">ch. {{.Item.Chapter}}</a>{{if .Item.Claim}} <span class="tag source-speech">a character says so</span>{{end}}{{end}}
+
+{{define "window-line"}}{{$v := .V}}{{with .Item}}<li><span>{{.Attribute}}{{if .About.Name}} · {{template "ref" (on $v ($v.Link .About))}}{{end}} <b>{{.Value.Value}}</b></span> <span class="at">{{template "at" (on $v .Value)}}</span></li>{{end}}{{end}}
+
+{{/* What the chapters state about an item, as a window of the game gives it. */}}
+{{define "item-window"}}{{$v := .V}}{{$held := $v.Armory.Window}}{{with .Item}}{{$e := .}}{{$w := .ItemWindow}}<div class="brief item {{.Size}}{{with .Sheet.Tint}} rarity-{{.}}{{end}}">
+  <h2><a href="/{{$v.Upto}}/entities/{{.ID}}" data-page>{{.Entity.Name}}</a>{{with $w.Plus}} <span class="plus">{{.Value.Value}}</span>{{end}}</h2>
+  <p class="rating">{{with .Sheet.Rating}}<a class="rated" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}">{{.Value.Value}}</a>{{else}}<span class="soft">not rated</span>{{end}} <span>{{template "what" (on $v .Entity)}}</span></p>
+  {{if or $w.Main $w.Wear}}<div class="first">
+    {{with $w.Main}}<div><p class="label">{{.Attribute}}</p><p class="number">{{.Value.Value}}</p><p class="source">{{template "at" (on $v .Value)}}</p>{{template "notes" .}}</div>{{end}}
+    {{with $w.Wear}}<div><p class="label">{{.Attribute}}</p><p class="number">{{.Left}}<small>/{{.Whole}}</small></p><svg class="wear" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect class="whole" width="100" height="1"/><rect width="{{.Share}}" height="1"/></svg><p class="source">{{template "at" (on $v .Value)}}</p></div>{{end}}
+  </div>{{end}}
+  {{if $w.Lines}}<ul class="lines">{{range firstOf shownLines $w.Lines}}{{template "window-line" (on $v .)}}{{end}}</ul>
+  {{with restOf shownLines $w.Lines}}<details class="more-lines"><summary>{{len .}} more</summary><ul class="lines">{{range .}}{{template "window-line" (on $v .)}}{{end}}</ul></details>{{end}}{{end}}
+  {{if .About.Text}}<p class="lore">{{.About.Text}} {{template "ch" (on $v .About.Chapter)}}</p>{{end}}
+  <dl class="terms">
+    <div><dt>Held by</dt><dd>{{with .Holders}}{{range $i, $l := .Shown}}{{if $i}}, {{end}}{{template "ref" (on $v ($v.Link .To))}} <a class="ch" href="/{{$v.Upto}}/chapters/{{.Last}}#event-{{.Latest.ID}}">ch. {{.Last}}</a>{{if .Claim}} <span class="tag source-speech">only characters say so</span>{{end}}{{end}}{{if .More}} <a href="/{{$v.Upto}}/entities/{{$e.ID}}?show=has#held">and {{.More}} more</a>{{end}}{{else}}<span class="soft">Nobody is said to have it.</span>{{end}}</dd></div>
+    {{with $held}}{{if .Before}}<div><dt>Before</dt><dd>{{range $i, $r := .Before}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div>{{end}}{{end}}
+    {{with $w.Requires}}<div><dt>Requires</dt><dd>{{range $i, $s := .}}{{if $i}}, {{end}}{{$w.Needs .}} {{.Value.Value}} {{template "at" (on $v .Value)}}{{end}}</dd></div>{{end}}
+    {{with $w.Skills}}<div><dt>Skills</dt><dd>{{range $i, $l := .}}{{if $i}}, {{end}}{{template "ref" (on $v ($v.Link .To))}}{{end}}</dd></div>{{end}}
+  </dl>
+  {{if .State.Does}}<h3>What it does</h3><ul class="notes">{{range firstOf 2 .State.Does}}<li>{{.Summary}} {{template "ch" (on $v .Chapter)}}</li>{{end}}</ul>{{end}}
+  {{if .News}}<h3>Latest changes</h3>{{template "news" (on $v .)}}{{end}}
+  <p class="soft spans">In {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}.</p>
+  <p class="ways"><a class="btn btn-gold" href="/{{$v.Upto}}/entities/{{.ID}}">All about {{.Entity.Name}}</a>{{range .Parts}}{{if .Value}}<a href="{{.Address}}">{{.Label}}</a>{{end}}{{end}}{{if .Comparable}}<a href="/{{$v.Upto}}/compare?a={{.ID}}">Compare with…</a>{{end}}</p>
+</div>{{end}}{{end}}

@@ -153,17 +153,17 @@ func TestPageMark(t *testing.T) {
 	}
 }
 
-// The sky is as bright as the chapter shown is near the bookmark.
-func TestTheDayFollowsTheChapter(t *testing.T) {
+// The fire is as high as the chapter shown is near the bookmark, and never out.
+func TestTheFireFollowsTheChapter(t *testing.T) {
 	at := func(chapter int) *landView {
 		return (&view{Upto: chapter, known: &known{}, Home: &homeView{}, Timeline: &timelineView{From: 1, To: 101, View: chapter, Max: 1}}).Land()
 	}
 	early, late := at(1), at(101)
-	if early.Day != 0 || early.Dark() != 1 || early.Light() || late.Day != 1 || late.Dark() != 0 || !late.Light() {
-		t.Errorf("got day %v and %v", early.Day, late.Day)
+	if early.Fire() != 0.3 || late.Fire() != 1 {
+		t.Errorf("got fire %v and %v", early.Fire(), late.Fire())
 	}
-	if early.At != 0 || late.At != 100 || early.SunY <= late.SunY {
-		t.Errorf("sun at %v %v and %v %v", early.At, early.SunY, late.At, late.SunY)
+	if early.At != 0 || late.At != 100 {
+		t.Errorf("got the chapter at %v and %v", early.At, late.At)
 	}
 }
 
@@ -184,6 +184,10 @@ func TestRidgesBehind(t *testing.T) {
 	}
 	if !l.Backs[0].Named || l.Backs[0].NameLevel != 100 || l.Backs[1].Named {
 		t.Errorf("names: %+v", l.Backs)
+	}
+	// The hidden name stands where the chapter shown is, for when it is pointed at.
+	if b := l.Backs[1]; b.NameX != 100 || b.NameY != 80 || b.NameLevel != 20 {
+		t.Errorf("the hidden name: %+v", b)
 	}
 }
 

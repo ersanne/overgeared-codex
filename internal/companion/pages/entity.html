@@ -2,9 +2,9 @@
 {{define "styles"}}<link rel="stylesheet" href="{{asset "entity.css"}}">{{if .Entity}}{{if or (eq .Entity.Show "life") (eq .Entity.Show "rivals")}}<script src="{{asset "life.js"}}" defer></script>{{end}}{{end}}{{end}}
 {{define "main"}}{{$v := .}}{{with .Entity}}{{$e := .}}
 {{if .Show}}
-<header class="page-head">
+<header class="page-head{{with .Sheet.Tint}} rarity-{{.}}{{end}}">
   {{if and .Level .Level.Exact (being .Entity.Kind)}}<p class="badge"><span class="sr-only">Level </span><span data-now>{{.Level.Value.Value}}</span></p>{{else}}{{template "mark" (on $v .)}}{{end}}
-  <h1{{with .Sheet.Tint}} class="rarity-{{.}}"{{end}}><a class="called" data-glide href="/{{$v.Upto}}/entities/{{.ID}}">{{.Entity.Name}}</a></h1>
+  <h1><a class="called" data-glide href="/{{$v.Upto}}/entities/{{.ID}}">{{.Entity.Name}}</a></h1>
   {{template "entity-parts" .}}
 </header>
 <article class="sheet hud paper">

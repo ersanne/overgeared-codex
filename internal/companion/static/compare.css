@@ -41,11 +41,11 @@
 .versus .side-a { grid-column: 1; grid-row: 1; text-align: right; }
 .versus .middle, .versus tbody th { grid-column: 2; grid-row: 1; text-align: center; }
 .versus .side-b { grid-column: 3; grid-row: 1; text-align: left; }
-.versus thead tr { align-items: start; padding-bottom: var(--s-4); border-bottom: 1px solid var(--hair); position: relative; }
+.versus thead tr { align-items: end; padding-bottom: var(--s-4); border-bottom: 1px solid var(--hair); position: relative; }
 .versus thead tr::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: -5px; height: 9px; pointer-events: none; background: var(--diamond) left center / 9px 9px no-repeat, var(--diamond) center / 9px 9px no-repeat, var(--diamond) right center / 9px 9px no-repeat; }
-.versus .middle { color: var(--gold); padding-top: var(--s-2); }
+.versus .middle { align-self: center; color: var(--gold); }
 .face > span { display: block; }
-.face .who-name { display: block; font: italic 800 clamp(2.5rem, 5.4vw, 5rem)/.95 var(--font-display); color: var(--side); text-decoration: none; text-wrap: balance; }
+.face .who-name { display: block; font: 600 clamp(2.5rem, 5.4vw, 5rem)/.95 var(--font-display); color: var(--side); text-decoration: none; text-wrap: balance; }
 .face .who-name:hover { text-decoration: underline; }
 .face .kind { margin-top: var(--s-1); font-size: var(--t-13); font-weight: 400; color: var(--muted); }
 .face .kind a, .face .kind .unlinked { font: 400 var(--t-15) var(--font-data); color: var(--parchment); }
@@ -64,9 +64,9 @@
 .versus .larger-a .side-b b, .versus .larger-b .side-a b { color: var(--muted); }
 .versus .level-row { padding: var(--s-4) 0; }
 .versus .level-row th { font: 600 var(--t-17) var(--font-data); color: var(--gold); }
-.versus .level-row b { font: italic 800 4rem/1 var(--font-display); color: var(--side); }
+.versus .level-row b { font: 600 4rem/1 var(--font-display); color: var(--side); }
 .versus .level-row b.worded { font: 600 var(--t-18)/1.35 var(--font-data); }
-.versus .level-row.larger-a .side-a b, .versus .level-row.larger-b .side-b b { font-size: 4.5rem; }
+.versus .level-row.larger-a .side-a b, .versus .level-row.larger-b .side-b b { font-size: 4.5rem; line-height: 4rem; }
 .versus .level-row.larger-a .side-b b, .versus .level-row.larger-b .side-a b { color: var(--side); font-weight: 500; }
 .versus .bars { grid-column: 1 / -1; grid-row: 2; margin-top: var(--s-2); line-height: 0; }
 .bars svg { display: block; }
@@ -116,6 +116,10 @@
   .course .chart-wide .axis { font-size: 17px; }
 }
 
+@media (max-width: 62rem) {
+  .duel-picker { flex: 1 1 100%; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+}
+
 @media (max-width: 47.5rem) {
   .duel-picker { flex: 1 1 100%; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s-2); }
   .duel-picker .actions { grid-column: 1 / -1; }
@@ -124,13 +128,13 @@
   .duel-picker .field input[type="text"] { font-size: 1rem; }
   .duel-picker .matches { width: calc(100vw - 2rem); }
   .versus tr { grid-template-columns: minmax(0, 1fr) minmax(0, 5.25rem) minmax(0, 1fr); column-gap: var(--s-2); }
-  .face .who-name { font-size: 1.75rem; line-height: 1.05; }
+  .face .who-name { font-size: clamp(1.125rem, 5.4vw, 1.75rem); line-height: 1.05; hyphens: auto; }
   .face .class { display: block; }
   .face .sep { display: none; }
   .versus tbody th { font-size: var(--t-13); overflow-wrap: anywhere; }
   .versus b { font-size: var(--t-15); }
   .versus .larger-a .side-a b, .versus .larger-b .side-b b { font-size: var(--t-18); }
-  .versus .level-row b, .versus .level-row.larger-a .side-a b, .versus .level-row.larger-b .side-b b { font-size: var(--t-32); }
+  .versus .level-row b, .versus .level-row.larger-a .side-a b, .versus .level-row.larger-b .side-b b { font-size: var(--t-32); line-height: 1; }
   .versus .level-row b.worded { font-size: var(--t-15); }
   .versus .from .tag { margin-left: 0; }
     .has { padding-right: var(--s-3); }

@@ -1,6 +1,6 @@
 {{define "title"}}Characters on the timeline{{end}}
 {{define "main"}}{{$v := .}}{{with .Whom}}{{$w := .}}
-<header class="page-head">{{template "icon" "road"}}<h1>Whose levels the land shows</h1></header>
+<header class="page-head">{{template "icon" "road"}}<h1>Whose levels the timeline shows</h1></header>
 <div class="whom-page hud">
 {{if .People}}
 <form class="whom" action="/follow" method="post" data-whom data-most="{{.Most}}">

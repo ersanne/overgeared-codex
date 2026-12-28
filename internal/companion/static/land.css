@@ -1,158 +1,131 @@
-/* The land that every page stands on: the sky, the sun, two ranges of
-   mountains, the ridges of levels and the ground with the chapters. The drawings
-   that are the same on every page are here, the others come with the page. */
-:root {
-  --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMin slice'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='926' cy='573' r='.9' opacity='0.5'/%3E%3Ccircle cx='925' cy='520' r='.9' opacity='0.8'/%3E%3Ccircle cx='388' cy='189' r='.9' opacity='0.8'/%3E%3Ccircle cx='974' cy='190' r='.9' opacity='0.3'/%3E%3Ccircle cx='914' cy='310' r='.9' opacity='0.3'/%3E%3Ccircle cx='185' cy='551' r='.9' opacity='0.8'/%3E%3Ccircle cx='1299' cy='42' r='.9' opacity='0.8'/%3E%3Ccircle cx='811' cy='463' r='.9' opacity='0.8'/%3E%3Ccircle cx='1513' cy='161' r='.9' opacity='0.8'/%3E%3Ccircle cx='30' cy='541' r='.9' opacity='0.3'/%3E%3Ccircle cx='121' cy='36' r='.9' opacity='0.3'/%3E%3Ccircle cx='495' cy='614' r='.9' opacity='0.3'/%3E%3Ccircle cx='1593' cy='475' r='.9' opacity='0.5'/%3E%3Ccircle cx='902' cy='605' r='.9' opacity='0.3'/%3E%3Ccircle cx='1063' cy='239' r='.9' opacity='0.8'/%3E%3Ccircle cx='602' cy='511' r='.9' opacity='0.3'/%3E%3Ccircle cx='1356' cy='87' r='.9' opacity='0.5'/%3E%3Ccircle cx='1341' cy='284' r='.9' opacity='0.5'/%3E%3Ccircle cx='1128' cy='85' r='.9' opacity='0.8'/%3E%3Ccircle cx='520' cy='322' r='.9' opacity='0.3'/%3E%3Ccircle cx='1050' cy='295' r='.9' opacity='0.3'/%3E%3Ccircle cx='143' cy='576' r='.9' opacity='0.3'/%3E%3Ccircle cx='820' cy='110' r='.9' opacity='0.5'/%3E%3Ccircle cx='791' cy='68' r='.9' opacity='0.3'/%3E%3Ccircle cx='1402' cy='0' r='.9' opacity='0.3'/%3E%3Ccircle cx='429' cy='53' r='.9' opacity='0.5'/%3E%3Ccircle cx='768' cy='406' r='.9' opacity='0.5'/%3E%3Ccircle cx='149' cy='579' r='.9' opacity='0.8'/%3E%3Ccircle cx='406' cy='276' r='.9' opacity='0.5'/%3E%3Ccircle cx='178' cy='318' r='.9' opacity='0.5'/%3E%3Ccircle cx='31' cy='419' r='.9' opacity='0.3'/%3E%3Ccircle cx='275' cy='252' r='.9' opacity='0.8'/%3E%3Ccircle cx='206' cy='11' r='.9' opacity='0.3'/%3E%3Ccircle cx='952' cy='498' r='.9' opacity='0.3'/%3E%3Ccircle cx='1396' cy='572' r='.9' opacity='0.3'/%3E%3Ccircle cx='916' cy='521' r='.9' opacity='0.3'/%3E%3Ccircle cx='1498' cy='134' r='.9' opacity='0.5'/%3E%3Ccircle cx='1318' cy='392' r='.9' opacity='0.3'/%3E%3Ccircle cx='808' cy='430' r='.9' opacity='0.3'/%3E%3Ccircle cx='0' cy='276' r='.9' opacity='0.8'/%3E%3Ccircle cx='622' cy='20' r='.9' opacity='0.3'/%3E%3Ccircle cx='383' cy='403' r='.9' opacity='0.8'/%3E%3Ccircle cx='1314' cy='590' r='.9' opacity='0.3'/%3E%3Ccircle cx='86' cy='149' r='.9' opacity='0.3'/%3E%3Ccircle cx='904' cy='264' r='.9' opacity='0.3'/%3E%3Ccircle cx='1582' cy='336' r='.9' opacity='0.5'/%3E%3Ccircle cx='790' cy='75' r='.9' opacity='0.3'/%3E%3Ccircle cx='184' cy='213' r='.9' opacity='0.8'/%3E%3Ccircle cx='1303' cy='248' r='.9' opacity='0.3'/%3E%3Ccircle cx='1231' cy='377' r='.9' opacity='0.5'/%3E%3Ccircle cx='1274' cy='464' r='.9' opacity='0.3'/%3E%3Ccircle cx='1202' cy='495' r='.9' opacity='0.8'/%3E%3Ccircle cx='277' cy='395' r='.9' opacity='0.3'/%3E%3Ccircle cx='1284' cy='157' r='.9' opacity='0.5'/%3E%3Ccircle cx='467' cy='255' r='.9' opacity='0.8'/%3E%3Ccircle cx='388' cy='162' r='.9' opacity='0.8'/%3E%3Ccircle cx='1288' cy='567' r='.9' opacity='0.3'/%3E%3Ccircle cx='1406' cy='397' r='.9' opacity='0.5'/%3E%3Ccircle cx='1236' cy='80' r='.9' opacity='0.5'/%3E%3Ccircle cx='97' cy='106' r='.9' opacity='0.3'/%3E%3Ccircle cx='79' cy='524' r='.9' opacity='0.5'/%3E%3Ccircle cx='488' cy='401' r='.9' opacity='0.5'/%3E%3Ccircle cx='861' cy='610' r='.9' opacity='0.5'/%3E%3Ccircle cx='600' cy='532' r='.9' opacity='0.3'/%3E%3Ccircle cx='1475' cy='70' r='.9' opacity='0.3'/%3E%3Ccircle cx='467' cy='490' r='.9' opacity='0.8'/%3E%3Ccircle cx='1338' cy='75' r='.9' opacity='0.5'/%3E%3Ccircle cx='434' cy='208' r='.9' opacity='0.8'/%3E%3Ccircle cx='33' cy='70' r='.9' opacity='0.5'/%3E%3Ccircle cx='842' cy='456' r='.9' opacity='0.3'/%3E%3Ccircle cx='123' cy='47' r='.9' opacity='0.3'/%3E%3Ccircle cx='577' cy='377' r='.9' opacity='0.8'/%3E%3Ccircle cx='1171' cy='134' r='.9' opacity='0.3'/%3E%3Ccircle cx='741' cy='141' r='.9' opacity='0.5'/%3E%3Ccircle cx='677' cy='534' r='.9' opacity='0.8'/%3E%3Ccircle cx='287' cy='604' r='.9' opacity='0.3'/%3E%3Ccircle cx='36' cy='486' r='.9' opacity='0.5'/%3E%3Ccircle cx='1435' cy='319' r='.9' opacity='0.3'/%3E%3Ccircle cx='43' cy='612' r='.9' opacity='0.8'/%3E%3Ccircle cx='153' cy='493' r='.9' opacity='0.3'/%3E%3Ccircle cx='1496' cy='318' r='.9' opacity='0.5'/%3E%3Ccircle cx='279' cy='74' r='.9' opacity='0.3'/%3E%3Ccircle cx='927' cy='559' r='.9' opacity='0.5'/%3E%3Ccircle cx='1509' cy='45' r='.9' opacity='0.8'/%3E%3Ccircle cx='1509' cy='132' r='.9' opacity='0.5'/%3E%3Ccircle cx='720' cy='86' r='.9' opacity='0.8'/%3E%3Ccircle cx='969' cy='79' r='.9' opacity='0.5'/%3E%3Ccircle cx='61' cy='511' r='.9' opacity='0.8'/%3E%3Ccircle cx='29' cy='391' r='.9' opacity='0.5'/%3E%3Ccircle cx='1193' cy='12' r='.9' opacity='0.8'/%3E%3C/g%3E%3C/svg%3E");
-  --shards: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMin slice'%3E%3Cpath d='M693 51L697 54L694 58z' fill='%23c79bff' opacity='0.65'/%3E%3Cpath d='M1330 307L1341 316L1328 331z' fill='%238fe6ff' opacity='0.4'/%3E%3Cpath d='M1235 54L1242 64L1233 78z' fill='%23e8fbff' opacity='0.4'/%3E%3Cpath d='M881 468L884 469L882 474z' fill='%23c79bff' opacity='0.65'/%3E%3Cpath d='M1572 236L1586 241L1575 254z' fill='%23c79bff' opacity='0.25'/%3E%3Cpath d='M1521 119L1530 128L1520 136z' fill='%23c79bff' opacity='0.25'/%3E%3Cpath d='M1348 42L1357 44L1349 59z' fill='%23c79bff' opacity='0.4'/%3E%3Cpath d='M1260 276L1273 284L1264 298z' fill='%23c79bff' opacity='0.25'/%3E%3Cpath d='M1468 26L1477 28L1470 40z' fill='%23c79bff' opacity='0.65'/%3E%3Cpath d='M1430 298L1434 300L1430 305z' fill='%23c79bff' opacity='0.25'/%3E%3Cpath d='M1417 82L1421 83L1416 88z' fill='%23e8fbff' opacity='0.4'/%3E%3Cpath d='M699 360L703 363L698 367z' fill='%23c79bff' opacity='0.65'/%3E%3Cpath d='M1351 28L1355 32L1352 39z' fill='%23e8fbff' opacity='0.65'/%3E%3Cpath d='M1394 91L1408 99L1393 111z' fill='%23e8fbff' opacity='0.4'/%3E%3Cpath d='M753 240L762 249L750 262z' fill='%23e8fbff' opacity='0.65'/%3E%3Cpath d='M1435 429L1442 434L1434 444z' fill='%23e8fbff' opacity='0.65'/%3E%3Cpath d='M746 119L752 123L748 128z' fill='%23c79bff' opacity='0.4'/%3E%3Cpath d='M1551 377L1554 378L1551 383z' fill='%23c79bff' opacity='0.4'/%3E%3Cpath d='M1561 24L1567 25L1563 31z' fill='%23c79bff' opacity='0.65'/%3E%3Cpath d='M1426 478L1431 482L1428 487z' fill='%23e8fbff' opacity='0.65'/%3E%3Cpath d='M1070 494L1082 502L1074 514z' fill='%23e8fbff' opacity='0.4'/%3E%3Cpath d='M1471 383L1489 392L1477 414z' fill='%23c79bff' opacity='0.65'/%3E%3Cpath d='M1010 498L1022 511L1018 528z' fill='%23e8fbff' opacity='0.4'/%3E%3Cpath d='M825 220L836 224L826 251z' fill='%238fe6ff' opacity='0.65'/%3E%3Cpath d='M1559 215L1579 225L1561 248z' fill='%238fe6ff' opacity='0.65'/%3E%3Cpath d='M1089 221L1098 227L1087 241z' fill='%23c79bff' opacity='0.65'/%3E%3Cpath d='M944 65L949 66L944 75z' fill='%238fe6ff' opacity='0.25'/%3E%3Cpath d='M818 89L821 91L819 97z' fill='%23c79bff' opacity='0.25'/%3E%3Cpath d='M1131 384L1142 393L1130 409z' fill='%23e8fbff' opacity='0.4'/%3E%3Cpath d='M643 202L657 209L645 227z' fill='%23e8fbff' opacity='0.65'/%3E%3Cpath d='M843 281L849 284L845 289z' fill='%23e8fbff' opacity='0.65'/%3E%3Cpath d='M1449 187L1453 189L1451 195z' fill='%238fe6ff' opacity='0.25'/%3E%3Cpath d='M757 465L760 466L757 474z' fill='%23c79bff' opacity='0.65'/%3E%3Cpath d='M1428 370L1432 373L1430 377z' fill='%23e8fbff' opacity='0.65'/%3E%3C/svg%3E");
-  --peaks-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M-106 100.0L-63 70.4L-49 64.7L-26 39.3L-11 29.5L2 43.6L18 53.4L46 78.8L85 100.0z' fill='%234b2467'/%3E%3Cpath d='M-11 29.5L2 43.6L18 53.4L46 78.8L85 100.0L29 100.0L18 76.0L-1 67.5L1 53.4z' fill='%238d3f78'/%3E%3Cpath d='M17 100.0L76 64.1L96 57.3L128 26.6L149 14.6L166 31.7L189 43.6L228 74.4L281 100.0z' fill='%234b2467'/%3E%3Cpath d='M149 14.6L166 31.7L189 43.6L228 74.4L281 100.0L205 100.0L189 71.0L162 60.7L165 43.6z' fill='%238d3f78'/%3E%3Cpath d='M116 100.0L171 61.0L190 53.5L220 20.0L240 7.0L256 25.6L277 38.6L314 72.1L363 100.0z' fill='%234b2467'/%3E%3Cpath d='M240 7.0L256 25.6L277 38.6L314 72.1L363 100.0L292 100.0L277 68.4L252 57.2L254 38.6z' fill='%238d3f78'/%3E%3Cpath d='M289 100.0L335 76.9L350 72.5L374 52.7L390 45.0L403 56.0L421 63.7L451 83.5L491 100.0z' fill='%234b2467'/%3E%3Cpath d='M390 45.0L403 56.0L421 63.7L451 83.5L491 100.0L433 100.0L421 81.3L400 74.7L402 63.7z' fill='%238d3f78'/%3E%3Cpath d='M406 100.0L453 77.3L469 72.9L494 53.4L510 45.9L524 56.7L541 64.3L572 83.8L614 100.0z' fill='%234b2467'/%3E%3Cpath d='M510 45.9L524 56.7L541 64.3L572 83.8L614 100.0L554 100.0L541 81.6L520 75.1L523 64.3z' fill='%238d3f78'/%3E%3Cpath d='M477 100.0L539 74.8L559 70.0L592 48.4L613 40.0L631 52.0L654 60.4L695 82.0L749 100.0z' fill='%234b2467'/%3E%3Cpath d='M613 40.0L631 52.0L654 60.4L695 82.0L749 100.0L670 100.0L654 79.6L627 72.4L630 60.4z' fill='%238d3f78'/%3E%3Cpath d='M685 100.0L731 68.2L747 62.1L771 34.9L787 24.3L801 39.4L818 50.0L849 77.3L890 100.0z' fill='%234b2467'/%3E%3Cpath d='M787 24.3L801 39.4L818 50.0L849 77.3L890 100.0L830 100.0L818 74.3L798 65.2L800 50.0z' fill='%238d3f78'/%3E%3Cpath d='M801 100.0L846 65.9L861 59.5L884 30.3L900 18.9L913 35.1L930 46.5L959 75.7L999 100.0z' fill='%234b2467'/%3E%3Cpath d='M900 18.9L913 35.1L930 46.5L959 75.7L999 100.0L941 100.0L930 72.4L910 62.7L912 46.5z' fill='%238d3f78'/%3E%3Cpath d='M905 100.0L958 78.9L975 74.9L1004 56.9L1023 49.9L1038 59.9L1058 66.9L1094 85.0L1141 100.0z' fill='%234b2467'/%3E%3Cpath d='M1023 49.9L1038 59.9L1058 66.9L1094 85.0L1141 100.0L1072 100.0L1058 83.0L1035 76.9L1037 66.9z' fill='%238d3f78'/%3E%3C/svg%3E");
-  --peaks-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M-108 100.0L-61 81.0L-46 77.3L-21 61.0L-4 54.7L10 63.8L27 70.1L59 86.4L100 100.0z' fill='%2323123f'/%3E%3Cpath d='M-4 54.7L10 63.8L27 70.1L59 86.4L100 100.0L40 100.0L27 84.6L6 79.2L8 70.1z' fill='%235a2459'/%3E%3Cpath d='M11 100.0L43 75.6L54 70.9L71 50.0L83 41.9L92 53.5L105 61.6L126 82.6L155 100.0z' fill='%2323123f'/%3E%3Cpath d='M83 41.9L92 53.5L105 61.6L126 82.6L155 100.0L113 100.0L105 80.2L90 73.3L92 61.6z' fill='%235a2459'/%3E%3Cpath d='M58 100.0L107 63.4L123 56.4L149 25.1L166 12.9L180 30.3L198 42.5L231 73.9L274 100.0z' fill='%2323123f'/%3E%3Cpath d='M166 12.9L180 30.3L198 42.5L231 73.9L274 100.0L211 100.0L198 70.4L177 59.9L179 42.5z' fill='%235a2459'/%3E%3Cpath d='M155 100.0L205 61.8L221 54.6L248 21.8L266 9.1L280 27.3L299 40.0L332 72.7L377 100.0z' fill='%2323123f'/%3E%3Cpath d='M266 9.1L280 27.3L299 40.0L332 72.7L377 100.0L312 100.0L299 69.1L277 58.2L279 40.0z' fill='%235a2459'/%3E%3Cpath d='M294 100.0L329 69.8L340 64.0L359 38.2L371 28.1L381 42.5L394 52.5L417 78.4L448 100.0z' fill='%2323123f'/%3E%3Cpath d='M371 28.1L381 42.5L394 52.5L417 78.4L448 100.0L403 100.0L394 75.6L379 66.9L380 52.5z' fill='%235a2459'/%3E%3Cpath d='M346 100.0L383 69.4L396 63.6L416 37.4L430 27.3L440 41.8L455 52.0L480 78.2L513 100.0z' fill='%2323123f'/%3E%3Cpath d='M430 27.3L440 41.8L455 52.0L480 78.2L513 100.0L465 100.0L455 75.3L438 66.5L440 52.0z' fill='%235a2459'/%3E%3Cpath d='M448 100.0L485 65.3L497 58.7L516 28.9L529 17.3L540 33.8L553 45.4L578 75.2L610 100.0z' fill='%2323123f'/%3E%3Cpath d='M529 17.3L540 33.8L553 45.4L578 75.2L610 100.0L563 100.0L553 71.9L537 62.0L539 45.4z' fill='%235a2459'/%3E%3Cpath d='M529 100.0L575 80.5L591 76.7L615 60.0L631 53.5L645 62.8L662 69.3L693 86.0L733 100.0z' fill='%2323123f'/%3E%3Cpath d='M631 53.5L645 62.8L662 69.3L693 86.0L733 100.0L674 100.0L662 84.2L642 78.6L644 69.3z' fill='%235a2459'/%3E%3Cpath d='M609 100.0L659 79.4L675 75.5L702 57.9L720 51.0L734 60.8L753 67.7L786 85.3L830 100.0z' fill='%2323123f'/%3E%3Cpath d='M720 51.0L734 60.8L753 67.7L786 85.3L830 100.0L766 100.0L753 83.4L731 77.5L733 67.7z' fill='%235a2459'/%3E%3Cpath d='M728 100.0L765 80.1L778 76.3L798 59.2L811 52.5L822 62.0L836 68.7L861 85.8L894 100.0z' fill='%2323123f'/%3E%3Cpath d='M811 52.5L822 62.0L836 68.7L861 85.8L894 100.0L846 100.0L836 83.9L819 78.2L821 68.7z' fill='%235a2459'/%3E%3Cpath d='M847 100.0L885 70.5L898 64.9L919 39.6L932 29.8L943 43.9L958 53.7L983 78.9L1017 100.0z' fill='%2323123f'/%3E%3Cpath d='M932 29.8L943 43.9L958 53.7L983 78.9L1017 100.0L968 100.0L958 76.1L941 67.7L942 53.7z' fill='%235a2459'/%3E%3Cpath d='M929 100.0L964 73.0L975 67.9L993 44.8L1006 35.8L1016 48.7L1029 57.6L1052 80.7L1082 100.0z' fill='%2323123f'/%3E%3Cpath d='M1006 35.8L1016 48.7L1029 57.6L1052 80.7L1082 100.0L1038 100.0L1029 78.2L1013 70.5L1015 57.6z' fill='%235a2459'/%3E%3C/svg%3E");
-  --keep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23150a24' d='M8 100L8 70L6.4 68.5L6.4 66L12.5 52L18.6 66L18.6 68.5L17 70L17 100zM17 100L17 83L15.4 81.5L15.4 79L15.4 76L17.8 76L17.8 79L20.2 79L20.2 76L22.6 76L22.6 79L25 79L25 76L27.4 76L27.4 79L29.8 79L29.8 76L32.2 76L32.2 79L34.6 79L34.6 76L35.6 76L35.6 81.5L34 83L34 100zM33 100L33 54L31.4 52.5L31.4 50L38 30L44.6 50L44.6 52.5L43 54L43 100zM43 100L43 66L41.4 64.5L41.4 62L41.4 59L43.8 59L43.8 62L46.2 62L46.2 59L48.6 59L48.6 62L51 62L51 59L53.4 59L53.4 62L55.8 62L55.8 59L58.2 59L58.2 62L60.6 62L60.6 59L61.6 59L61.6 64.5L60 66L60 100zM58 100L58 42L56.4 40.5L56.4 38L62 15L67.6 38L67.6 40.5L66 42L66 100zM66 100L66 80L64.4 78.5L64.4 76L64.4 73L66.8 73L66.8 76L69.2 76L69.2 73L71.6 73L71.6 76L74 76L74 73L76.4 73L76.4 76L78.8 76L78.8 73L81.2 73L81.2 76L83.6 76L83.6 78.5L82 80L82 100zM81 100L81 66L79.4 64.5L79.4 62L86 46L92.6 62L92.6 64.5L91 66L91 100zM61.6 18L61.6 8L70 10.5L62.4 13L62.4 18zM37.6 33L37.6 23L46 25.5L38.4 28L38.4 33z'/%3E%3C/svg%3E");
-}
-
-.sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(#07071a, #150d35 50%, #33154f 80%, #5a2058); }
+/* The land that every page stands on: a dark wall lit by a fire, and before it
+   the levels as metal, the hotter the higher they are. The drawings come with the
+   page, so no picture is loaded. */
+.sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(#100c0a, #1a120e 55%, #0c0908); }
 .sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.daylight { background: linear-gradient(#0a0a22, #24124a 66%, #6b2257 86%, #d8553f); }
-.stars { background: var(--stars) center top / cover no-repeat; }
-.at-low .stars, .at-gate .stars { opacity: .8; }
-.at-gate .sky { --foot: 0px; }
-/* What is written on the sky stands on a slab with a slanted edge, the cut of
-   the windows at the size of the screen. Its edge glows only on the wide home
-   page, where no line of text crosses it. */
-body:is(.at-home, .at-person, .at-thing) .sky::after {
-  --edge: transparent;
-  content: ""; position: absolute; inset: 0;
-  background:
-    linear-gradient(108deg, transparent 38.5%, var(--edge) 38.55% 38.9%, rgb(12 6 28 / .5) 38.95% 42.5%, transparent 42.55%),
-    linear-gradient(108deg, #7d1025, #4d0b26 38.5%, transparent 38.55%),
-    var(--shards) center top / cover no-repeat;
-}
-@media (min-width: 47.51rem) { body.at-home .sky::after { --edge: var(--gold); } }
+/* The fire burns the higher, the closer the chapter shown is to the bookmark. */
+.firelight { background: radial-gradient(70rem 26rem at 62% 100%, rgb(255 104 28 / .34), rgb(176 50 12 / .16) 46%, transparent 74%); }
+.at-home:not(.sunk) .firelight { background: radial-gradient(95rem 46rem at 70% 96%, rgb(255 112 32 / .5), rgb(190 58 14 / .27) 42%, rgb(110 30 10 / .1) 66%, transparent 82%); }
+.at-person:not(.sunk) .firelight { background: radial-gradient(85rem 38rem at 70% 96%, rgb(255 112 32 / .42), rgb(190 58 14 / .22) 42%, transparent 78%); }
+.embers path { fill: #ffb163; opacity: .6; }
+.sunk .embers { display: none; }
+.at-low .firelight, .sunk .firelight { background: radial-gradient(80rem 16rem at 62% 100%, rgb(255 104 28 / .2), transparent 72%); }
+.at-gate .firelight { background: radial-gradient(48rem 26rem at 50% 100%, rgb(255 104 28 / .3), rgb(176 50 12 / .14) 46%, transparent 74%); }
+
 .land { view-transition-name: land; overflow-x: clip; }
 .land svg { overflow: visible; }
-.sun { r: min(11.2vw, 11.2vh); fill: #fff0c4; }
-.halo { r: min(48vw, 48vh); fill: url(#halo); }
-#halo stop { stop-color: #ff9d4a; stop-opacity: .36; }
-#halo stop + stop { stop-opacity: 0; }
-.rays { fill: url(#rays); }
-#rays stop { stop-color: #ffc27a; stop-opacity: .3; }
-#rays stop + stop { stop-opacity: 0; }
-.at-low .rays, .sparks { display: none; }
-.spark { fill: #ffb060; }
-.sunway { position: absolute; left: 0; top: 0; width: var(--reach); height: calc(100% - var(--foot)); pointer-events: none; }
-.peaks { position: absolute; left: 0; right: 0; bottom: var(--foot); pointer-events: none; background-size: 100% 100%; }
-.peaks.far { height: 36%; opacity: .75; background-image: var(--peaks-far); }
-.peaks.near { height: 22%; opacity: .9; background-image: var(--peaks-near); }
-.keep { position: absolute; bottom: var(--foot); left: 92.2%; width: 21vh; height: 21vh; transform: translateX(-50%); background: var(--keep) bottom / contain no-repeat; pointer-events: none; }
 .terrain { position: absolute; left: 0; bottom: var(--foot); width: var(--reach); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .js .terrain { cursor: ew-resize; }
 .terrain[role="slider"]:focus-visible { outline-offset: -3px; }
 /* The whole air above the ridges takes the drag. */
-.terrain::before { content: ""; position: absolute; inset: auto 0 0; height: 74vh; }
+.terrain::before { content: ""; position: absolute; inset: auto 0 0; height: 60vh; }
 .ridges { position: absolute; inset: 0; }
 .land::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--foot); background: var(--ground); }
 
-.t1 { --tone: #8a3b78; } .t2 { --tone: #6d2f70; } .t3 { --tone: #532565; } .t4 { --tone: #3e1c55; } .t5 { --tone: #2d1546; }
+/* Those behind are iron that the fire only warms, so that the one in front glows. */
+.t1 { --tone: #43261a; } .t2 { --tone: #502c1c; } .t3 { --tone: #5d331f; } .t4 { --tone: #6a3a22; } .t5 { --tone: #774126; }
 .tone stop { stop-color: var(--tone); }
-.tone stop + stop { stop-color: color-mix(in srgb, var(--tone), #e0563f 40%); }
-.back { stroke: rgb(255 190 150 / .4); stroke-width: 1; vector-effect: non-scaling-stroke; }
-#rock stop { stop-color: #241a33; }
+.tone stop + stop { stop-color: color-mix(in srgb, var(--tone), var(--ground) 62%); }
+/* Everybody has the colour that the roster and the choice show beside the name. */
+:is(.roster, .ridges) .s1 { --who: var(--gold); } :is(.roster, .ridges) .s2 { --who: var(--steel); } :is(.roster, .ridges) .s3 { --who: var(--moss); }
+:is(.roster, .ridges) .s4 { --who: var(--violet); } :is(.roster, .ridges) .s5 { --who: var(--rose); }
+.tint { fill: var(--who); fill-opacity: .05; }
+.course { fill: none; stroke: var(--who); stroke-width: 2.5; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+.course.ahead { stroke-opacity: .3; }
+/* Whoever is pointed at comes forward, and the others step back. */
+.unplaced { display: none; }
+.lit .whose:not(.on) { opacity: .22; }
+.lit .on.unplaced { display: inline; }
+.lit .on .tint { fill-opacity: .3; }
+.lit .on .course { stroke-width: 4; }
+#rock stop { stop-color: #2a211c; }
 #rock stop + stop { stop-color: var(--ground); }
-#fall stop { stop-color: #ff7a2e; stop-opacity: .82; }
-#fall stop + stop { stop-opacity: 0; }
-.fall { fill: url(#fall); }
-.fall.f1 { opacity: .42; } .fall.f2 { opacity: .6; } .fall.f3 { opacity: .8; }
-.unlit { opacity: .16; }
-.edge { fill: none; stroke: #ffd08a; stroke-width: 3; vector-effect: non-scaling-stroke; }
-.edge.ahead { stroke-opacity: .28; stroke-width: 1; }
+
+/* The colour of hot metal by height, for the edge and for the glow below it. */
+.k0 { stop-color: #fff0d0; } .k1 { stop-color: #ffbe62; } .k2 { stop-color: #ff7f2a; } .k3 { stop-color: #d8430f; } .k4 { stop-color: #93280f; } .k5 { stop-color: #5a2114; }
+.fall { fill: url(#heat); shape-rendering: crispEdges; }
+#deep stop { stop-color: var(--ground); stop-opacity: .2; }
+#deep stop + stop { stop-opacity: .94; }
+.deep { fill: url(#deep); }
+.f0 { opacity: .5; } .f1 { opacity: .15; } .f2 { opacity: .3; } .f3 { opacity: .5; } .f4 { opacity: .8; }
+.unlit { opacity: .14; }
+.edge { fill: none; stroke: url(#heat); stroke-width: 4; stroke-linejoin: miter; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+.edge.ahead { stroke: #6b5d52; stroke-width: 2; }
 .land .gap-mark { fill: var(--line); fill-opacity: .9; }
 
 .ridges a { text-decoration: none; }
 .ridges a:hover text { text-decoration: underline; text-underline-offset: 5px; }
-.back-name { font: 400 21px var(--font-data); fill: #fff0ea; }
-.back-level { font: 500 15px var(--font-data); }
-.light .back-name:is(.t1, .t2) { fill: #1a0714; }
+.ridges text { paint-order: stroke; stroke: var(--ground); stroke-width: 4px; stroke-linejoin: round; }
+.back-name { font: 500 17px var(--font-data); fill: color-mix(in srgb, var(--who) 80%, #fff); }
+.back-level { font: 400 15px var(--font-data); }
 .summit { transform: translate(18px, 0); }
-.summit text { fill: var(--parchment); font-family: var(--font-display); font-style: italic; font-weight: 800; paint-order: stroke; stroke: #170a24; stroke-width: 6px; stroke-linejoin: round; stroke-opacity: .4; }
-.summit .summit-name { font-size: 30px; }
-.summit .summit-level { font-size: 76px; letter-spacing: -.012em; }
-/* Past the end of the land it stands on the sun. */
-.light .summit.past:not(.above) text { fill: #1a0714; stroke: none; }
-.summit.above { transform: translate(64px, -112px); }
+.summit text { fill: #ffe3b3; font-family: var(--font-display); font-weight: 600; }
+.summit .summit-name { font-size: 24px; fill: var(--parchment); }
+.summit .summit-level { font-size: 78px; }
+.summit.above { transform: translate(18px, -124px); }
 .moving .summit-level:not([data-level-now]) { opacity: 0; }
-.pole { fill: none; stroke: #f6e2a8; stroke-width: 2.5; }
-.tip, .charge { fill: #f6e2a8; }
-.field-red { fill: #e0182d; }
-.trim { fill: none; stroke: #ffd9a0; stroke-width: 1.5; }
-.charge { fill: none; stroke: #ffd9a0; stroke-width: 1.8; }
-.flag { pointer-events: none; }
-.post path { fill: var(--gold); }
-.post text { paint-order: stroke; stroke: #170a24; stroke-width: 5px; stroke-linejoin: round; stroke-opacity: .75; }
-.post-level { font: italic 800 23px var(--font-display); fill: var(--parchment); }
-.post-chapter { font: 500 13px var(--font-data); fill: var(--muted); }
-.page-mark path { stroke: var(--parchment); stroke-width: 2; }
-.page-mark text { fill: var(--parchment); font: 500 13px var(--font-data); }
+/* The chapter shown is a line of light from the edge to the ground. */
+.now { fill: none; stroke: #ffe3b3; stroke-width: 2; }
+.tip { fill: #fff0d0; }
+.land .here { pointer-events: none; }
+.post path { fill: #ffe3b3; }
+.post-level { font: 600 20px var(--font-display); fill: var(--parchment); }
+.post-chapter { font: 400 13px var(--font-data); fill: var(--muted); }
+.page-mark path { stroke: var(--line); stroke-width: 2; }
+.page-mark text { fill: var(--line); font: 500 13px var(--font-data); }
 .ghost path { stroke: var(--parchment); stroke-opacity: .4; }
 .ghost { pointer-events: none; }
-.flag-says { position: absolute; z-index: 1; bottom: 8px; margin: 0; padding: 7px 10px; transform: translateX(-50%); background: var(--gold); color: var(--ground); font: 600 .875rem/1 var(--font-data); white-space: nowrap; pointer-events: none; }
+.flag-says { position: absolute; z-index: 1; bottom: 8px; margin: 0; padding: 7px 10px; transform: translateX(-50%); background: #0d1c2e; border: 1px solid var(--hair); color: #e8f5ff; font: 600 .875rem/1 var(--font-data); white-space: nowrap; pointer-events: none; }
 .miles { position: absolute; z-index: 1; left: 0; bottom: calc(var(--foot) - 26px); width: var(--reach); }
-.miles path { stroke: #8fa3cf; }
-.miles text { fill: #b9c3dc; font: 500 12px var(--font-data); text-anchor: middle; }
+.miles path { stroke: #75675c; }
+.miles text { fill: var(--muted); font: 400 12px var(--font-data); text-anchor: middle; }
 
-/* The first screen: the land is as high as the window and scrolls away. */
-body:is(.at-home, .at-person, .at-thing) .sky, body:is(.at-home, .at-person, .at-thing) .land { position: absolute; left: 0; right: 0; top: 0; height: 100svh; min-height: 34rem; }
-body:is(.at-home, .at-person, .at-thing) .sky { overflow: hidden; background: linear-gradient(#07071a, #150d35 42%, #33154f 74%, #5a2058); }
-body:is(.at-home, .at-person, .at-thing) .daylight { background: linear-gradient(#150c3c, #4a1c6c 34%, #b8324f 62%, #ff7a35 78%, #ffc55c 90%); }
-.at-home .terrain { height: 58svh; }
-.at-person .terrain, .at-thing .terrain { height: 40svh; }
-.at-thing .terrain { height: 26svh; }
-.at-thing .keep { display: none; }
-.at-thing .peaks.near { height: 27%; filter: brightness(.72); }
-.light.at-thing .summit.summit text { fill: var(--parchment); stroke: #170a24; }
+/* The first screen: the land has room and scrolls away. */
+body:is(.at-home, .at-person, .at-thing):not(.sunk) .sky, body:is(.at-home, .at-person, .at-thing):not(.sunk) .land { position: absolute; left: 0; right: 0; top: 0; height: 100svh; min-height: 34rem; }
+body:is(.at-home, .at-person, .at-thing):not(.sunk) .land { overflow: clip; }
+.at-home:not(.sunk) .terrain { height: 46svh; }
+.at-person:not(.sunk) .terrain { height: 38svh; }
+.at-thing:not(.sunk) .terrain { height: 24svh; }
 
-/* On the other pages it is a low horizon that stays below what is read. */
-.at-low .land { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; height: calc(var(--foot) + var(--rise)); pointer-events: none; }
-.at-low .land::before { content: ""; position: absolute; inset: -3.5rem 0 var(--foot); background: linear-gradient(transparent, #1c1140 60%); }
-.at-low .terrain { height: calc(var(--rise) * .72); pointer-events: auto; }
-.at-low .terrain::before { height: calc(var(--rise) + .5rem); }
-.at-low .peaks.far { height: calc(var(--rise) * .95); opacity: .5; }
-.at-low .peaks.near { height: calc(var(--rise) * .62); opacity: .7; }
-.at-low .keep, .at-low .halo { display: none; }
-.at-low .sun { r: 2.6rem; fill-opacity: .55; }
-.at-low .sunway { overflow: hidden; }
-.at-low .flag { transform: scale(.42); }
-.at-low .pole { stroke-width: 4; }
+/* On the other pages it is a low horizon that stays below what is read. The
+   body is sunk once a first screen has scrolled away, so that the chapters stay in
+   reach on every page. */
+body:is(.at-low, .sunk) .land { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; height: calc(var(--foot) + var(--rise)); pointer-events: none; }
+body:is(.at-low, .sunk) .land::before { content: ""; position: absolute; inset: -3rem 0 var(--foot); background: linear-gradient(transparent, #140e0b 58%); }
+body:is(.at-low, .sunk) .terrain { height: calc(var(--rise) * .82); pointer-events: auto; }
+body:is(.at-low, .sunk) .edge { stroke-width: 3; }
+body:is(.at-low, .sunk) .edge.ahead { stroke-width: 1.5; }
+body:is(.at-low, .sunk) .terrain::before { height: calc(var(--rise) + .5rem); }
+.sunk :is(.back, .tint, .course, .back-name, .summit, .post) { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cloth { transform-origin: 2px -60px; animation: sway 3.6s ease-in-out infinite alternate; }
-  @keyframes sway { from { transform: skewY(-2.5deg); } to { transform: skewY(3deg) scaleX(.93); } }
-  body:is(.at-home, .at-person) .sparks { display: block; }
-  .spark { animation: rise 3.4s cubic-bezier(.2, .6, .4, 1) infinite; }
-  .s2 { animation-duration: 4.6s; animation-delay: -1.7s; } .s3 { animation-duration: 5.2s; animation-delay: -3.1s; } .s4 { animation-duration: 3.9s; animation-delay: -2.4s; }
-  @keyframes rise { from { transform: none; opacity: 0; } 15% { opacity: 1; } to { transform: translate(26px, -130px) rotate(40deg); opacity: 0; } }
+  /* Embers rise and go out, each group in its own time. */
+  .embers path { animation: rise 9s linear infinite; }
+  .embers .e2 { animation-duration: 12s; animation-delay: -4s; } .embers .e3 { animation-duration: 15s; animation-delay: -9s; }
+  .embers .e4 { animation-duration: 11s; animation-delay: -7s; } .embers .e5 { animation-duration: 17s; animation-delay: -2s; }
+  @keyframes rise { 0% { transform: none; opacity: 0; } 15% { opacity: .8; } 60% { opacity: .5; } 100% { transform: translate(34px, -210px); opacity: 0; } }
+  .sunk .land { animation: surface 220ms cubic-bezier(.16, 1, .3, 1); }
+  @keyframes surface { from { transform: translateY(100%); } }
   ::view-transition-group(land) { animation-duration: 520ms; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
   ::view-transition-old(land), ::view-transition-new(land) { height: 100%; animation-duration: 320ms; }
 }
 @media (max-height: 48rem) {
-  .at-person .terrain { height: 33svh; }
-  body:is(.at-person, .at-thing) :is(.sun, .halo) { transform: translateY(6vh); }
+  .at-home:not(.sunk) .terrain { height: 40svh; }
+  .at-person:not(.sunk) .terrain { height: 28svh; }
 }
 @media (max-width: 68rem) {
-  .summit { transform: translate(14px, 0); }
-  .summit .summit-name { font-size: 26px; }
-  .summit .summit-level { font-size: 60px; transform: translateY(-16px); }
+  .summit { transform: translate(12px, 0); }
+  .summit .summit-name { font-size: 20px; }
+  .summit .summit-level { font-size: 56px; transform: translateY(-16px); }
 }
 @media (max-width: 47.5rem) {
-  .keep { display: none; }
-  .peaks { background-size: 260% 100%; }
-  .at-home .terrain { height: 48svh; }
-  .at-person .terrain { height: 30svh; }
+  .at-home:not(.sunk) .terrain { height: 42svh; }
+  .at-person:not(.sunk) .terrain { height: 30svh; }
   .miles svg:not(.few), .back-name, .post { display: none; }
-  .miles svg:last-child text { text-anchor: end; }
-  /* The sun stands at the edge of the screen, so the number is before it. */
-  .summit, .summit.above { transform: translate(-14px, -136px); }
+  .miles svg:last-child text { text-anchor: end; transform: translateX(-6px); }
+  /* The land ends at the edge of the screen, so the number stands before it. */
+  .summit, .summit.above { transform: translate(-12px, -104px); }
   .summit text { text-anchor: end; }
-  .summit .summit-name { font-size: 24px; }
-  .summit .summit-level { font-size: 56px; transform: translateY(-20px); }
-  .light .summit.past text { fill: #1a0714; stroke: none; }
-  .flag { transform: scale(-.62, .62); }
+  /* The window below says in how many chapters a thing is named. */
+  .at-thing .summit { display: none; }
 }

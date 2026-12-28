@@ -1,5 +1,5 @@
 // Makes the land a slider over the chapters read. Pressing or dragging moves the
-// flag along the ridge, the sun and the light with it, and letting go opens that
+// line of light along the ridge, the fire with it, and letting go opens that
 // chapter. Without this script the form behind the chapter does the same.
 (() => {
   document.documentElement.classList.add("js");
@@ -56,6 +56,34 @@
     }
   };
 
+  // Whoever is pointed at, by their place among the series, comes forward in the
+  // graph and in the list of names above it.
+  let lit = null;
+  const light = (i) => {
+    if (i === lit) return;
+    lit = i;
+    plot.classList.toggle("lit", i !== null);
+    for (const e of document.querySelectorAll("[data-who]")) e.classList.toggle("on", e.dataset.who === "s" + (i + 1) && i !== null);
+  };
+  // The one whose line is nearest to the pointer, or null far above all of them.
+  const nearest = (e, n) => {
+    if (series.length < 2 || !plot.querySelector(".course") || document.body.classList.contains("sunk")) return null;
+    const box = plot.getBoundingClientRect();
+    const top = Number(timeline.dataset.max);
+    const ways = series.map((s, i) => [i, levelAt(s, n)]).filter(([, level]) => level !== null)
+      .map(([i, level]) => [i, box.bottom - (level / top) * box.height - e.clientY]);
+    if (ways.length === 0 || ways.every(([, way]) => way > 40)) return null;
+    return ways.reduce((a, b) => (Math.abs(b[1]) < Math.abs(a[1]) ? b : a))[0];
+  };
+  const named = (e) => {
+    const who = e.target.closest?.(".roster [data-who]");
+    return who ? Number(who.dataset.who.slice(1)) - 1 : null;
+  };
+  for (const type of ["pointerover", "focusin"]) {
+    document.querySelector(".roster")?.addEventListener(type, (e) => (e.pointerType ?? "mouse") === "mouse" && light(named(e)));
+  }
+  for (const type of ["pointerleave", "focusout"]) document.querySelector(".roster")?.addEventListener(type, () => light(null));
+
   const spoken = (n) =>
     ["Chapter " + n, ...series.filter((s) => levelAt(s, n) !== null).map((s) => `${s.name} level ${levelAt(s, n)}`)].join(", ");
 
@@ -67,13 +95,8 @@
     part.flag?.setAttribute("x", x / 10 + "%");
     part.flag?.setAttribute("y", yOf(x) / 10 + "%");
     part.read?.setAttribute("width", x);
-    document.querySelector("[data-day]")?.setAttribute("opacity", day);
-    document.querySelector("[data-dark]")?.setAttribute("opacity", 1 - day);
-    const sun = timeline.querySelector("[data-sun]");
-    sun?.setAttribute("x", x / 10 + "%");
-    // land.go sets the sun by the same numbers.
-    if (!document.body.classList.contains("at-low")) sun?.setAttribute("y", (document.body.classList.contains("at-home") ? 66 - 14 * day : 74 - 8 * day) + "%");
-    document.body.classList.toggle("light", day > 0.55);
+    // land.go lights the fire by the same numbers.
+    document.querySelector("[data-day]")?.setAttribute("opacity", 0.3 + 0.7 * day);
     part.summit?.classList.toggle("past", x > 985);
     timeline.classList.toggle("moving", n !== view);
     when.hidden = n === view && !dragging;
@@ -83,9 +106,11 @@
     plot.setAttribute("aria-valuetext", spoken(n));
   };
   const say = (n) => {
-    when.textContent = "Chapter " + n;
+    const level = lit === null ? null : levelAt(series[lit], n);
+    when.textContent = "Chapter " + n + (level === null ? "" : `: ${series[lit].name} ${level}`);
     const { width } = plot.getBoundingClientRect();
-    when.style.left = Math.min(width - 48, Math.max(52, (xOf(n) / 1000) * width)) + "px";
+    const half = when.offsetWidth / 2 + 4;
+    when.style.left = Math.min(width - half, Math.max(half, (xOf(n) / 1000) * width)) + "px";
   };
 
   const ghost = (n) => {
@@ -114,6 +139,7 @@
     if (e.button !== 0 || e.target.closest("a")) return;
     dragging = true;
     plot.setPointerCapture(e.pointerId);
+    light(null);
     ghost(null);
     move(chapterAt(e.clientX));
   });
@@ -121,6 +147,7 @@
     const n = chapterAt(e.clientX);
     if (dragging) return move(n);
     if (e.pointerType !== "mouse" || cursor !== view) return;
+    light(nearest(e, n));
     ghost(e.target.closest("a") ? null : n);
   });
   plot.addEventListener("pointerup", () => {
@@ -133,7 +160,11 @@
     dragging = false;
     move(view);
   });
-  plot.addEventListener("pointerleave", () => dragging || ghost(null));
+  plot.addEventListener("pointerleave", () => {
+    if (dragging) return;
+    light(null);
+    ghost(null);
+  });
 
   const by = { ArrowLeft: -1, ArrowRight: 1, PageDown: -50, PageUp: 50 };
   plot.addEventListener("keydown", (e) => {
@@ -160,6 +191,7 @@
     plot.querySelector(".ridges").replaceWith(fresh.querySelector(".ridges"));
     timeline.querySelector(".timeline-data").replaceWith(fresh.querySelector(".timeline-data"));
     if (marks.length === now.length) marks.forEach((m, i) => m.replaceWith(now[i]));
+    light(null);
     read();
     collect();
     move(cursor);
@@ -246,7 +278,7 @@
       const head = document.createElement("header");
       const close = Object.assign(document.createElement("button"), { type: "button", textContent: "Close" });
       close.addEventListener("click", () => panel.hidePopover());
-      head.append(Object.assign(document.createElement("h2"), { id: "whom-title", textContent: "Whose levels the land shows" }), close);
+      head.append(Object.assign(document.createElement("h2"), { id: "whom-title", textContent: "Whose levels the timeline shows" }), close);
       panel.append(head, document.adoptNode(form));
       document.body.append(panel);
       choosing(form, timeline);
@@ -261,6 +293,13 @@
   if (whom) {
     choosing(whom);
     whom.querySelector("[data-send]").hidden = false;
+  }
+
+  // A first screen scrolls away with its land. The land then stays as the low
+  // horizon of the other pages, so the chapters are always in reach.
+  const opening = document.querySelector(".opening");
+  if (opening) {
+    new IntersectionObserver(([e]) => document.body.classList.toggle("sunk", !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-32% 0px 0px" }).observe(opening);
   }
 
   // Coming back to the page from the history shows its own chapter again.

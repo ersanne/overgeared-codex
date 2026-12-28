@@ -237,7 +237,7 @@ func TestFollowing(t *testing.T) {
 		return res.StatusCode, string(body)
 	}
 
-	const chosen = "The land shows whom you chose."
+	const chosen = "The timeline shows whom you chose."
 	if code, _ := submit("cross-site", "4", id("Pell"), ""); code != http.StatusForbidden {
 		t.Errorf("a form of another site: got status %d, want 403", code)
 	}

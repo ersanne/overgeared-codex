@@ -15,8 +15,8 @@ const (
 	realmPeople = 80
 	// realmSides is how many factions one of them is tied to on the map.
 	realmSides = 3
-	realmWide  = 1240.0
-	realmHigh  = 760.0
+	realmWide  = 1440.0
+	realmHigh  = 600.0
 	// realmSteps is how often the places are improved.
 	realmSteps = 400
 )
@@ -55,6 +55,9 @@ type realmNode struct {
 	// is pointed at.
 	Quiet bool
 }
+
+// Ground is how far the colour of a faction reaches around its mark.
+func (n realmNode) Ground() float64 { return round(1.9*n.R + 60) }
 
 // Across is the width of the mark.
 func (n realmNode) Across() float64 { return 2 * n.R }

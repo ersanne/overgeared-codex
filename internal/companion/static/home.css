@@ -4,7 +4,20 @@
 .at-home .below { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 8fr); gap: var(--s-5); align-items: start; }
 .at-home .paper + .paper { margin-top: 0; }
 .at-home .paper { height: 100%; }
-.at-home .world, .at-home .realm-door { grid-column: auto; }
+/* A window without a neighbour takes the whole row. */
+.at-home .paper:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Whose levels the graph below shows, each in the colour of their line. */
+.opening > .roster { position: absolute; right: var(--gutter); top: 13.5svh; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 var(--s-5); max-width: calc(100vw - 26rem); }
+.roster h2 { margin: 0; font: 500 var(--t-15)/1.5 var(--font-data); color: var(--muted); }
+.roster .others { font-size: var(--t-15); }
+.roster ul { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-3); }
+.roster li > * { display: grid; gap: .15rem; min-width: 7rem; padding: .55rem .9rem .5rem; border-top: 3px solid var(--who); background: color-mix(in srgb, var(--who) 11%, #15100d); text-decoration: none; color: var(--parchment); }
+.roster .who-is { font: 600 var(--t-18)/1.25 var(--font-data); color: color-mix(in srgb, var(--who) 80%, #fff); }
+.roster b { font: 600 2.25rem/1 var(--font-display); }
+.roster li.on > * { background: color-mix(in srgb, var(--who) 30%, #15100d); }
+.roster:has(.on) li:not(.on) { opacity: .45; }
+.at-home .opening .count { color: transparent; background: linear-gradient(#fff3df 35%, #ffb163 88%); -webkit-background-clip: text; background-clip: text; width: fit-content; }
 
 .cast-list { table-layout: fixed; }
 .cast-list th, .cast-list td { padding: 0; vertical-align: middle; }
@@ -15,12 +28,13 @@
 .cast-list .on { width: 34%; padding-left: 1.5rem; }
 .cast-list .on .presence { height: 1rem; }
 .cast-list thead .on .scale { vertical-align: bottom; }
-.cast-list .count { width: 5rem; text-align: right; font-size: var(--t-15); }
+.cast-list .count { width: 5rem; text-align: right; }
+.cast-list td.count { font-size: var(--t-15); }
 .who .name { font-size: var(--t-23); }
 .who .class { display: block; font-size: var(--t-14); color: var(--muted); line-height: 1.35; }
 .who .class a, .level a { text-decoration: none; }
 .who .class a:hover, .level a:hover { text-decoration: underline; }
-.level .big { font: italic 800 2.25rem/1 var(--font-display); }
+.level .big { font: 600 2.25rem/1 var(--font-display); }
 .level .worded { display: inline-block; font-size: var(--t-15); line-height: 1.3; }
 .level .claimed { color: var(--muted); }
 .unstated { font-size: var(--t-14); color: var(--muted); }
@@ -40,8 +54,16 @@
 
 @media (max-width: 68rem) { .at-home .below { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 47.5rem) {
+  .opening > .roster { position: static; max-width: none; margin-top: var(--s-4); }
+  .roster ul { justify-content: flex-start; gap: .375rem; margin-top: var(--s-2); }
+  .roster li > * { display: flex; align-items: baseline; gap: .4rem; min-width: 0; padding: .4rem .55rem; border-top-width: 2px; }
+  .roster .who-is { font-size: var(--t-15); }
+  .roster b { font-size: 1.125rem; }
+  .at-home .latest-of { margin-top: var(--s-2); font-size: var(--t-15); }
+  .who .name { font-size: var(--t-18); }
   .cast-list .count, .cast-list thead th.count { display: none; }
-  .cast-list .on { width: 26%; padding-left: var(--s-4); }
+  .cast-list .level { width: 4rem; }
+  .cast-list .on { width: 21%; padding-left: var(--s-3); }
   .cast-list thead .on .scale { display: none; }
   .around li { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 2rem; }
 }

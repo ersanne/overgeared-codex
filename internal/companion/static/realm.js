@@ -13,6 +13,7 @@
     const [, x, y] = el.getAttribute("transform").match(/\(([-\d.]+) ([-\d.]+)\)/).map(Number);
     return { el, x, y, homeX: x, homeY: y, r: Number(el.dataset.node), house: el.dataset.house, name: el.querySelector("text"), letters: [...el.querySelector("text")?.textContent ?? ""].length, sides: [] };
   });
+  for (const el of map.querySelectorAll("[data-ground]")) nodes.find((n) => n.house === el.dataset.ground).ground = el;
   const lines = [...map.querySelectorAll("[data-a]")].map((el) => ({
     el, a: nodes[el.dataset.a], b: nodes[el.dataset.b], tie: el.classList.contains("tie-in"),
   }));
@@ -20,7 +21,7 @@
   const houses = nodes.filter((n) => n.house);
   const people = nodes.filter((n) => !n.house);
 
-  const store = "codex-realm";
+  const store = "codex-realm-1440x600";
   let kept = {};
   try {
     kept = JSON.parse(localStorage.getItem(store)) ?? {};
@@ -86,7 +87,11 @@
 
   const at = (n) => n.x.toFixed(1) + " " + n.y.toFixed(1);
   const draw = () => {
-    for (const n of nodes) n.el.setAttribute("transform", `translate(${at(n)})`);
+    for (const n of nodes) {
+      n.el.setAttribute("transform", `translate(${at(n)})`);
+      n.ground?.setAttribute("cx", n.x.toFixed(1));
+      n.ground?.setAttribute("cy", n.y.toFixed(1));
+    }
     for (const { el, a, b, tie } of lines) {
       const bend = 0.12;
       const middle = { x: (a.x + b.x) / 2 + (b.y - a.y) * bend, y: (a.y + b.y) / 2 - (b.x - a.x) * bend };

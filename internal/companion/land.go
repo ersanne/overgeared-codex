@@ -27,23 +27,21 @@ const (
 	// shares of the land.
 	labelShare = 0.14
 	labelRoom  = 0.09
-	// brightDay is the day from which on the sky at the sun is bright.
-	brightDay = 0.55
 	// landHigh is about how many pixels the ridge of a person is high, by which
 	// the levels beside it keep clear of the line.
 	landHigh = 380
 )
 
 // landView is the land that every page stands on: the levels of the followed
-// characters as ridges over the chapters read, the sun and the flag at the
-// chapter that the page shows.
+// characters as ridges over the chapters read, and a line of light at the chapter
+// that the page shows.
 type landView struct {
 	Scene string
 	*timelineView
 	*chartView
 	// Day is how far the chapter shown is on the way to the bookmark, from 0 to
-	// 1. The sky brightens with it. SunY is how high the sun stands, in percent.
-	Day, SunY float64
+	// 1. The fire behind the land grows with it.
+	Day float64
 	// At is where the chapter shown is, in percent, and Top how high the ridge in
 	// front is there.
 	At, Top float64
@@ -56,7 +54,7 @@ type landView struct {
 	Falls []fall
 	// Marks are levels of the hero to write beside the edge.
 	Marks []landMark
-	// Number is what is written large beside the flag, with the word above it.
+	// Number is what is written large beside the line, with the word above it.
 	// Live is true if it is the level of the hero.
 	Word, Number string
 	WordID       int64
@@ -73,15 +71,18 @@ type ridge struct {
 	chartLine
 	// Tone is the shade of a ridge behind, 1 for the farthest.
 	Tone int
-	// NameX and NameY place its name, in percent. It has none without room.
+	// NameX and NameY place its name, in percent. One without room stands at the
+	// chapter shown, for when the ridge is pointed at.
 	Named        bool
 	NameX, NameY float64
 	NameLevel    int
 }
 
+// fall is the glow below a stretch of the edge. Shade is how much of the stretch
+// names the hero, from 1 to 4.
 type fall struct {
-	X, Y, Width, Height float64
-	Shade               int
+	Path  string
+	Shade int
 }
 
 type landMark struct {
@@ -119,7 +120,6 @@ func share(units float64) float64 { return round(units / landUnits * 100) }
 func (v *view) Land() *landView {
 	l := &landView{Scene: v.Scene(), Page: -1, Day: 1, At: 100, Top: 100}
 	if l.Scene == gateScene {
-		l.SunY = 52
 		return l
 	}
 	t := *v.Timeline
@@ -137,16 +137,6 @@ func (v *view) Land() *landView {
 	l.At = share(l.Cursor)
 	if t.To > t.From {
 		l.Day = round(100*float64(t.View-t.From)/float64(t.To-t.From)) / 100
-	}
-	// static/timeline.js moves the sun by the same numbers. Beside a name it stays
-	// lower, because the parts of the page stand where it would rise to.
-	switch l.Scene {
-	case homeScene:
-		l.SunY = round(66 - 14*l.Day)
-	case lowScene:
-		l.SunY = 95
-	default:
-		l.SunY = round(74 - 8*l.Day)
 	}
 	l.number()
 	if v.Chapter != nil && v.Chapter.Number < v.Upto {
@@ -231,10 +221,9 @@ func (l *landView) fall(named []int, size int, high func(from, to int) float64) 
 		if y >= landUnits {
 			continue
 		}
-		// The gaps between the lights make them read as single beams.
-		f := fall{X: x, Y: y, Width: round(0.6 * (l.X(min(l.to, to+1)) - x)), Height: min(landUnits-y, 520), Shade: (n*4-1)/size + 1}
-		if f.Width > 0 {
-			l.Falls = append(l.Falls, f)
+		width, shade := l.X(min(l.to, to+1))-x, min(4, (n*4-1)/size+1)
+		if width > 0 {
+			l.Falls = append(l.Falls, fall{Shade: shade, Path: "M" + number(x) + " " + number(y) + "h" + number(round(width)) + "V" + number(landUnits) + "h" + number(round(-width)) + "z"})
 		}
 	}
 }
@@ -274,6 +263,7 @@ func (l *landView) behind(t *timelineView) {
 	for i := len(all) - 1; i >= 0; i-- {
 		b := &all[i]
 		b.Tone = i + 1
+		b.NameX, b.NameY, b.NameLevel = l.At, share(b.DotY), b.Level
 		best, from := 0, 0
 		view := t.View - t.From + 1
 		for n := range view {
@@ -325,16 +315,12 @@ func (l *landView) number() {
 	l.Numbers = append(l.Numbers, landNumber{X: 100, Chapter: l.to, Few: true})
 }
 
-// Dark is how much of the night is in the sky.
-func (l *landView) Dark() float64 { return round((1-l.Day)*100) / 100 }
+// Fire is how high the fire behind the land burns. It never goes out.
+func (l *landView) Fire() float64 { return round((0.3+0.7*l.Day)*100) / 100 }
 
 // Haze is how clearly the ridges behind stand out, which they do by day.
 func (l *landView) Haze() float64 { return round((0.5+0.5*l.Day)*100) / 100 }
 
-// Past reports whether the number beside the flag stands past the land, because
+// Past reports whether the number beside the line stands past the land, because
 // the chapter shown is the last one on it.
 func (l *landView) Past() bool { return l.At > 98.5 }
-
-// Light reports whether the sun is so bright that what is written on it has to
-// be dark.
-func (l *landView) Light() bool { return l.Day > brightDay }

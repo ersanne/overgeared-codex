@@ -119,6 +119,9 @@ func serveStatic(w http.ResponseWriter, r *http.Request) {
 // Icon is the path of the icon of the pages.
 const Icon = "static/icon.svg"
 
+// TitleFont is the path of the font of the titles.
+const TitleFont = "static/fonts/grenze-latin.woff2"
+
 // Static returns the embedded file that is served under a path, such as Icon.
 func Static(name string) ([]byte, error) { return static.ReadFile(name) }
 
@@ -1033,6 +1036,7 @@ func parse() map[string]*template.Template {
 		"attributes": attributes,
 		// The list of a kind is cut after the first ones.
 		"listedFirst": func() int { return listedFirst },
+		"shownLines":  func() int { return shownLines },
 		// pick is what a list of choices is made of.
 		"pick":   func(is string, from []string) map[string]any { return map[string]any{"Is": is, "From": from} },
 		"byKind": listedByKind,

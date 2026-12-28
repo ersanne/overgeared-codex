@@ -400,6 +400,9 @@ func TestFirstPageIsFound(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(all[companion.TitleFont]) == 0 {
+		t.Error("the site lacks the font that its first page names")
+	}
 	if icon.Status != http.StatusOK || !bytes.Equal(icon.Body, all[companion.Icon]) || icon.Header.Get("Content-Type") != "image/svg+xml" {
 		t.Errorf("the worker answers for the icon with status %d and type %q", icon.Status, icon.Header.Get("Content-Type"))
 	}

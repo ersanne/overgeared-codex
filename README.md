@@ -181,7 +181,7 @@ page past the bookmark loads no data at all.
 
 The land that every page stands on is the timeline. Its ridges are the levels
 of the characters who appear most, as the chapters state them, from chapter 1
-to your bookmark, and the flag stands at the chapter shown. Drag along it or
+to your bookmark, and a line of light stands at the chapter shown. Drag along it or
 use the arrow keys to see the characters and the world as of an earlier
 chapter. The page you are on stays open. The bookmark never moves by itself:
 press the chapter at the top and then "I have read chapter N".
@@ -189,14 +189,16 @@ press the chapter at the top and then "I have read chapter N".
 Every page opens with the main things. The rest is below, behind a tab, a row
 of a list or a line that opens. The keys 1 to 5 open the sections.
 
-- The first page at a chapter shows the land, and below it the six most
+- The first page at a chapter shows the land with the characters you chose,
+  each in a colour of their own. Point at a name or a line to bring one
+  forward, or press "Choose others". Below it are the six most
   present characters, who else was around lately, the six main changes of
   the last eight chapters, the latest fights, and what is known of the world
   by kind.
 - **Characters** lists everybody by presence, level or how lately they were
   around, for one faction or all, and shows who is chosen beside the list. The
   arrow keys walk through it. **Follow** puts a character on the land, up to
-  five at once, and so does "Choose whose levels the land shows" under the
+  five at once, and so does "Choose whose levels the timeline shows" under the
   chapter at the top. Its view **Races** lists the races with their branches
   and who is of them.
 - **Factions** lists them with their people by what they are there, their

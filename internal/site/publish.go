@@ -273,10 +273,12 @@ func Files(ctx context.Context, source companion.Source, program Program, at Add
 			return nil, err
 		}
 	}
-	// The worker answers for the icon under this path once it is there, so the
-	// pages before and after it name the same one.
-	if files[companion.Icon], err = companion.Static(companion.Icon); err != nil {
-		return nil, err
+	// The worker answers for the icon and the font under these paths once it is
+	// there, so the pages before and after it name the same ones.
+	for _, name := range []string{companion.Icon, companion.TitleFont} {
+		if files[name], err = companion.Static(name); err != nil {
+			return nil, err
+		}
 	}
 	// A host answers with 404.html where it has no file, which is every page
 	// until the worker is there. Search engines are to keep the first page
