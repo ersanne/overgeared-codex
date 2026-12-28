@@ -89,7 +89,7 @@ func TestPagesAreThoseOfTheServer(t *testing.T) {
 	placed := &Pages{Base: base}
 
 	link := regexp.MustCompile(` href="(/\d+[^"#]*)`)
-	todo, seen := []string{"/120", "/40/entities", "/120/index.json"}, map[string]bool{}
+	todo, seen := []string{"/120", "/40/entities", "/120/index.json", "/120/numbers", "/120/numbers.json"}, map[string]bool{}
 	for len(todo) > 0 && len(seen) < 250 {
 		path := strings.ReplaceAll(todo[0], "&amp;", "&")
 		todo = todo[1:]

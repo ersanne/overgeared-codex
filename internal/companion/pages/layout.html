@@ -49,6 +49,7 @@
   <div class="further" id="further" popover>
     <a href="/{{.Upto}}/entities"{{if eq .Section "entities"}} aria-current="page"{{end}}>Index</a>
     <a href="/{{.Upto}}/chapters/{{.Upto}}"{{if eq .Section "chapters"}} aria-current="page"{{end}}>Chapters</a>
+    <a href="/{{.Upto}}/numbers"{{if eq .Section "numbers"}} aria-current="page"{{end}}>Numbers</a>
     {{if .Editable}}<a href="/{{.Upto}}/flagged"{{if eq .Section "flagged"}} aria-current="page"{{end}}>Flagged</a>
     <a href="/{{.Upto}}/corrections"{{if eq .Section "corrections"}} aria-current="page"{{end}}>Corrections</a>{{end}}
   </div>

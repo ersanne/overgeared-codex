@@ -1,0 +1,122 @@
+/* The page of numbers: the counts on the wall before the ties of all names,
+   which mesh.js draws as sparks, and the rest in windows below. */
+
+.spark-character { --spark: #ff8438; }
+.spark-faction { --spark: #86c8ff; }
+.spark-place { --spark: #7fe0b0; }
+.spark-monster { --spark: #ff7d8a; }
+.spark-power { --spark: #c79bff; }
+.spark-item { --spark: #ffd84f; }
+.spark-other { --spark: #b5a99d; }
+
+/* The drawing is as wide as the window, with the bar that scrolls it. */
+html:has(.lit-up) { overflow-x: clip; }
+.count-screen { position: relative; margin-bottom: var(--s-6); }
+.counts { position: relative; z-index: 1; width: fit-content; max-width: 100%; }
+.great { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-7); margin-top: var(--s-5); }
+.great li { color: var(--muted); font: 500 var(--t-18)/1.3 var(--font-data); }
+.great a { text-decoration: none; }
+.great a:hover { text-decoration: underline; }
+.great b { display: block; width: fit-content; font: 600 clamp(3rem, 5.4vw, 5rem)/.95 var(--font-display); color: transparent; background: linear-gradient(#fff3df 35%, #ffb163 88%); -webkit-background-clip: text; background-clip: text; }
+
+/* With the drawing the screen is as high as the window, and the numbers stand in
+   a column at its left. */
+.lit-up { min-height: max(34rem, calc(100svh - 5.25rem - var(--foot) - var(--rise))); }
+.lit-up .counts { pointer-events: none; }
+.lit-up .counts a { pointer-events: auto; }
+.lit-up .great { flex-direction: column; }
+.mesh { position: absolute; top: -5.25rem; bottom: calc(-1 * var(--s-6)); left: 50%; width: 100vw; transform: translateX(-50%); overflow: clip; }
+.mesh canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mesh-light { mask-image: linear-gradient(transparent, #000 7rem calc(100% - 7rem), transparent); }
+.mesh-names { cursor: grab; touch-action: pan-y; }
+.mesh-names:active { cursor: grabbing; }
+.mesh-names.on-one { cursor: pointer; }
+.mesh-names:focus-visible { outline-offset: -4px; }
+.settling .mesh-light, .settling .mesh-names { opacity: 0; }
+.mesh-says { position: absolute; right: var(--gutter); top: 5.75rem; margin: 0; color: var(--muted); font: 600 1.75rem/1.1 var(--font-display); pointer-events: none; }
+.mesh-tools { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 5.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-5); pointer-events: none; }
+.mesh-tools .chips { margin: 0; }
+.mesh-tools button { pointer-events: auto; background: rgb(12 9 8 / .72); }
+.mesh-tools button:hover { color: var(--parchment); border-color: var(--gold); }
+.sparks button { border-color: transparent; }
+.sparks button::before { content: ""; width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--spark); }
+.sparks button[aria-pressed="true"] { color: var(--parchment); border-color: transparent; background: rgb(12 9 8 / .72); }
+.sparks button[aria-pressed="true"]::before { background: var(--spark); }
+.sparks button[aria-pressed="false"] { color: var(--muted); }
+
+.mesh-card { position: absolute; right: var(--gutter); top: 5.75rem; width: 19rem; padding: 0 var(--s-2); }
+.mesh-card h2 { margin: 0; overflow-wrap: anywhere; }
+.mesh-card h2 a { text-decoration: none; }
+.mesh-card ul { margin: var(--s-3) 0; }
+.mesh-card li { border-bottom: 1px solid var(--hair-faint); }
+.mesh-card li button { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: var(--s-3); width: 100%; min-height: 2.25rem; padding: 0 var(--s-1); border: 0; font: 500 var(--t-15)/1.3 var(--font-data); color: var(--parchment); text-align: left; }
+.mesh-card li button::before { content: ""; width: 7px; height: 7px; transform: rotate(45deg); background: var(--spark); }
+.mesh-card li button:hover { background: rgb(155 214 255 / .12); }
+.mesh-card small { font-size: var(--t-14); color: var(--muted); }
+.mesh-card .ways { display: flex; gap: var(--s-3); margin: 0; }
+
+.number-windows { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); }
+.number-windows .paper + .paper { margin-top: 0; }
+.number-windows .wide { grid-column: 1 / -1; }
+
+/* Columns of hot metal, as the land */
+.paces { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+.pace figcaption { margin-bottom: var(--s-2); font-size: var(--t-15); }
+.pace figcaption b { font-weight: 600; }
+.columns { display: block; width: 100%; height: 12rem; border-bottom: 1px solid var(--hair); }
+.low .columns { height: 6rem; }
+.columns .touch { fill: var(--line); fill-opacity: 0; }
+.columns a:hover .touch { fill-opacity: .14; }
+.h0 { fill: #93280f; } .h1 { fill: #b8350f; } .h2 { fill: #d8430f; } .h3 { fill: #ff7f2a; } .h4 { fill: #ffbe62; } .h5 { fill: #fff0d0; }
+
+/* Counts beside bars */
+.tallies li { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 4rem; align-items: center; column-gap: var(--s-4); min-height: 2.25rem; }
+.tallies.named li { grid-template-columns: 14rem minmax(0, 1fr) 3.5rem; min-height: 2.5rem; }
+.tallies li > a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; text-decoration: none; }
+.tallies li > a:hover { text-decoration: underline; }
+.tallies.kinds li { min-height: 2.875rem; }
+.tallies svg { width: 100%; height: .625rem; background: rgb(155 214 255 / .07); }
+.tallies rect { fill: var(--spark, var(--gold)); }
+.tallies b { text-align: right; font-weight: 600; }
+.named li > a { font: 600 var(--t-18)/1.25 var(--font-data); }
+.number-windows h3 { margin: var(--s-5) 0 var(--s-2); }
+.sources { display: block; width: 100%; height: .75rem; }
+.sources rect { stroke: #0a1727; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.by-narration { --by: var(--gold); } .by-speech { --by: var(--tag-speech); } .by-system { --by: var(--tag-system); }
+.sources rect { fill: var(--by); }
+.source-keys { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); font-size: var(--t-15); color: var(--muted); }
+.source-keys b { color: var(--parchment); font-weight: 600; }
+.source-keys span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--s-2); transform: rotate(45deg); background: var(--by); }
+
+.extremes li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) 0; border-bottom: 1px solid var(--hair-faint); }
+.extremes li:first-child { padding-top: 0; }
+.extremes li:last-child { border-bottom: 0; }
+.extremes p { margin: 0; }
+.extreme-of > .soft { display: block; font-size: var(--t-14); }
+.extreme-of strong { font: 600 var(--t-18)/1.3 var(--font-data); }
+.extreme-of strong a { text-decoration: none; }
+.extreme-of strong a:hover { text-decoration: underline; }
+.extreme-count { flex: none; text-align: right; }
+.extreme-count b { display: block; font: 600 2.25rem/1 var(--font-display); }
+.extreme-count .soft { font-size: var(--t-14); }
+
+@media (max-width: 68rem) { .number-windows { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .lit-up { min-height: 0; }
+  .great, .lit-up .great { flex-flow: row wrap; gap: var(--s-3) var(--s-5); margin-top: var(--s-3); }
+  .great li { flex: 1 1 8rem; font-size: var(--t-15); }
+  .great b { font-size: 2.75rem; }
+  .mesh { position: relative; top: 0; bottom: 0; height: 74svh; margin-top: var(--s-3); }
+  .mesh-light { mask-image: linear-gradient(transparent, #000 3rem calc(100% - 3rem), transparent); }
+  .mesh-says { top: var(--s-2); }
+  .mesh-tools { bottom: 0; }
+  .mesh-tools .chips { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+  .mesh-tools button { flex: none; }
+  .mesh-card { top: auto; bottom: 6.5rem; left: var(--gutter); width: auto; background: var(--cold); }
+  .mesh-card li:nth-child(n+4) { display: none; }
+}
+@media (max-width: 47.5rem) {
+  .columns { height: 9rem; }
+  .tallies li { grid-template-columns: 8.5rem minmax(0, 1fr) 3.25rem; column-gap: var(--s-3); }
+  .tallies.named li { grid-template-columns: 9.5rem minmax(0, 1fr) 2.75rem; }
+}

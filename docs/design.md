@@ -372,6 +372,12 @@ rest, and a few choices keep them honest:
   only if the next one agrees. Materials and consumables are left out, because
   many can have them at once.
 
+The page of numbers counts what the chapters up to the view hold. A tie there
+is a pair of entities that a statement links, whatever it says about them and
+however often, so a tie that has ended counts too. What is in doubt or did not
+happen links nothing. Its counts differ on the static site, whose files leave
+out the events that are only a sentence.
+
 Whom the timeline follows is kept in a cookie like the bookmark, and without a
 choice it follows the five who appear most. Five lines are the most that can
 be told apart.

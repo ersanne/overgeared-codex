@@ -177,6 +177,7 @@ The row at the top (`.top`) holds the brand, the chapter with its controls, and 
 - **Boards** (`.board`: characters, factions, armory): what narrows the list, the list, and what its chosen row names. The row is in the address (`?of=`), so the page is whole without scripts, and with them the pane changes in place. On a desktop the board fills the window and its parts scroll, each with a fade at its lower end. Below `68rem` the filters are rows above it, and on a phone what a row names opens over the list.
 - **Views of a board**: the races beside the list of characters, the realm beside the list of factions, and the rise of arms beside the items. They are parts in the head of the page, with addresses of their own.
 - **Chronicle, chapter, index, comparison, follow, flagged, corrections and the forms**: a head and one window.
+- **Numbers** (`/numbers`): large counts on the wall before the sparks, and windows with bars below. Its link stands beside the index and the chapters in the menu.
 - **Gates** (`.gate-window`): one centred window with one question.
 
 Breakpoints: `75rem` (keys of the menu go), `68rem` (boards, home and the numbers on the land), `62rem` (columns fold, tables become rows, the menu becomes icons with "More" for the rest), `47.5rem` (phone: one column, the land ends at the edge of the screen). Events use a container query.
@@ -206,6 +207,8 @@ Breakpoints: `75rem` (keys of the menu go), `68rem` (boards, home and the number
 - **Sort and race**: in words beside the kind icon in the head of a page, a race with the chapter that states it and a link to its page. A branch of a race stands indented below it, and so does a part of a faction (`.row.branch`).
 - **Realm** (`.realm`): the great factions with their people around them. It stands on the wall without a window and fills the screen down to the timeline, so that all of it is seen at once. Each faction lies on ground of the colour of its crest (`.ground`), and what explains the map stands in the head of the page. `realm.go` places them and `realm.js` moves them by the same rules.
 - **Rise of arms** (`.arms-chart`): attack power where a chapter first states it. The line follows the strongest so far.
+- **Sparks** (`.mesh`): every tie between two names, in space, on the page of numbers. Light adds up, so where much is tied together it is hottest. Each group of kinds has a colour (`--spark`), and its switch names it. `mesh.js` draws it and `mesh-layout.js` finds the places beside the page. Whoever is pointed at stands out with their ties, and a press opens a window about them. The lists below say the most of it without a script.
+- **Pace** (`.columns`): a mean for each stretch of chapters as columns of hot metal, whose colour is their height.
 - **Ties** (`.web`): somebody in the middle and at most 14 others around them, each with its label in words. A phone shows the list instead.
 - **Bout** (`.bout`): "A beats B", the winner in gold and the loser muted.
 - **Choice of characters** (`.whom`): whose levels the timeline shows, as a page (`/follow`) and as a panel.
@@ -213,7 +216,7 @@ Breakpoints: `75rem` (keys of the menu go), `68rem` (boards, home and the number
 - **Icon** (`static/icon.svg`): four steps of hot metal on the ground. It is the icon of every page.
 - **Card** (`internal/site/card.html`, drawn once into `web/card.png`): the name and one sentence above an invented bar, 1200 by 630, for previews of links to the public site. It shows nothing from the novel.
 
-Charts are SVG computed in Go and styled by class and presentation attributes.
+Charts are SVG computed in Go and styled by class and presentation attributes. The sparks are the exception: thousands of them need WebGL.
 
 ## Motion
 
@@ -221,7 +224,8 @@ All of it sits under `prefers-reduced-motion: no-preference`.
 
 - From page to page the land grows or sinks in 520ms, a pressed name glides into the head of its page in 420ms (`glide.js`), the menu holds still and the rest cross-fades.
 - Along the land the line of light, the fire and the numbers follow the pointer directly. Numbers step from one stated level to the next.
-- Embers rise slowly from the fire of the home page and of a person. Without motion they hang still. Nothing else moves by itself.
+- Embers rise slowly from the fire of the home page and of a person. Without motion they hang still.
+- The sparks turn slowly while they are in view, until "Hold still" is pressed. Without motion they appear in their places and stand still. Nothing else moves by itself.
 - Folds open in 280ms, controls ease their colours in 150ms.
 
 ## Accessibility

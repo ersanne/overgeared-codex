@@ -684,6 +684,10 @@ body:is(.at-home, .at-person, .at-thing) main > .notice.after { margin: var(--s-
   @starting-style { .whom-panel:popover-open { transform: translateX(2rem); } }
 }
 
+/* The pages to correct add two more to the menu. */
+@media (max-width: 84rem) {
+  .menu:has(.further a:nth-child(5)), .menu:has(.further a:nth-child(5)) .further:not(:popover-open) { gap: .5rem; }
+}
 @media (max-width: 75rem) {
   :root { --gutter: 1.5rem; }
   main { overflow-x: clip; }

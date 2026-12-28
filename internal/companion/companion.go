@@ -83,6 +83,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /{upto}/follow", s.page("follow.html", s.whom))
 	mux.HandleFunc("GET /{upto}/flagged", s.page("flagged.html", s.flagged))
 	mux.HandleFunc("GET /{upto}/index.json", s.index)
+	mux.HandleFunc("GET /{upto}/numbers", s.page("numbers.html", s.numbers))
+	mux.HandleFunc("GET /{upto}/numbers.json", s.mesh)
 	if s.Editor != nil {
 		s.editRoutes(mux)
 	}
@@ -373,6 +375,7 @@ type view struct {
 	Armory     *armoryView
 	Chronicle  *chronicleView
 	Whom       *whomView
+	Numbers    *numbersView
 
 	// Follow are whom the reader chose to follow on the timeline.
 	Follow []int64
@@ -1046,7 +1049,7 @@ func parse() map[string]*template.Template {
 	layout := template.Must(template.New("layout.html").Funcs(funcs).ParseFS(pages, "pages/layout.html", "pages/emblems.html"))
 	all := map[string]*template.Template{}
 	for _, name := range []string{"start.html", "past.html", "home.html", "compare.html", "entities.html", "entity.html", "chapter.html", "flagged.html", "unknown.html",
-		"characters.html", "races.html", "factions.html", "armory.html", "chronicle.html", "follow.html",
+		"characters.html", "races.html", "factions.html", "armory.html", "chronicle.html", "follow.html", "numbers.html",
 		"edit-event.html", "edit-entity.html", "edit-names.html", "edit-narrator.html", "corrections.html"} {
 		all[name] = template.Must(template.Must(layout.Clone()).ParseFS(pages, "pages/"+name))
 	}

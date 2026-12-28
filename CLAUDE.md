@@ -75,7 +75,8 @@ mise run verdicts -- FILE                        # record a model's verdicts in 
   page shows first and what it folds, `head.go` the head of it, `crest.go` and
   `emblem.go` choose the drawings of factions and items (`pages/emblems.html`), `ties.go` the
   drawing on it, `fate.go` whether somebody is dead, `follow.go` whom the
-  timeline follows. `static/keys.js` holds the keys and shows beside a list
+  timeline follows, `numbers.go` the page of counts with the ties that
+  `static/mesh.js` draws as sparks. `static/keys.js` holds the keys and shows beside a list
   what its rows name.
 - `internal/site`: the companion as a static site. `wasm` is the program for the
   browser, `web` the service worker and the page that installs it, which is

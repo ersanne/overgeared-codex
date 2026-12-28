@@ -1,0 +1,65 @@
+{{define "title"}}In numbers, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "numbers.css"}}"><script src="{{asset "mesh.js"}}" defer></script>{{end}}
+{{define "main"}}{{$v := .}}{{with .Numbers}}
+<div class="count-screen" data-mesh="/{{$v.Upto}}/numbers.json" data-upto="{{$v.Upto}}">
+  <header class="counts" data-counts>
+    <h1>The codex in numbers</h1>
+    <ul class="great">
+      <li><a href="/{{$v.Upto}}/entities"><b>{{thousands .Names}}</b> things and people</a></li>
+      <li><b>{{thousands .Ties}}</b> ties between them</li>
+      <li><b>{{thousands .Statements}}</b> statements</li>
+      <li><a href="/{{$v.Upto}}/chronicle?show=fights"><b>{{thousands .Fights}}</b> {{if eq .Fights 1}}fight{{else}}fights{{end}}</a></li>
+    </ul>
+  </header>
+  {{if .Ties}}<section class="mesh" data-stage hidden aria-label="The ties between all names">
+    <canvas class="mesh-light" data-light aria-hidden="true"></canvas>
+    <canvas class="mesh-names" data-names tabindex="0" role="img" aria-label="Every name as a spark, with a line between any two that a statement links. The arrow keys turn it, plus and minus zoom. The names with the most ties are in a list below."></canvas>
+    <p class="mesh-says" data-says role="status">Lighting the sparks…</p>
+    <div class="mesh-tools">
+      <div class="chips sparks" role="group" aria-label="What is shown">{{range $i, $s := .Sparks}}<button type="button" class="spark-{{$s.Class}}" data-spark="{{$i}}" aria-pressed="true">{{$s.Label}}</button>{{end}}</div>
+      <div class="chips ways-in"><button type="button" data-grow>Watch it grow</button><button type="button" data-still>Hold still</button><button type="button" data-zoom="0.8">Closer</button><button type="button" data-zoom="1.25">Farther</button></div>
+    </div>
+    <aside class="hud mesh-card" data-card hidden aria-live="polite"></aside>
+  </section>{{end}}
+</div>
+<div class="number-windows">
+  <section class="hud paper wide">
+    <h2>How much the chapters say</h2>
+    <div class="paces">
+      {{template "pace" (on $v .Said)}}
+      {{template "pace-new" (on $v .Named)}}
+    </div>
+  </section>
+  <section class="hud paper">
+    <h2>What there is</h2>
+    <ul class="tallies kinds">{{range .Kinds}}<li class="spark-{{if or (eq .Kind "skill") (eq .Kind "class") (eq .Kind "title")}}power{{else if eq .Kind "quest"}}other{{else}}{{.Kind}}{{end}}"><a href="{{.Address}}">{{if eq .Kind "character"}}Characters{{else if eq .Kind "other"}}Other{{else}}{{template "kinds" .Kind}}{{end}}</a>{{template "tally-bar" .}}</li>{{end}}</ul>
+  </section>
+  <section class="hud paper">
+    <h2>What is said</h2>
+    <ul class="tallies">{{range .Types}}<li><span>{{.Text}}</span>{{template "tally-bar" .}}</li>{{end}}</ul>
+    {{if .Sources}}<h3>Who says it</h3>
+    <svg class="sources" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">{{range .Sources}}<rect class="by-{{.Kind}}" x="{{.Start}}" y="0" width="{{.Share}}" height="10"/>{{end}}</svg>
+    <p class="source-keys">{{range .Sources}}<span class="by-{{.Kind}}">{{.Text}} <b>{{thousands .Count}}</b></span> {{end}}</p>{{end}}
+  </section>
+  <section class="hud paper">
+    <h2>Tied to the most others</h2>
+    {{if .Most}}<ol class="tallies named">{{range .Most}}<li class="spark-{{if or (eq .Kind "skill") (eq .Kind "class") (eq .Kind "title")}}power{{else if eq .Kind "quest"}}other{{else}}{{.Kind}}{{end}}"><a href="/{{$v.Upto}}/entities/{{.ID}}">{{.Text}}</a>{{template "tally-bar" .}}</li>{{end}}</ol>
+    {{else}}<p class="quiet">Nothing is tied to anything yet.</p>{{end}}
+  </section>
+  <section class="hud paper">
+    <h2>The most of everything</h2>
+    <ul class="extremes">{{range .Records}}<li>
+      <p class="extreme-of"><span class="soft">{{.Label}}</span> {{if .Of}}<strong>{{range $i, $r := .Of}}{{if $i}} and {{end}}{{template "ref" (on $v $r)}}{{end}}</strong>{{if .From}} <span class="soft">{{template "ch" (on $v .From)}} to {{template "ch" (on $v .To)}}</span>{{end}}{{else}}<strong><a href="/{{$v.Upto}}/chapters/{{.From}}">Chapter {{.From}}</a></strong>{{end}}</p>
+      <p class="extreme-count"><b>{{thousands .Count}}</b> <span class="soft">{{.Unit}}</span></p>
+    </li>{{end}}</ul>
+  </section>
+</div>
+{{end}}{{end}}
+
+{{define "tally-bar"}}<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="{{.Share}}" height="10"/></svg><b>{{thousands .Count}}</b>{{end}}
+
+{{define "pace"}}<figure class="pace"><figcaption><b>Statements</b> <span class="soft">{{template "pace-unit" .Item}}</span></figcaption>{{template "pace-columns" .}}</figure>{{end}}
+{{define "pace-new"}}<figure class="pace low"><figcaption><b>New names</b> <span class="soft">{{template "pace-unit" .Item}}</span></figcaption>{{template "pace-columns" .}}</figure>{{end}}
+{{define "pace-unit"}}a chapter{{if gt .Size 1}}, over {{.Size}} chapters each{{end}}, at most {{.Most}}{{end}}
+{{define "pace-columns"}}{{$v := .V}}{{with .Item}}<svg class="columns" viewBox="0 0 {{.Width}} 100" preserveAspectRatio="none" role="group" aria-label="By chapter">{{range .Columns}}<a href="/{{$v.Upto}}/chapters/{{.Peak}}" tabindex="-1"><title>{{if eq .From .To}}ch. {{.To}}: {{.Mean}}{{else}}ch. {{.From}}–{{.To}}: {{.Mean}} a chapter, most in ch. {{.Peak}}{{end}}</title><rect class="touch" x="{{.X}}" y="0" width="1" height="100"/><rect class="h{{.Heat}}" x="{{.X}}.1" y="{{.Top}}" width=".8" height="{{.Height}}"/></a>{{end}}</svg>
+{{template "scale" $v.Scale}}{{end}}{{end}}
