@@ -10,12 +10,15 @@
   {{if .Left}}<p class="soft">{{plural .Left "person" "people"}} of these factions with fewer chapters {{if eq .Left 1}}is{{else}}are{{end}} not on the map.</p>{{end}}
 </section>
 {{end}}{{else if .Factions}}
-<div class="board{{if not .Sorts}} duo{{end}}{{if .Opened}} opened{{end}}" data-board>
-  {{if .Sorts}}<div class="rail"><nav aria-label="Sort">{{range .Sorts}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav></div>{{end}}
+<div class="board{{if not (or .Sorts .Worlds)}} duo{{end}}{{if .Opened}} opened{{end}}" data-board>
+  {{if or .Sorts .Worlds}}<div class="rail">
+    {{if .Worlds}}<nav aria-label="World"><h2>World</h2>{{range .Worlds}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>{{end}}
+    {{if .Sorts}}<nav aria-label="Sort"><h2>Sort</h2>{{range .Sorts}}<a href="{{.Address}}"{{if .On}} aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Count}} <small>{{.Count}}</small>{{end}}</a>{{end}}</nav>{{end}}
+  </div>{{end}}
   <section class="list hud" aria-label="Factions">
     {{template "narrow" (len .Factions)}}
     <div class="rows" data-rows>
-    {{range .Factions}}<a class="row" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
+    {{range .Factions}}<a class="row{{if .Part}} branch{{end}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
       {{template "icon" "banner"}}<span class="what"><span class="name">{{.Entity.Name}}</span></span>
       <span class="gauge"><small>{{if .People}}{{plural .People "person" "people"}}{{else}}{{plural .Entity.Chapters "chapter" "chapters"}}{{end}}</small></span></a>
     {{end}}
@@ -33,7 +36,9 @@
       {{with .Stated}}<div><dt>Members stated</dt><dd>{{.}}</dd></div>{{end}}
       {{with .Highest}}<div><dt>Highest level, {{template "ref" (on $v .)}}</dt><dd>{{.Level}}</dd></div>{{end}}
     </dl>
-    {{if or .Allies .Enemies}}<dl class="facts">
+    {{if or .Whole .Parts .Allies .Enemies}}<dl class="facts">
+      {{with .Whole}}<div><dt>Part of</dt><dd>{{template "ref" (on $v .)}}</dd></div>{{end}}
+      {{if .Parts}}<div><dt>Parts</dt><dd>{{range $i, $r := .Parts}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div>{{end}}
       {{if .Allies}}<div><dt>With</dt><dd>{{range $i, $r := firstOf 8 .Allies}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div>{{end}}
       {{if .Enemies}}<div><dt>Against</dt><dd>{{range $i, $r := firstOf 8 .Enemies}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div>{{end}}
     </dl>{{end}}

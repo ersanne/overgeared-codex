@@ -138,6 +138,9 @@ func (v *view) facts(i int, e *entityView) []factView {
 		names("Titles", v.foremostTitles(e.State))
 	case e.Entity.Kind == "faction":
 		f := v.faction(i)
+		if f.Whole != nil {
+			names("Part of", []refView{*f.Whole})
+		}
 		for _, rank := range f.Ranks {
 			if rank.Leads {
 				var leads []refView
@@ -153,6 +156,7 @@ func (v *view) facts(i int, e *entityView) []factView {
 				all = append(all, factView{Name: "Highest level", Links: []refView{f.Highest.refView}, Note: formatID(int64(f.Highest.Level))})
 			}
 		}
+		names("Parts", f.Parts)
 		names("With", f.Allies)
 		names("Against", f.Enemies)
 	case e.Holders == nil:

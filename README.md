@@ -150,7 +150,13 @@ a race where a chapter states one. The sorts of this novel are part of
 ./ogcodex sort "Ember Hammer" tool
 ./ogcodex sort -race -from 41 "Maren" "half giant"      # known from chapter 41 on
 ./ogcodex sort -member -as 9th "Maren" "Night Wardens"  # belongs to a faction
+./ogcodex sort -part -from 12 "Oru's Lanterns" "Oru Church"  # a part of another faction
+./ogcodex sort -world "Lowtide Bank" earth              # outside of the game
 ```
+
+A part of a faction keeps its own page and stands below the whole in the list.
+Another word for the people of a faction, such as "followers of Oru", is not a
+part but the same faction: say so with `decide same`.
 
 `-clear` and the name take one back. A branch of a race stands after it, as in
 `"elf/wood elf"`. Names that are new in later

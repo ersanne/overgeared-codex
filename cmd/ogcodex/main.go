@@ -49,6 +49,8 @@ const usage = `usage:
   ogcodex sort [-clear] [-data DIR] [-db FILE] NAME [SORT]
   ogcodex sort -race [-from CHAPTER] [-clear] [-data DIR] [-db FILE] NAME [RACE...]
   ogcodex sort -member [-from CHAPTER] [-as LABEL] [-clear] [-data DIR] [-db FILE] NAME [FACTION]
+  ogcodex sort -part [-from CHAPTER] [-as former] [-clear] [-data DIR] [-db FILE] FACTION [WHOLE]
+  ogcodex sort -world [-clear] [-data DIR] [-db FILE] FACTION [game|earth]
   ogcodex sort -take DIR [-data DIR] [-db FILE]
   ogcodex companion [-edit] [-data DIR] [-db FILE] [-from DIR] [-addr HOST:PORT]
   ogcodex export [-out DIR] [-upto CHAPTER] [-data DIR] [-db FILE]

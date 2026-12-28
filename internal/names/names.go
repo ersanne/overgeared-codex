@@ -343,6 +343,10 @@ type Entity struct {
 	// latter in the order of the chapters.
 	Races  []Race
 	Member []Sorting
+	// Part names the faction that this one is a part of, or is nil.
+	Part *Sorting
+	// Earth is true for a faction outside of the game.
+	Earth bool
 }
 
 // Spelling is one form of an entity's name.
@@ -360,25 +364,40 @@ type Conflict struct{ Pair }
 // most mentioned first. Decisions that contradict one that weighs more are
 // left out and returned as conflicts.
 func (b *Book) Entities(upto int) ([]Entity, []Conflict) {
+	knows := func(id Name) bool { return b.names[id] != nil && b.names[id].first <= upto }
 	parent := map[Name]Name{}
 	members := map[Name][]Name{}
-	for _, id := range b.order {
-		if b.names[id].first <= upto {
+	add := func(id Name) {
+		if _, ok := parent[id]; !ok {
 			parent[id] = id
 			members[id] = []Name{id}
 		}
 	}
+	for _, id := range b.order {
+		if knows(id) {
+			add(id)
+		}
+	}
 	var joins []Decision
-	for pair, d := range b.decisions {
-		_, knowsA := parent[pair.A]
-		_, knowsB := parent[pair.B]
-		if d.Verdict == Same && d.From <= upto && knowsA && knowsB {
+	for _, d := range b.decisions {
+		if d.Verdict == Same && d.From <= upto {
+			add(d.A)
+			add(d.B)
 			joins = append(joins, d)
 		}
 	}
 	weight := map[string]int{ByPerson: 0, ByCode: 1, ByModel: 2}
+	// A name that no chapter up to upto uses still links two that they do use,
+	// and is left out of the entity. These links come last and wait for a
+	// reveal that is to come.
+	ahead := func(d Decision) int {
+		if knows(d.A) && knows(d.B) {
+			return 0
+		}
+		return 1
+	}
 	slices.SortFunc(joins, func(x, y Decision) int {
-		return cmp.Or(cmp.Compare(weight[x.By], weight[y.By]), cmp.Compare(x.From, y.From),
+		return cmp.Or(cmp.Compare(ahead(x), ahead(y)), cmp.Compare(weight[x.By], weight[y.By]), cmp.Compare(x.From, y.From),
 			compareNames(x.A, y.A), compareNames(x.B, y.B))
 	})
 	var conflicts []Conflict
@@ -387,8 +406,11 @@ func (b *Book) Entities(upto int) ([]Entity, []Conflict) {
 		if x == y {
 			continue
 		}
-		if b.apart(members[x], members[y]) {
+		if ahead(d) == 0 && b.apart(members[x], members[y]) {
 			conflicts = append(conflicts, Conflict{d.Pair})
+			continue
+		}
+		if ahead(d) == 1 && (b.apart(members[x], members[y]) || b.revealed(members[x], members[y]) > upto) {
 			continue
 		}
 		for _, id := range members[y] {
@@ -400,7 +422,10 @@ func (b *Book) Entities(upto int) ([]Entity, []Conflict) {
 
 	var entities []Entity
 	for _, group := range members {
-		entities = append(entities, b.entity(group, upto))
+		group = slices.DeleteFunc(group, func(id Name) bool { return !knows(id) })
+		if len(group) > 0 {
+			entities = append(entities, b.entity(group, upto))
+		}
 	}
 	slices.SortFunc(entities, func(x, y Entity) int {
 		return cmp.Or(cmp.Compare(y.Chapters, x.Chapters), cmp.Compare(x.First, y.First),
@@ -419,6 +444,20 @@ func (b *Book) apart(xs, ys []Name) bool {
 		}
 	}
 	return false
+}
+
+// revealed returns the last chapter from which on a name of xs was decided to
+// be one of ys.
+func (b *Book) revealed(xs, ys []Name) int {
+	last := 0
+	for _, x := range xs {
+		for _, y := range ys {
+			if d := b.decisions[NewPair(x, y)]; d.Verdict == Same {
+				last = max(last, d.From)
+			}
+		}
+	}
+	return last
 }
 
 func (b *Book) entity(group []Name, upto int) Entity {

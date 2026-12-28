@@ -13,6 +13,7 @@ var Sorts = map[string][]string{
 	"place":   {"country", "city", "region", "dungeon", "building", "realm", "other"},
 	"faction": {"guild", "country", "church", "army", "order", "family", "company", "people", "party", "other"},
 	"skill":   {"attack", "defense", "support", "healing", "control", "movement", "summoning", "crafting", "perception", "mastery", "other"},
+	"class":   {"warrior", "knight", "archer", "assassin", "magician", "priest", "summoner", "crafter", "profession", "cultivator", "rank", "other"},
 	"other":   {"people", "event", "work", "system", "technique", "thing", "other"},
 }
 
@@ -26,14 +27,29 @@ const (
 	// AsMember says that somebody belongs to a faction, which the value names. A
 	// name that is a value of this field stands for a faction.
 	AsMember = "member"
+	// AsPart says that a faction is a part of another, which the value names,
+	// such as the knights of a kingdom. It has one at a time.
+	AsPart = "part"
+	// AsWorld says in which of the Worlds a faction is.
+	AsWorld = "world"
 )
+
+// Earth is the world in which the game is played, and Game the one inside it.
+// What nothing is said about is in the game.
+const (
+	Earth = "earth"
+	Game  = "game"
+)
+
+// Worlds are the values of AsWorld.
+var Worlds = []string{Game, Earth}
 
 // former starts the label of what somebody was before.
 const former = "former"
 
 // Sorting is what somebody decided about a name beyond the entity that it
-// belongs to: its sort, a race or a faction. A name can have several races
-// and factions, and one sort.
+// belongs to: its sort, a race, a faction, the whole that it is a part of or
+// its world. A name can have several races and factions, and one sort.
 type Sorting struct {
 	Name
 	Field string `json:"field"`
@@ -139,8 +155,15 @@ func (b *Book) sort(e *Entity, upto int) {
 				races = append(races, Race{s.Value, s.Label, s.From})
 			case s.Field == AsMember:
 				e.Member = append(e.Member, s)
+			case s.Field == AsPart && (e.Part == nil || s.From >= e.Part.From):
+				e.Part = &s
+			case s.Field == AsWorld && e.Kind == "faction":
+				e.Earth = e.Earth || s.Value == Earth
 			}
 		}
+	}
+	if e.Kind != "faction" || e.Part != nil && e.Part.Former() {
+		e.Part = nil
 	}
 	slices.SortStableFunc(races, func(x, y Race) int { return cmp.Compare(x.From, y.From) })
 	slices.SortStableFunc(e.Member, func(x, y Sorting) int { return cmp.Compare(x.From, y.From) })

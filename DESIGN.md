@@ -196,7 +196,7 @@ Breakpoints: `75rem` (keys of the menu go), `68rem` (boards, home and the number
 - **Life** (`.life`): lanes over the same chapters: level, presence, fights, deaths, classes, titles, factions, items. A bar is bold up to the last chapter that states the thing, thin after it, and dashed for what only characters say.
 - **Rivals** (`.rivals`): a row for each one that the chapters measure somebody against. Steel above the line where the other is ahead, gold below it where the one of the page is, a thin line where they are level. Hollow circles are claims and move nothing, diamonds are fights.
 - **Hands** (`.hands`): a row for each holder and one gold line on the row of who has the item. A diamond gains it, a rose cross loses it, a circle only says who has it.
-- **Sort and race**: in words beside the kind icon in the head of a page, a race with the chapter that states it and a link to its page. A branch of a race stands indented below it (`.row.branch`).
+- **Sort and race**: in words beside the kind icon in the head of a page, a race with the chapter that states it and a link to its page. A branch of a race stands indented below it, and so does a part of a faction (`.row.branch`).
 - **Realm** (`.realm`): the great factions with their people around them. `realm.go` places them and `realm.js` moves them by the same rules.
 - **Rise of arms** (`.arms-chart`): attack power where a chapter first states it. The line follows the strongest so far.
 - **Ties** (`.web`): somebody in the middle and at most 14 others around them, each with its label in words. A phone shows the list instead.

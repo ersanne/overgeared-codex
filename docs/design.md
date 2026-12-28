@@ -249,6 +249,11 @@ A decision says from which chapter on it counts. Two spellings of one name
 reveal nothing and count from the start. If the story reveals that two people
 are one, the names stay apart until that chapter.
 
+Two names can be linked only by a third that a later chapter brings. The
+decisions about the third count from the start, so its links hold before that
+chapter too, and the name itself stays hidden. Such a link never overrides a
+reveal that is still to come, nor a decision that two names differ.
+
 SQLite holds the results and the decisions for the pages. `build` replaces
 the results and reads the decisions from their file.
 
@@ -275,11 +280,23 @@ decided once for each name, like the question of which names belong together,
 and stored beside those decisions in `names.json`. It can be corrected with
 `sort`, and a new extraction does not touch it.
 
-The same record holds races and the factions that no chapter states as a tie,
+The same record holds races, the wholes of factions and the factions that no chapter states as a tie,
 such as an order whose members only have its name as a title. A sort gives
 nothing away and holds from the start. A race or a membership can be a reveal,
-so it carries the chapter that states it. Classes, titles and quests have no
-sort.
+so it carries the chapter that states it.
+
+A faction can be a part of another: the knights of a kingdom, the branch of a
+guild. It keeps its own page, people and sort, and the whole names it. Its
+people are not counted for the whole, because the chapters say which of the two
+somebody belongs to. It stops being a part with a record labelled "former"
+from a later chapter. A word for the people of a faction at large, such as its
+followers, is another name of it and a decision about names.
+
+The novel tells of two worlds, the one in which the game is played and the one
+inside it, and both have countries, companies and armies. Which of the two a
+faction is in is therefore stored beside its sort and does not multiply the
+sorts. A faction about which nothing is said is in the game. Titles and quests
+have no sort.
 
 The sorts go into `site-data` with the export, because the site needs them.
 `export` therefore refuses to write over a directory that has sorts from a

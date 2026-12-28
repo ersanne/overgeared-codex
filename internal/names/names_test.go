@@ -2,6 +2,7 @@ package names
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -112,6 +113,41 @@ func TestARevealCountsFromItsChapter(t *testing.T) {
 	entities, _ := b.Entities(8)
 	if e := find(t, entities, "Maren"); e.Last != 5 || len(e.Spellings) != 1 {
 		t.Errorf("chapter 8 shows something later: %+v", e)
+	}
+}
+
+func TestALaterNameLinksEarlierOnes(t *testing.T) {
+	mentions := []Mention{
+		{ID: 1, Name: "Tide Sect", Kind: "faction", Named: true, Chapter: 1},
+		{ID: 2, Name: "Sect of Tides", Kind: "faction", Named: true, Chapter: 2},
+		{ID: 3, Name: "Tidal Sect", Kind: "faction", Named: true, Chapter: 9},
+	}
+	tide, tides, tidal := Of("Tide Sect", "faction"), Of("Sect of Tides", "faction"), Of("Tidal Sect", "faction")
+	same := func(a, b Name, from int) Decision {
+		return Decision{Pair: NewPair(a, b), Verdict: Same, From: from, By: ByModel}
+	}
+	links := []Decision{same(tide, tidal, 0), same(tides, tidal, 0)}
+	for name, tt := range map[string]struct {
+		decisions []Decision
+		want      int
+	}{
+		"the later name links both":   {links, 1},
+		"a reveal is still to come":   {append(slices.Clone(links), same(tide, tides, 6)), 2},
+		"they were decided to differ": {append(slices.Clone(links), Decision{Pair: NewPair(tide, tides), Verdict: Different, By: ByModel}), 2},
+		"one link counts later":       {[]Decision{same(tide, tidal, 0), same(tides, tidal, 9)}, 2},
+	} {
+		// What chapter 2 shows does not depend on whether chapter 9 was read.
+		for _, read := range [][]Mention{mentions[:2], mentions} {
+			entities, conflicts := NewBook(read, tt.decisions, nil).Entities(2)
+			if len(entities) != tt.want || len(conflicts) != 0 {
+				t.Errorf("%s: got %d entities and %d conflicts, want %d and none", name, len(entities), len(conflicts), tt.want)
+			}
+			for _, e := range entities {
+				if slices.Contains(e.Names, tidal) {
+					t.Errorf("%s: the entity holds a name of a later chapter", name)
+				}
+			}
+		}
 	}
 }
 

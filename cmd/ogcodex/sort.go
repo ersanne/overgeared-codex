@@ -17,16 +17,18 @@ import (
 // raceLabels are the words that can stand before a race.
 var raceLabels = []string{"half", "former"}
 
-// runSort stores what sort of thing a name is, of which race somebody is, or
-// to which faction they belong.
+// runSort stores what sort of thing a name is, of which race somebody is, to
+// which faction they belong, of which faction another is a part, or in which world it is.
 func runSort(ctx context.Context, args []string) error {
 	flags := flag.NewFlagSet("sort", flag.ExitOnError)
 	data := flags.String("data", "data", "directory that holds the database")
 	db := flags.String("db", "", "database to use (default DATA/codex.db)")
 	race := flags.Bool("race", false, `say of which race somebody is, as in "half demon" or "elf/wood elf"`)
 	member := flags.Bool("member", false, "say to which faction somebody belongs")
-	from := flags.Int("from", 0, "with -race or -member: chapter that states it (default: known from the start)")
-	as := flags.String("as", "", `with -member: what somebody is there, as in 9th or "former 9th"`)
+	part := flags.Bool("part", false, "say of which faction another one is a part, as knights are of a kingdom")
+	world := flags.Bool("world", false, "say whether a faction is in the game or on earth")
+	from := flags.Int("from", 0, "with -race, -member or -part: chapter that states it (default: known from the start)")
+	as := flags.String("as", "", `with -member: what somebody is there, as in 9th or "former 9th"; with -part: former, if it is a part no more`)
 	unset := flags.Bool("clear", false, "take back what was stored")
 	take := flags.String("take", "", "take over the sorts, races and factions from a directory of the export command, except where you said something else")
 	flags.Parse(args)
@@ -44,13 +46,18 @@ func runSort(ctx context.Context, args []string) error {
 	}
 
 	field := names.AsSort
-	switch {
-	case *race && *member:
-		return errors.New("sort: give -race or -member, not both")
-	case *race:
-		field = names.AsRace
-	case *member:
-		field = names.AsMember
+	given := 0
+	for _, f := range []struct {
+		on    bool
+		field string
+	}{{*race, names.AsRace}, {*member, names.AsMember}, {*part, names.AsPart}, {*world, names.AsWorld}} {
+		if f.on {
+			field = f.field
+			given++
+		}
+	}
+	if given > 1 {
+		return errors.New("sort: give one of -race, -member, -part and -world")
 	}
 	values := flags.Args()
 	if len(values) == 0 || *unset != (len(values) == 1) || field != names.AsRace && len(values) > 2 {
@@ -87,6 +94,26 @@ func runSort(ctx context.Context, args []string) error {
 			}
 		case names.AsMember:
 			o.From, o.Label = *from, *as
+		case names.AsPart:
+			part, err := findFaction(book, values[0])
+			if err != nil {
+				return fmt.Errorf("sort: %w", err)
+			}
+			whole, err := findFaction(book, value)
+			if err != nil {
+				return fmt.Errorf("sort: %w", err)
+			}
+			if slices.Equal(part.Names, whole.Names) {
+				return fmt.Errorf("sort: %s and %s are one faction", values[0], value)
+			}
+			o.From, o.Label, o.Value = *from, *as, whole.Name
+		case names.AsWorld:
+			if _, err := findFaction(book, values[0]); err != nil {
+				return fmt.Errorf("sort: %w", err)
+			}
+			if !slices.Contains(names.Worlds, value) {
+				return fmt.Errorf("sort: no world %q, only %s", value, strings.Join(names.Worlds, ", "))
+			}
 		}
 		sortings = append(sortings, o)
 	}
@@ -95,6 +122,18 @@ func runSort(ctx context.Context, args []string) error {
 	}
 	fmt.Printf("stored: %s, %s %s\n", book.Spelling(id), field, strings.Join(values[1:], ", "))
 	return nil
+}
+
+// findFaction returns the faction that a person means by text.
+func findFaction(book *names.Book, text string) (names.Entity, error) {
+	found := book.Find(text)
+	entities, _ := book.Entities(store.AllChapters)
+	for _, e := range entities {
+		if e.Kind == "faction" && slices.ContainsFunc(e.Names, func(id names.Name) bool { return slices.Contains(found, id) }) {
+			return e, nil
+		}
+	}
+	return names.Entity{}, fmt.Errorf("no chapter lists a faction %q", text)
 }
 
 // takeSortings stores what a directory of the export command holds.

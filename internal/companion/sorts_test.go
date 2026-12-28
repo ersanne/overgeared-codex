@@ -80,6 +80,74 @@ func TestDecidedFactions(t *testing.T) {
 	inOrder(t, after(t, get(t, web+"/3/factions", 200), "data-pane"), "Tide Lords", "Osric", "1st", "Pell", "2nd")
 }
 
+func TestPartsOfFactions(t *testing.T) {
+	s, err := store.Create(t.Context(), filepath.Join(t.TempDir(), "codex.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	if err := s.Build(t.Context(), store.Origin{}, []novel.Extraction{
+		{Chapter: 1, Entities: []novel.CheckedEntity{entity("Oru's Lanterns", "faction"), entity("Tide Court", "faction"), entity("Oru Church", "faction")}},
+		{Chapter: 2, Entities: []novel.CheckedEntity{entity("Oru's Lanterns", "faction")}},
+		{Chapter: 3, Entities: []novel.CheckedEntity{entity("Oru's Lanterns", "faction")}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	part := func(name, whole, label string, from int) names.Sorting {
+		return names.Sorting{Name: names.Of(name, "faction"), Field: names.AsPart, Value: whole, Label: label, From: from}
+	}
+	// The second one closes a circle and is left out.
+	if err := s.SetSortings(t.Context(), []names.Sorting{part("Oru's Lanterns", "Oru Church", "", 2), part("Oru Church", "Oru's Lanterns", "", 2),
+		part("Oru's Lanterns", "Oru Church", "former", 3), part("Oru Church", "Oru's Lanterns", "former", 3)}); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer((&Server{Source: s}).Handler())
+	t.Cleanup(server.Close)
+	web := server.URL
+	for _, chapter := range []string{"1", "3"} {
+		lacks(t, get(t, web+"/"+chapter+"/factions", 200), "row branch", "Part of")
+	}
+	page := get(t, web+"/2/factions", 200)
+	if n := strings.Count(page, "row branch"); n != 1 {
+		t.Errorf("%d factions stand below another, want 1", n)
+	}
+	for _, name := range []string{"Oru's Lanterns", "Tide Court", "Oru Church"} {
+		get(t, web+find(t, web, "2", name), 200)
+	}
+}
+
+func TestWorldsOfFactions(t *testing.T) {
+	s, err := store.Create(t.Context(), filepath.Join(t.TempDir(), "codex.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	if err := s.Build(t.Context(), store.Origin{}, []novel.Extraction{
+		{Chapter: 1, Entities: []novel.CheckedEntity{entity("Vantry", "faction")}},
+		{Chapter: 2, Entities: []novel.CheckedEntity{entity("Lowtide Bank", "faction"), entity("Ash Guard", "class")}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetSortings(t.Context(), []names.Sorting{
+		{Name: names.Of("Vantry", "faction"), Field: names.AsSort, Value: "country"},
+		{Name: names.Of("Lowtide Bank", "faction"), Field: names.AsSort, Value: "company"},
+		{Name: names.Of("Lowtide Bank", "faction"), Field: names.AsWorld, Value: names.Earth},
+		{Name: names.Of("Ash Guard", "class"), Field: names.AsSort, Value: "knight"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer((&Server{Source: s}).Handler())
+	t.Cleanup(server.Close)
+	web := server.URL
+	lacks(t, get(t, web+"/1/factions", 200), "on Earth")
+	contains(t, get(t, web+"/2/factions", 200), "Vantry", "Lowtide Bank", "on Earth")
+	earth := get(t, web+"/2/factions?world=earth", 200)
+	contains(t, earth, "Lowtide Bank", "company on Earth")
+	lacks(t, earth, "Vantry")
+	lacks(t, get(t, web+"/2/factions?world=game", 200), "Lowtide Bank")
+	contains(t, get(t, web+find(t, web, "2", "Ash Guard"), 200), "knight class")
+}
+
 func TestSortsFilter(t *testing.T) {
 	web := sorted(t)
 	page := get(t, web+"/2/armory?show=list&sort=weapon", 200)

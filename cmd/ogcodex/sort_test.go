@@ -12,7 +12,7 @@ func TestSort(t *testing.T) {
 	db := buildBook(t, map[int][]string{1: {"Maren"}, 2: {"Pale Nova"}})
 	run := func(args ...string) error { return runSort(t.Context(), append([]string{"-db", db}, args...)) }
 	for _, args := range [][]string{{"Maren"}, {"Maren", "weapon"}, {"Nobody", "weapon"}, {"-clear", "-race", "Maren", "elf"},
-		{"-race", "-member", "Maren", "elf"}, {"-member", "Maren", "One", "Two"}, {"-take", t.TempDir()}} {
+		{"-race", "-member", "Maren", "elf"}, {"-member", "Maren", "One", "Two"}, {"-take", t.TempDir()}, {"-part", "Maren", "Pale Nova"}, {"-part", "-race", "Maren", "elf"}, {"-world", "Maren", "earth"}} {
 		if err := run(args...); err == nil {
 			t.Errorf("%v: got no error", args)
 		}

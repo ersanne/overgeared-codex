@@ -12,17 +12,31 @@ import (
 
 // called says in words what sort of thing an entity is.
 func called(e names.Entity) string {
+	word := e.Sort
 	switch {
 	case e.Sort == "" || e.Sort == "other":
-		return e.Kind
-	case e.Kind == "skill":
-		return e.Sort + " skill"
+		word = e.Kind
+	case e.Kind == "class" && e.Sort == "rank":
+		word = "rank of classes"
+	case e.Kind == "skill" || e.Kind == "class":
+		word += " " + e.Kind
 	}
-	return e.Sort
+	if e.Earth {
+		word += " on Earth"
+	}
+	return word
 }
 
-// belong makes the factions that were decided for somebody into events that
-// state them, for both sides. They have no number, because no event of a
+// worldOf returns the world of an entity as the filter names it.
+func worldOf(e names.Entity) string {
+	if e.Earth {
+		return names.Earth
+	}
+	return names.Game
+}
+
+// belong finds the parts of each faction, and makes the factions that were
+// decided for somebody into events that state them, for both sides. These have no number, because no event of a
 // chapter stands behind them.
 func (k *known) belong() {
 	factions := map[string]int{}
@@ -35,6 +49,18 @@ func (k *known) belong() {
 				factions[id.Key] = i
 			}
 		}
+	}
+	k.whole, k.parts = map[int]int{}, map[int][]int{}
+	for i, e := range k.entities {
+		if e.Part == nil {
+			continue
+		}
+		to, ok := factions[names.Of(e.Part.Value, "faction").Key]
+		if !ok || slices.Contains(k.wholes(to), i) || to == i {
+			continue
+		}
+		k.whole[i] = to
+		k.parts[to] = append(k.parts[to], i)
 	}
 	k.decided, k.ranks = map[int][]codex.Event{}, map[[2]int]string{}
 	for i, e := range k.entities {
@@ -56,6 +82,15 @@ func (k *known) belong() {
 			k.decided[to] = append(k.decided[to], event)
 		}
 	}
+}
+
+// wholes returns what a faction is a part of, the nearest first.
+func (k *known) wholes(i int) []int {
+	var all []int
+	for to, ok := k.whole[i]; ok; to, ok = k.whole[to] {
+		all = append(all, to)
+	}
+	return all
 }
 
 // statedOf returns the events that name the entity, with the factions that
@@ -109,7 +144,7 @@ func (k *known) shared(i, j int) int {
 // known.
 func (k *known) alike(i, j int) bool {
 	x, y := k.entities[i], k.entities[j]
-	return i != j && x.Kind == y.Kind && (being(x.Kind) || x.Sort == y.Sort) && !isNarrator(y)
+	return i != j && x.Kind == y.Kind && (being(x.Kind) || x.Sort == y.Sort && x.Earth == y.Earth) && !isNarrator(y)
 }
 
 // comparable reports whether there is something to set against the entity.

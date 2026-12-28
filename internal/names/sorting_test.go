@@ -73,6 +73,49 @@ func TestSortingsOfAnEntity(t *testing.T) {
 	}
 }
 
+func TestPartOfAFaction(t *testing.T) {
+	book := NewBook([]Mention{
+		{ID: 1, Name: "Oru's Lanterns", Kind: "faction", Named: true, Chapter: 1},
+		{ID: 2, Name: "Maren", Kind: "character", Named: true, Chapter: 1},
+	}, nil, nil)
+	part := func(name, kind, whole, label string, from int) Sorting {
+		return Sorting{Name: Of(name, kind), Field: AsPart, Value: whole, Label: label, From: from}
+	}
+	book.Sort([]Sorting{
+		part("Oru's Lanterns", "faction", "Oru Church", "", 2), part("Oru's Lanterns", "faction", "Tide Court", "", 4),
+		part("Oru's Lanterns", "faction", "Tide Court", "former", 6), part("Maren", "character", "Oru Church", "", 1),
+	})
+	for upto, want := range map[int]string{1: "", 2: "Oru Church", 5: "Tide Court", 6: ""} {
+		entities, _ := book.Entities(upto)
+		for _, e := range entities {
+			got := ""
+			if e.Part != nil {
+				got = e.Part.Value
+			}
+			if e.Kind == "faction" && got != want || e.Kind != "faction" && got != "" {
+				t.Errorf("chapter %d: %s is a part of %q, want %q", upto, e.Name, got, want)
+			}
+		}
+	}
+}
+
+func TestSameWords(t *testing.T) {
+	for _, tt := range []struct {
+		x, y, kind string
+		want       bool
+	}{
+		{"Followers of Oru", "Oru Church", "faction", true},
+		{"Community of Grey Hares", "Grey Hare Community", "faction", true},
+		{"Oru's Lanterns", "Oru Church", "faction", false},
+		{"Blessing of Oru", "Oru's Blessing", "skill", true},
+		{"Oru Priest", "Oru Follower", "class", false},
+	} {
+		if got := sameWords(Of(tt.x, tt.kind), Of(tt.y, tt.kind)); got != tt.want {
+			t.Errorf("sameWords(%s, %s) = %v", tt.x, tt.y, got)
+		}
+	}
+}
+
 func TestWithin(t *testing.T) {
 	for _, tt := range []struct {
 		race, other string

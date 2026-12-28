@@ -406,6 +406,10 @@ type known struct {
 	// each entity, and ranks what somebody is in one, by the two entities.
 	decided map[int][]codex.Event
 	ranks   map[[2]int]string
+	// whole is the faction that each one is a part of, and parts are those of
+	// each, the most mentioned first.
+	whole map[int]int
+	parts map[int][]int
 	// measures holds the attributes with a value of each entity, once something
 	// asks for them.
 	measures []map[string]bool

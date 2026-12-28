@@ -91,16 +91,20 @@ func (b *Book) alike(add addFunc) {
 				short, long = long, short
 			}
 			close := close(short, long)
+			reordered := sameWords(x, y)
 			// Ranks build on each other: a master smith is not a smith by
 			// another name.
 			part := x.Family != "rank" && contains(long, short)
-			if !close && !part || !b.shareKind(x, y) {
+			if !close && !part && !reordered || !b.shareKind(x, y) {
 				continue
 			}
-			if close {
+			switch {
+			case close:
 				add(x, y, "spelled alike")
-			} else {
+			case part:
 				add(x, y, "one name contains the other")
+			default:
+				add(x, y, "the same but for the order of the words or a word for the members")
 			}
 		}
 	}
@@ -174,6 +178,37 @@ func contains(long, short string) bool {
 		at++
 	}
 	return true
+}
+
+// memberWords stand for the whole of a faction when they follow or precede its
+// name, as in "followers of Oru" for the church of Oru.
+var memberWords = []string{"church", "follower", "believer", "worshipper", "priest", "guild", "clan", "company", "group"}
+
+// sameWords reports whether two names consist of the same words, whatever their
+// order, number and case, and for factions whatever word says that they are one.
+func sameWords(x, y Name) bool {
+	words := func(id Name) []string {
+		var all, own []string
+		for _, w := range strings.Fields(id.Key) {
+			w = strings.TrimSuffix(strings.TrimSuffix(w, "'s"), "'")
+			if w == "of" || w == "the" || w == "" {
+				continue
+			}
+			if len(w) >= 4 && !strings.HasSuffix(w, "ss") {
+				w = strings.TrimSuffix(w, "s")
+			}
+			all = append(all, w)
+			if id.Family != families["faction"] || !slices.Contains(memberWords, w) {
+				own = append(own, w)
+			}
+		}
+		if len(own) == 0 {
+			own = all
+		}
+		slices.Sort(own)
+		return own
+	}
+	return slices.Equal(words(x), words(y))
 }
 
 func sameWord(x, y string) bool {

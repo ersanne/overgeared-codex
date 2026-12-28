@@ -12,6 +12,7 @@ import (
 	"unicode"
 
 	"overgeared-codex/internal/fold"
+	"overgeared-codex/internal/names"
 )
 
 // shownMembers is how many people a roll names in one rank.
@@ -25,12 +26,17 @@ type factionsView struct {
 	Parts []choice
 	// Realm is the map, or nil while the list shows.
 	Realm *realmView
-	// Factions are all of them, those of the most chapters first.
+	// Factions are all of them, those of the most chapters first and the parts
+	// of one below it.
 	Factions []factionRow
 	// Sort is the sort that the list keeps to, or empty, and Sorts what it
 	// offers.
 	Sort  string
 	Sorts []choice
+	// World is the world that the list keeps to, or empty, and Worlds what it
+	// offers, or empty if all factions are in one.
+	World  string
+	Worlds []choice
 	// Picked is the one shown beside the list with its people. Opened is true
 	// if the address names it, and Back leads to the list without it.
 	Picked *factionView
@@ -42,7 +48,9 @@ type factionsView struct {
 type factionRow struct {
 	rowView
 	// People is how many hold a place in it.
-	People  int
+	People int
+	// Part is true for one that stands below the faction it is a part of.
+	Part    bool
 	Address string
 	On      bool
 }
@@ -56,6 +64,9 @@ type factionView struct {
 	Members int
 	Highest *memberView
 	Ranks   []rankView
+	// Whole is the faction that it is a part of, or nil, and Parts are its own.
+	Whole *refView
+	Parts []refView
 	// Allies and Enemies are the factions it stands with and against.
 	Allies, Enemies []refView
 	// Stated is the number of members that the chapters state, or empty.
@@ -122,34 +133,67 @@ var rankNames = []string{"Leads", "Holds an office", "Belongs to it"}
 func (s *Server) factions(v *view, r *http.Request) error {
 	page := pageAt(v.Upto, "/factions")
 	f := &factionsView{Sort: pickedSort("faction", r.FormValue("sort"))}
-	address := func(sort string, of int64) string {
+	if world := r.FormValue("world"); slices.Contains(names.Worlds, world) {
+		f.World = world
+	}
+	address := func(world, sort string, of int64) string {
 		q := url.Values{}
+		set(q, "world", world)
 		set(q, "sort", sort)
 		if of != 0 {
 			q.Set("of", formatID(of))
 		}
 		return withQuery(page, q)
 	}
-	f.Back = address(f.Sort, 0)
-	counts := map[string]int{}
+	f.Back = address(f.World, f.Sort, 0)
+	counts, worlds := map[string]int{}, map[string]int{}
 	of := v.picked(r.FormValue("of"))
-	at := 0
+	var listed []int
 	for i, e := range v.entities {
 		if e.Kind != "faction" {
+			continue
+		}
+		if f.Sort == "" || f.Sort == e.Sort {
+			worlds[worldOf(e)]++
+		}
+		if f.World != "" && f.World != worldOf(e) {
 			continue
 		}
 		counts[e.Sort]++
 		if f.Sort != "" && f.Sort != e.Sort {
 			continue
 		}
-		row := factionRow{rowView: v.row(i), People: v.people(i)}
-		row.Address = address(f.Sort, row.ID)
+		listed = append(listed, i)
+	}
+	at := 0
+	var add func(i int, part bool)
+	add = func(i int, part bool) {
+		row := factionRow{rowView: v.row(i), People: v.people(i), Part: part}
+		row.Address = address(f.World, f.Sort, row.ID)
 		if row.ID == of {
 			at, f.Opened = len(f.Factions), true
 		}
 		f.Factions = append(f.Factions, row)
+		for _, p := range v.parts[i] {
+			if slices.Contains(listed, p) {
+				add(p, true)
+			}
+		}
 	}
-	f.Sorts = sortChoices("faction", counts, f.Sort, func(sort string) string { return address(sort, 0) })
+	for _, i := range listed {
+		// A part whose whole is of another sort than the list stands by itself.
+		if whole, ok := v.whole[i]; !ok || !slices.Contains(listed, whole) {
+			add(i, false)
+		}
+	}
+	f.Sorts = sortChoices("faction", counts, f.Sort, func(sort string) string { return address(f.World, sort, 0) })
+	if f.World != "" || worlds[names.Earth] > 0 && worlds[names.Game] > 0 {
+		f.Worlds = []choice{{Label: "both", On: f.World == "", Address: address("", f.Sort, 0)}}
+		for _, world := range names.Worlds {
+			label := map[string]string{names.Game: "in the game", names.Earth: "on Earth"}[world]
+			f.Worlds = append(f.Worlds, choice{Label: label, Value: world, Count: worlds[world], On: f.World == world, Address: address(world, f.Sort, 0)})
+		}
+	}
 	if realm := v.realm(false); realm != nil {
 		if r.FormValue("show") == "realm" {
 			f.Show, f.Realm = "realm", realm
@@ -295,6 +339,13 @@ func (v *view) faction(i int) factionView {
 	f := factionView{rowView: v.row(i), Presence: v.presence(i)}
 	s := v.state(i)
 	places := v.places(i, false)
+	if whole, ok := v.whole[i]; ok {
+		ref := v.nameOf(whole)
+		f.Whole = &ref
+	}
+	for _, p := range v.parts[i] {
+		f.Parts = append(f.Parts, v.nameOf(p))
+	}
 	for _, stat := range s.Stats {
 		if plain(stat.Attribute) == "members" && stat.About.Name == "" && !stat.Value.Claim() {
 			f.Stated = stat.Value.Value
