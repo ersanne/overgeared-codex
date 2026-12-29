@@ -18,8 +18,6 @@ what, so the index can only show flat lists.
 | With a parent | 0 | 99, of which 41 in five chapters or more |
 | Deepest nesting | none | two levels above |
 
-- Places have no page of their own beside those of characters, factions, races
-  and the armory. They are only in the index.
 - Most countries are factions (65) and few are places (3). A chain therefore
   has to cross the two kinds: a city, which is a place, belongs to a country,
   which is a faction, and that lies on a continent, which is a place.
@@ -37,11 +35,8 @@ filled yet.
 
 ### 2. A page for places
 
-- [ ] A tree to fold open, by "lies in", with the country of each place beside
-      it. What has no parent stands at the top level in a group of its own, so
-      gaps are seen.
-- [ ] It works without scripts, takes the viewed chapter from the path, and
-      reads nothing from later chapters.
+Built: `/places`, a tree by "lies in" with the country of each place, and those
+without a place in it in a group of their own.
 
 ### 3. Fill the links
 

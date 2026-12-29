@@ -688,10 +688,16 @@ body:is(.at-home, .at-person, .at-thing) main > .notice.after { margin: var(--s-
 @media (max-width: 84rem) {
   .menu:has(.further a:nth-child(5)), .menu:has(.further a:nth-child(5)) .further:not(:popover-open) { gap: .5rem; }
 }
+@media (max-width: 94rem) {
+  .js .menu:has(.further a:nth-child(5)) kbd { display: none; }
+}
 @media (max-width: 75rem) {
   :root { --gutter: 1.5rem; }
   main { overflow-x: clip; }
   .menu kbd, .js .menu kbd { display: none; }
+}
+@media (min-width: 62.01rem) and (max-width: 70rem) {
+  .menu > a .i { display: none; }
 }
 /* The sections become a bar of icons, the last of which opens the others. */
 @media (max-width: 62rem) {

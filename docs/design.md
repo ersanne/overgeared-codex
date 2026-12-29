@@ -305,6 +305,9 @@ pages if the chapters come to one. `sort` replaces all links of one field of a
 name, so it takes several at once, each with its chapter. The form in the edit
 mode adds and takes back one at a time.
 
+On the page of the places, a tree by "lies in", a place also stays where it was
+when the outer one is destroyed, because the ground does not move.
+
 What is inside of something keeps its own page, people and sort. It is listed
 under the nearest one that it belongs to only, and its people are not counted
 for that, because the chapters say which of the two somebody belongs to. A word for the people of a faction at large, such as its

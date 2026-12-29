@@ -166,6 +166,8 @@ func (s *Server) home(v *view, r *http.Request) error {
 		switch kind {
 		case "faction":
 			g.Address = pageAt(v.Upto, "/factions")
+		case "place":
+			g.Address = pageAt(v.Upto, "/places")
 		case "item":
 			g.Address = pageAt(v.Upto, "/armory")
 		}

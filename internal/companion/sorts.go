@@ -58,6 +58,7 @@ func (k *known) belong() {
 	}
 	k.whole, k.parts = names.Enclosing(k.entities, names.AsPart, ended), map[int][]int{}
 	k.lies = names.Enclosing(k.entities, names.AsIn, ended)
+	k.laid = names.Enclosing(k.entities, names.AsIn, func(int, names.Sorting) bool { return false })
 	for i := range k.entities {
 		if to, ok := k.whole[i]; ok {
 			k.parts[to] = append(k.parts[to], i)

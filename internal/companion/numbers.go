@@ -188,6 +188,8 @@ func (s *Server) numbers(v *view, _ *http.Request) error {
 			t.Address = pageAt(v.Upto, "/characters")
 		case "faction":
 			t.Address = pageAt(v.Upto, "/factions")
+		case "place":
+			t.Address = pageAt(v.Upto, "/places")
 		case "item":
 			t.Address = pageAt(v.Upto, "/armory")
 		}

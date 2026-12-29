@@ -8,6 +8,7 @@ import (
 
 	"overgeared-codex/internal/codex"
 	"overgeared-codex/internal/fold"
+	"overgeared-codex/internal/names"
 )
 
 const (
@@ -112,12 +113,13 @@ func (v *view) partsOf(e *entityView, asked string) (parts []choice, shown strin
 	return parts, shown
 }
 
-// outer returns what an entity is directly inside of, if anything.
+// outer returns what an entity is inside of, the nearest first.
 func (v *view) outer(in map[int]int, i int) []refView {
-	if to, ok := in[i]; ok {
-		return []refView{v.nameOf(to)}
+	var all []refView
+	for _, to := range names.Around(in, i) {
+		all = append(all, v.nameOf(to))
 	}
-	return nil
+	return all
 }
 
 // facts returns the lines of the overview.
@@ -132,6 +134,28 @@ func (v *view) facts(i int, e *entityView) []factView {
 			all = append(all, f)
 		}
 	}
+	// untilEnd names what held until one side came to its end.
+	untilEnd := func(name string, links []refView) {
+		if names(name, links); len(links) > 0 {
+			f := &all[len(all)-1]
+			f.Note = strings.TrimPrefix(f.Note+", "+untilTheEnd, ", ")
+		}
+	}
+	// lies names what it lies in and what lies in it.
+	lies := func() {
+		if _, ok := v.lies[i]; ok {
+			names("Lies in", v.outer(v.laid, i))
+		} else {
+			untilEnd("Lies in", v.outer(v.laid, i))
+		}
+		var inside []refView
+		for j := range v.entities {
+			if to, ok := v.laid[j]; ok && to == i {
+				inside = append(inside, v.nameOf(j))
+			}
+		}
+		names("In it", inside)
+	}
 	// parts names what belongs to it, and what did until its end.
 	parts := func() {
 		var now, lost []refView
@@ -142,11 +166,7 @@ func (v *view) facts(i int, e *entityView) []factView {
 			lost = append(lost, v.nameOf(p))
 		}
 		names("Parts", now)
-		if len(lost) > 0 {
-			names("Parts", lost)
-			f := &all[len(all)-1]
-			f.Note = strings.TrimPrefix(f.Note+", "+untilTheEnd, ", ")
-		}
+		untilEnd("Parts", lost)
 	}
 	switch {
 	case being(e.Entity.Kind):
@@ -161,7 +181,7 @@ func (v *view) facts(i int, e *entityView) []factView {
 		}
 		names("Titles", v.foremostTitles(e.State))
 	case e.Entity.Kind == "faction":
-		names("Lies in", v.outer(v.lies, i))
+		lies()
 		f := v.faction(i)
 		if f.Whole != nil {
 			names("Part of", []refView{*f.Whole})
@@ -185,7 +205,7 @@ func (v *view) facts(i int, e *entityView) []factView {
 		names("With", f.Allies)
 		names("Against", f.Enemies)
 	case e.Holders == nil:
-		names("Lies in", v.outer(v.lies, i))
+		lies()
 		names("Belongs to", v.outer(v.whole, i))
 		parts()
 		for _, g := range e.State.HeldBy {

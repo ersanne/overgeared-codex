@@ -77,6 +77,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /{upto}/characters", s.page("characters.html", s.characters))
 	mux.HandleFunc("GET /{upto}/races", s.page("races.html", s.races))
 	mux.HandleFunc("GET /{upto}/factions", s.page("factions.html", s.factions))
+	mux.HandleFunc("GET /{upto}/places", s.page("places.html", s.places))
 	mux.HandleFunc("GET /{upto}/armory", s.page("armory.html", s.armory))
 	mux.HandleFunc("GET /{upto}/chronicle", s.page("chronicle.html", s.chronicle))
 	mux.HandleFunc("GET /{upto}/chapters/{chapter}", s.page("chapter.html", s.chapter))
@@ -372,6 +373,7 @@ type view struct {
 	Characters *charactersView
 	Races      *racesView
 	Factions   *factionsView
+	Places     *placesView
 	Armory     *armoryView
 	Chronicle  *chronicleView
 	Whom       *whomView
@@ -417,6 +419,9 @@ type known struct {
 	// belong to each, the most mentioned first. lies is what each lies in.
 	whole map[int]int
 	lies  map[int]int
+	// laid is lies with those whose outer one came to its end, which still lie
+	// where it was.
+	laid map[int]int
 	// lost are the parts that each one that came to its end had until then.
 	lost  map[int][]int
 	parts map[int][]int
@@ -1053,7 +1058,7 @@ func parse() map[string]*template.Template {
 	layout := template.Must(template.New("layout.html").Funcs(funcs).ParseFS(pages, "pages/layout.html", "pages/emblems.html"))
 	all := map[string]*template.Template{}
 	for _, name := range []string{"start.html", "past.html", "home.html", "compare.html", "entities.html", "entity.html", "chapter.html", "flagged.html", "unknown.html",
-		"characters.html", "races.html", "factions.html", "armory.html", "chronicle.html", "follow.html", "numbers.html",
+		"characters.html", "races.html", "factions.html", "places.html", "armory.html", "chronicle.html", "follow.html", "numbers.html",
 		"edit-event.html", "edit-entity.html", "edit-names.html", "edit-narrator.html", "edit-links.html", "corrections.html"} {
 		all[name] = template.Must(template.Must(layout.Clone()).ParseFS(pages, "pages/"+name))
 	}

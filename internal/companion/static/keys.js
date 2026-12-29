@@ -4,7 +4,7 @@
   const free = (e) => !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) && !e.target.closest("input, textarea, select, [contenteditable], [role=slider], [popover], .house");
   addEventListener("keydown", (e) => {
     if (!free(e)) return;
-    if (/^[1-5]$/.test(e.key)) document.querySelectorAll(".menu > a")[e.key - 1]?.click();
+    if (/^[1-6]$/.test(e.key)) document.querySelectorAll(".menu > a")[e.key - 1]?.click();
   });
 
   // A row of a list shows what it names beside the list, without a new page.
@@ -37,7 +37,7 @@
       if (e.name !== "AbortError") location.assign(row.href);
     }
   };
-  const rows = () => [...board.querySelectorAll("a[data-row]")].filter((row) => !row.hidden);
+  const rows = () => [...board.querySelectorAll("a[data-row]")].filter((row) => !row.hidden && !row.closest("details:not([open])"));
   const mark = (row) => {
     for (const other of board.querySelectorAll("a[data-row][aria-current]")) other.removeAttribute("aria-current");
     row.setAttribute("aria-current", "true");
@@ -60,6 +60,15 @@
   });
   addEventListener("keydown", (e) => {
     if (e.key === "Escape" && board.classList.contains("opened")) return board.querySelector("[data-shut]")?.click();
+    // In a tree the arrows to the sides fold what lies in the chosen row.
+    if (free(e) && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      const fold = board.querySelector("a[data-row][aria-current]")?.closest("[data-nest]")?.querySelector(":scope > details");
+      if (fold) {
+        e.preventDefault();
+        fold.open = e.key === "ArrowRight";
+      }
+      return;
+    }
     if (!free(e) || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
     const all = rows();
     const at = all.findIndex((row) => row.hasAttribute("aria-current"));
@@ -88,6 +97,8 @@
     if (row) mark(row);
   })());
   field.hidden = false;
+  // While the list is narrowed a tree is open, and folds back afterwards.
+  let folded;
   field.addEventListener("input", async () => {
     await all().catch(() => (whole = undefined));
     const words = plain(field.value).split(/\s+/).filter(Boolean);
@@ -97,6 +108,16 @@
       row.hidden = !words.every((w) => text.includes(w));
       if (!row.hidden) left++;
     }
+    const folds = [...board.querySelectorAll("[data-nest] > details")];
+    if (words.length) {
+      folded ??= folds.filter((fold) => !fold.open);
+      for (const fold of folds) fold.open = true;
+    } else if (folded) {
+      for (const fold of folded) fold.open = false;
+      folded = undefined;
+    }
+    // What a row that fits lies in stays, to say where it is.
+    for (const nest of board.querySelectorAll("[data-nest]:has(a[data-row]:not([hidden]))")) nest.querySelector("a[data-row]").hidden = false;
     board.querySelector("[data-left]").textContent = left;
     board.querySelector("[data-nothing]").hidden = left > 0;
   });

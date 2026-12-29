@@ -66,6 +66,8 @@ func sectionOf(kind string) string {
 		return "characters"
 	case "faction":
 		return "factions"
+	case "place":
+		return "places"
 	case "item":
 		return "armory"
 	}

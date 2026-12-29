@@ -1,0 +1,37 @@
+{{define "title"}}Places, chapter {{.Upto}}{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "boards.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Places}}
+<header class="page-head">{{template "icon" "keep"}}<h1>Places</h1></header>
+{{if .Picked}}
+<div class="board duo{{if .Opened}} opened{{end}}" data-board>
+  <section class="list hud" aria-label="Places">
+    {{template "narrow" .Total}}
+    <div class="rows" data-rows>
+    {{range .Tree}}{{template "nest" (on $v .)}}{{end}}
+    {{if .Loose}}<section class="loose-ones" aria-label="Not placed yet">
+      {{if .Tree}}<h2>Not placed yet</h2>{{end}}
+      <p class="hint">Nothing is recorded of what these lie in.</p>
+      {{range .Loose}}{{template "place-row" (on $v .)}}{{end}}
+    </section>{{end}}
+    <p class="empty" data-nothing hidden>No place fits.</p>
+    </div>
+  </section>
+  <section class="pane hud" data-pane aria-label="Beside the list"><div class="inside">
+    <a class="shut" href="{{.Back}}" data-shut>Back to the list</a>
+    {{template "brief" (on $v .Picked)}}
+  </div></section>
+</div>
+{{else}}<div class="hud paper"><p class="empty">The chapters up to here name no places.</p></div>{{end}}
+{{end}}{{end}}
+
+{{/* A place with what lies in it. The fold stands after the row, whose link would
+     otherwise be a control inside of another. */}}
+{{define "nest"}}{{$v := .V}}{{with .Item}}<div class="nest" data-nest>
+  {{template "place-row" (on $v .)}}
+  {{if .Inside}}<details{{if .Open}} open{{end}}><summary><span class="sr-only">What lies in {{.Entity.Name}}</span></summary>
+  <div class="nested">{{range .Inside}}{{template "nest" (on $v .)}}{{end}}</div></details>{{end}}
+</div>{{end}}{{end}}
+
+{{define "place-row"}}{{$v := .V}}{{with .Item}}<a class="row{{if .Fate.Gone}} gone{{end}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
+  {{if marked .Entity.Kind}}{{template "mark" (on $v .)}}{{else}}{{template "kind-icon" .Entity.Kind}}{{end}}<span class="what"><span class="name">{{.Entity.Name}}</span>{{with .Says}}<span class="sub">{{.}}</span>{{end}}</span>
+  <span class="gauge"><small>{{if .Inside}}{{len .Inside}} in it{{else}}{{plural .Entity.Chapters "chapter" "chapters"}}{{end}}</small></span></a>{{end}}{{end}}

@@ -74,8 +74,8 @@ Confirmed:
   the chapters state it, so the reader sees how their power grew. The reader
   chooses whom it follows, up to five characters: one by one, or the most
   present, the highest in level or those around lately.
-- Four pages set things side by side: characters by presence, level and
-  faction; factions with their members; items by rating and holder; and a
+- Five pages set things side by side: characters by presence, level and
+  faction; factions with their members; places by what they lie in; items by rating and holder; and a
   chronicle of fights and turning points. They keep to the viewed chapter.
   A list shows what the chosen row names beside it, without leaving the page.
   The map of the factions and their people, which the reader arranges by

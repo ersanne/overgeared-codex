@@ -84,7 +84,7 @@ func inOrder(t *testing.T, page string, want ...string) {
 
 func TestBoardsKeepToTheChapter(t *testing.T) {
 	web := serveSaga(t)
-	for _, page := range []string{"", "/characters", "/characters?sort=level&all=1", "/factions", "/armory", "/armory?rating=myth", "/chronicle", "/chronicle?show=fights", "/chronicle?show=all", "/chronicle?show=records", "/chronicle?before=99", "/entities", "/chapters/2"} {
+	for _, page := range []string{"", "/characters", "/characters?sort=level&all=1", "/factions", "/places", "/armory", "/armory?rating=myth", "/chronicle", "/chronicle?show=fights", "/chronicle?show=all", "/chronicle?show=records", "/chronicle?before=99", "/entities", "/chapters/2"} {
 		body := read(t, web+"/3"+page, 4, 200)
 		main := after(t, body, "<main")
 		lacks(t, main, "Quillon", "Night Court", "Moon Blade")

@@ -165,3 +165,32 @@ func TestPartsUntilTheEnd(t *testing.T) {
 		})
 	}
 }
+
+func TestPlacesPage(t *testing.T) {
+	lies := belongs("Morrowfen", 2)
+	lies.Field = names.AsIn
+	_, web := realms(t, lies, belongs("Tide Court", 1))
+	// Without a link every place stands by itself.
+	page := get(t, web+"/1/places", 200)
+	contains(t, page, ">Saltmere</span>", ">Morrowfen</span>", "belongs to Tide Court")
+	lacks(t, page, "data-nest", ">Tide Court</span>")
+
+	page = get(t, web+"/2/places", 200)
+	inOrder(t, page, "data-nest", ">Morrowfen</span>", "1 in it", "<details open>", ">Saltmere</span>", "belongs to Tide Court", "data-pane", "In it", "Saltmere")
+	lacks(t, page, "Not placed yet")
+	path := find(t, web, "2", "Saltmere")
+	pane := after(t, get(t, web+"/2/places?of="+path[strings.LastIndex(path, "/")+1:], 200), "data-pane")
+	inOrder(t, pane, `data-page>Saltmere</a>`, "Lies in", "Morrowfen", "Belongs to", "Tide Court")
+	lacks(t, get(t, web+"/3/places", 200), "belongs to Tide Court")
+}
+
+// The ground of a country that was destroyed is where it was.
+func TestPlacesStayInWhatEnded(t *testing.T) {
+	lies := belongs("Tide Court", 1)
+	lies.Field = names.AsIn
+	_, web := realms(t, lies)
+	page := get(t, web+"/3/places", 200)
+	inOrder(t, page, "data-nest", ">Tide Court</span>", "destroyed as of ch. 3", ">Saltmere</span>", "Not placed yet", ">Morrowfen</span>")
+	path := find(t, web, "3", "Saltmere")
+	inOrder(t, get(t, web+path, 200), "Lies in", "Tide Court", "until the end")
+}
