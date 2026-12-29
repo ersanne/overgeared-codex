@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -61,5 +62,36 @@ func TestSort(t *testing.T) {
 	}
 	if got, _ := s.Sortings(t.Context()); len(got) != 1 || got[0].Field != names.AsMember {
 		t.Errorf("got %+v after the race was taken back", got)
+	}
+}
+
+func TestSortLinks(t *testing.T) {
+	db := buildBook(t, map[int][]string{1: {"Maren", "place:Saltmere", "faction:Tide Court", "place:Vantry"}})
+	run := func(args ...string) error { return runSort(t.Context(), append([]string{"-db", db}, args...)) }
+	for _, args := range [][]string{{"-part", "Saltmere", "Maren"}, {"-in", "Maren", "Saltmere"}, {"-in", "Saltmere", "Saltmere"},
+		{"-part", "Saltmere", "Tide Court", "Vantry"}, {"-part", "Saltmere", "4:Tide Court", "2:Vantry"}, {"-part", "Saltmere", "4:"},
+		{"-part", "-from", "2", "Saltmere", "4:Vantry"}, {"-in", "-as", "9th", "Saltmere", "Vantry"}} {
+		if err := run(args...); err == nil {
+			t.Errorf("%v: got no error", args)
+		}
+	}
+	if err := run("-part", "Saltmere", "2:Tide Court", "4:Vantry", "6:"); err != nil {
+		t.Fatal(err)
+	}
+	if err := run("-in", "Vantry", "Saltmere"); err != nil {
+		t.Fatal(err)
+	}
+	if err := run("-in", "Saltmere", "Vantry"); err == nil {
+		t.Error("got no error for a circle")
+	}
+	s, _ := openBook(t, db)
+	got, err := s.Sortings(t.Context())
+	link := func(inner, field, outer, label string, from int) names.Sorting {
+		return names.Sorting{Name: names.Of(inner, "place"), Field: field, Value: outer, ValueFamily: "place", Label: label, From: from, By: names.ByPerson}
+	}
+	want := []names.Sorting{link("Saltmere", names.AsPart, "Tide Court", "", 2), link("Saltmere", names.AsPart, "Vantry", "", 4),
+		link("Saltmere", names.AsPart, "Vantry", "former", 6), link("Vantry", names.AsIn, "Saltmere", "", 0)}
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("got %+v, %v; want %+v", got, err, want)
 	}
 }

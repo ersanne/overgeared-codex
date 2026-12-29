@@ -290,6 +290,11 @@ func TestDataUpTo(t *testing.T) {
 	// Sorts and races go along for the names and chapters that are published.
 	var sortings []names.Sorting
 	for _, o := range demo.Sortings() {
+		if names.IsLink(o.Field) && !slices.ContainsFunc(full.Listed, func(l codex.Listed) bool {
+			return l.Chapter <= last && names.Of(l.Name, "place").Key == names.Of(o.Value, "place").Key
+		}) {
+			continue
+		}
 		if o.From <= last && slices.ContainsFunc(full.Listed, func(l codex.Listed) bool { return names.Of(l.Name, l.Kind) == o.Name }) {
 			sortings = append(sortings, o)
 		}

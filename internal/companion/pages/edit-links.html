@@ -1,0 +1,26 @@
+{{define "title"}}Correct where it belongs{{end}}
+{{define "styles"}}<link rel="stylesheet" href="{{asset "edit.css"}}">{{end}}
+{{define "main"}}{{$v := .}}{{with .Edit}}
+<header class="page-head">{{template "icon" "scroll"}}<h1>Where {{.Target.Text}} belongs</h1></header>
+<div class="hud paper">
+{{with .Error}}<p class="notice error" role="alert">{{.}}</p>{{end}}
+<form method="post" class="edit">
+  <datalist id="all">{{range .All}}<option value="{{.}}">{{end}}</datalist>
+  <div class="fields">
+    <label>{{.Target.Text}} <select name="says"><option value="in">lies in</option><option value="part">belongs to</option><option value="in over">lies no more in</option><option value="part over">belongs no more to</option></select></label>
+    <label>Place or faction <input name="other" list="all" value="{{.Typed}}" required autocomplete="off"></label>
+    <label>From chapter <input name="from" type="number" min="1" max="{{$v.Upto}}"></label>
+  </div>
+  <p class="hint">Give the chapter that states it. Leave it empty for what is known from the start. A later statement takes the place of an earlier one from its chapter on.</p>
+  <p class="actions"><button>Save</button> <a class="cancel" href="/{{$v.Upto}}/entities/{{.Target.ID}}">Back to {{.Target.Text}}</a></p>
+</form>
+<section>
+  <h2>What was said</h2>
+  {{if .Links}}<ul class="decided">{{range .Links}}<li>
+    <form method="post"><input type="hidden" name="forget" value="{{.Key}}">
+      <p>{{.Says}} {{template "ref" (on $v .Outer)}}{{if .From}} {{template "ch" (on $v .From)}}{{end}} <span class="tag">{{if eq .By "person"}}you{{else}}{{.By}}{{end}}</span></p>
+      <button>Forget</button></form></li>{{end}}</ul>
+  {{else}}<p class="quiet">Nothing yet.</p>{{end}}
+</section>
+</div>
+{{end}}{{end}}

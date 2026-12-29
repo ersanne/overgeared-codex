@@ -112,6 +112,14 @@ func (v *view) partsOf(e *entityView, asked string) (parts []choice, shown strin
 	return parts, shown
 }
 
+// outer returns what an entity is directly inside of, if anything.
+func (v *view) outer(in map[int]int, i int) []refView {
+	if to, ok := in[i]; ok {
+		return []refView{v.nameOf(to)}
+	}
+	return nil
+}
+
 // facts returns the lines of the overview.
 func (v *view) facts(i int, e *entityView) []factView {
 	var all []factView
@@ -122,6 +130,22 @@ func (v *view) facts(i int, e *entityView) []factView {
 				f.Note = "and " + formatID(int64(more)) + " more"
 			}
 			all = append(all, f)
+		}
+	}
+	// parts names what belongs to it, and what did until its end.
+	parts := func() {
+		var now, lost []refView
+		for _, p := range v.parts[i] {
+			now = append(now, v.nameOf(p))
+		}
+		for _, p := range v.lost[i] {
+			lost = append(lost, v.nameOf(p))
+		}
+		names("Parts", now)
+		if len(lost) > 0 {
+			names("Parts", lost)
+			f := &all[len(all)-1]
+			f.Note = strings.TrimPrefix(f.Note+", "+untilTheEnd, ", ")
 		}
 	}
 	switch {
@@ -137,6 +161,7 @@ func (v *view) facts(i int, e *entityView) []factView {
 		}
 		names("Titles", v.foremostTitles(e.State))
 	case e.Entity.Kind == "faction":
+		names("Lies in", v.outer(v.lies, i))
 		f := v.faction(i)
 		if f.Whole != nil {
 			names("Part of", []refView{*f.Whole})
@@ -156,10 +181,13 @@ func (v *view) facts(i int, e *entityView) []factView {
 				all = append(all, factView{Name: "Highest level", Links: []refView{f.Highest.refView}, Note: formatID(int64(f.Highest.Level))})
 			}
 		}
-		names("Parts", f.Parts)
+		parts()
 		names("With", f.Allies)
 		names("Against", f.Enemies)
 	case e.Holders == nil:
+		names("Lies in", v.outer(v.lies, i))
+		names("Belongs to", v.outer(v.whole, i))
+		parts()
 		for _, g := range e.State.HeldBy {
 			var links []refView
 			for _, l := range g.Links {

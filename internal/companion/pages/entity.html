@@ -29,7 +29,7 @@
     {{if gt (len .) 3}}<details class="descriptions"><summary>{{plural (add (len .) -3) "more name" "more names"}}</summary><p class="aliases">{{template "names" (on $v (restOf 3 .))}}.</p></details>{{end}}{{end}}
     <p class="seen soft">In {{plural .Entity.Chapters "chapter" "chapters"}}, first {{template "ch" (on $v .Entity.First)}}, last {{template "ch" (on $v .Entity.Last)}}.</p>
     {{if gt $v.Upto 1}}<div class="trace">{{template "presence" .Presence}}{{template "scale" $v.Scale}}</div>{{end}}
-    <div class="actions">{{if .Comparable}}<a class="btn" href="/{{$v.Upto}}/compare?a={{.ID}}">Compare with…</a>{{end}}{{with .Follow}}{{template "follow" (on $v .)}}{{end}}{{if $v.Editable}} <a class="btn" href="/{{$v.Upto}}/edit/names?id={{.ID}}">Correct the names</a>{{end}}</div>
+    <div class="actions">{{if .Comparable}}<a class="btn" href="/{{$v.Upto}}/compare?a={{.ID}}">Compare with…</a>{{end}}{{with .Follow}}{{template "follow" (on $v .)}}{{end}}{{if $v.Editable}} <a class="btn" href="/{{$v.Upto}}/edit/names?id={{.ID}}">Correct the names</a>{{if or (eq .Entity.Kind "place") (eq .Entity.Kind "faction")}} <a class="btn" href="/{{$v.Upto}}/edit/links?id={{.ID}}">Correct where it belongs</a>{{end}}{{end}}</div>
   </section>
 </div>
 <div class="column">

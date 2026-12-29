@@ -398,6 +398,7 @@ type view struct {
 type known struct {
 	book      *names.Book
 	decisions []names.Decision
+	sortings  []names.Sorting
 	narrators map[int]names.Name
 	entities  []names.Entity
 	// owner is the place in entities of each listed name.
@@ -412,9 +413,12 @@ type known struct {
 	// each entity, and ranks what somebody is in one, by the two entities.
 	decided map[int][]codex.Event
 	ranks   map[[2]int]string
-	// whole is the faction that each one is a part of, and parts are those of
-	// each, the most mentioned first.
+	// whole is what each place and faction belongs to, and parts are those that
+	// belong to each, the most mentioned first. lies is what each lies in.
 	whole map[int]int
+	lies  map[int]int
+	// lost are the parts that each one that came to its end had until then.
+	lost  map[int][]int
 	parts map[int][]int
 	// measures holds the attributes with a value of each entity, once something
 	// asks for them.
@@ -493,7 +497,7 @@ func (s *Server) known(ctx context.Context, upto int) (*known, error) {
 	if err != nil {
 		return nil, err
 	}
-	k := &known{listed: c.Listed, events: c.Events, book: c.Book(), decisions: c.Decisions, narrators: c.Narrators, owner: map[int64]int{}}
+	k := &known{listed: c.Listed, events: c.Events, book: c.Book(), decisions: c.Decisions, sortings: c.Sortings, narrators: c.Narrators, owner: map[int64]int{}}
 	k.entities, _ = k.book.Entities(upto)
 	for i, e := range k.entities {
 		for _, id := range e.Mentions {
@@ -1050,7 +1054,7 @@ func parse() map[string]*template.Template {
 	all := map[string]*template.Template{}
 	for _, name := range []string{"start.html", "past.html", "home.html", "compare.html", "entities.html", "entity.html", "chapter.html", "flagged.html", "unknown.html",
 		"characters.html", "races.html", "factions.html", "armory.html", "chronicle.html", "follow.html", "numbers.html",
-		"edit-event.html", "edit-entity.html", "edit-names.html", "edit-narrator.html", "corrections.html"} {
+		"edit-event.html", "edit-entity.html", "edit-names.html", "edit-narrator.html", "edit-links.html", "corrections.html"} {
 		all[name] = template.Must(template.Must(layout.Clone()).ParseFS(pages, "pages/"+name))
 	}
 	return all

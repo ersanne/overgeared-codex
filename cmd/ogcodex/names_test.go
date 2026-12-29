@@ -33,7 +33,12 @@ func buildBook(t *testing.T, chapters map[int][]string) string {
 		x := novel.Extraction{Chapter: n, Prompt: "p"}
 		for _, name := range characters {
 			named := name != "the narrator"
-			x.Entities = append(x.Entities, novel.CheckedEntity{Entity: novel.Entity{Name: name, Named: named, Kind: "character"}})
+			// A name can have its kind in front, as in "place:Saltmere".
+			kind, rest, ok := strings.Cut(name, ":")
+			if !ok {
+				kind, rest = "character", name
+			}
+			x.Entities = append(x.Entities, novel.CheckedEntity{Entity: novel.Entity{Name: rest, Named: named, Kind: kind}})
 		}
 		if err := jsonfile.Write(corpus.Path(filepath.Join(dir, "results"), n), x); err != nil {
 			t.Fatal(err)

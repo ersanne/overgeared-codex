@@ -35,9 +35,10 @@
       {{with .Stated}}<div><dt>Members stated</dt><dd>{{.}}</dd></div>{{end}}
       {{with .Highest}}<div><dt>Highest level, {{template "ref" (on $v .)}}</dt><dd>{{.Level}}</dd></div>{{end}}
     </dl>
-    {{if or .Whole .Parts .Allies .Enemies}}<dl class="facts">
+    {{if or .Whole .Parts .Lost .Allies .Enemies}}<dl class="facts">
       {{with .Whole}}<div><dt>Part of</dt><dd>{{template "ref" (on $v .)}}</dd></div>{{end}}
       {{if .Parts}}<div><dt>Parts</dt><dd>{{range $i, $r := .Parts}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div>{{end}}
+      {{if .Lost}}<div><dt>Parts</dt><dd>{{range $i, $r := .Lost}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}} <span class="label">until the end</span></dd></div>{{end}}
       {{if .Allies}}<div><dt>With</dt><dd>{{range $i, $r := firstOf 8 .Allies}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div>{{end}}
       {{if .Enemies}}<div><dt>Against</dt><dd>{{range $i, $r := firstOf 8 .Enemies}}{{if $i}}, {{end}}{{template "ref" (on $v $r)}}{{end}}</dd></div>{{end}}
     </dl>{{end}}

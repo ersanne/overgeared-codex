@@ -27,9 +27,14 @@ const (
 	// AsMember says that somebody belongs to a faction, which the value names. A
 	// name that is a value of this field stands for a faction.
 	AsMember = "member"
-	// AsPart says that a faction is a part of another, which the value names,
-	// such as the knights of a kingdom. It has one at a time.
+	// AsPart says that a place or a faction belongs to another, which the value
+	// names: the knights of a kingdom, or a city to the country that rules it.
+	// It has one at a time.
 	AsPart = "part"
+	// AsIn says that a place or a faction lies in another, which the value
+	// names: a building in a city, or a country on a continent. It has one at a
+	// time.
+	AsIn = "in"
 	// AsWorld says in which of the Worlds a faction is.
 	AsWorld = "world"
 )
@@ -48,12 +53,16 @@ var Worlds = []string{Game, Earth}
 const former = "former"
 
 // Sorting is what somebody decided about a name beyond the entity that it
-// belongs to: its sort, a race, a faction, the whole that it is a part of or
+// belongs to: its sort, a race, a faction, what it lies in or belongs to, or
 // its world. A name can have several races and factions, and one sort.
 type Sorting struct {
 	Name
 	Field string `json:"field"`
 	Value string `json:"value"`
+	// ValueFamily is the family of the name in the value of a link. The chapters
+	// call a country a place or a faction, so the kind would not tell which
+	// entity it is. Empty stands for a faction.
+	ValueFamily string `json:"valueFamily,omitempty"`
 	// Label qualifies the value: "half" for a race, or the rank in a faction.
 	// With "former" in front it is over.
 	Label string `json:"label,omitempty"`
@@ -145,6 +154,7 @@ func (b *Book) sort(e *Entity, upto int) {
 		}
 	}
 	var races []Race
+	links := map[string][]Sorting{}
 	for _, id := range e.Names {
 		for _, s := range b.sortings[id] {
 			switch {
@@ -155,16 +165,14 @@ func (b *Book) sort(e *Entity, upto int) {
 				races = append(races, Race{s.Value, s.Label, s.From})
 			case s.Field == AsMember:
 				e.Member = append(e.Member, s)
-			case s.Field == AsPart && (e.Part == nil || s.From >= e.Part.From):
-				e.Part = &s
+			case IsLink(s.Field) && Links(e.Kind):
+				links[s.Field] = append(links[s.Field], s)
 			case s.Field == AsWorld && e.Kind == "faction":
 				e.Earth = e.Earth || s.Value == Earth
 			}
 		}
 	}
-	if e.Kind != "faction" || e.Part != nil && e.Part.Former() {
-		e.Part = nil
-	}
+	e.Part, e.Lies = holding(links[AsPart]), holding(links[AsIn])
 	slices.SortStableFunc(races, func(x, y Race) int { return cmp.Compare(x.From, y.From) })
 	slices.SortStableFunc(e.Member, func(x, y Sorting) int { return cmp.Compare(x.From, y.From) })
 	for i, r := range races {

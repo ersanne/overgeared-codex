@@ -65,6 +65,15 @@ func Sortings() []names.Sorting {
 	add("faction", names.AsSort, "company", "", 0, "Oru Trading House")
 	add("faction", names.AsSort, "order", "", 0, "Order of the Pale Lamp")
 	add("faction", names.AsSort, "people", "", 0, "Stonehide Clans")
+	link := func(field, kind, outer, outerKind string, from int, of ...string) {
+		add(kind, field, outer, "", from, of...)
+		for i := len(all) - len(of); i < len(all); i++ {
+			all[i].ValueFamily = names.Of(outer, outerKind).Family
+		}
+	}
+	link(names.AsIn, "place", "Morrowfen", "place", 0, "Saltmere", "Kettle Deep")
+	link(names.AsPart, "place", "Stonehide Clans", "faction", 0, "Hollow Ford")
+	link(names.AsIn, "faction", "Greywater", "place", 0, "Oru Trading House")
 	add("character", names.AsRace, "human", "", 0, lead, "Pell Ostrander", "Tobin Hale", "Duke Arvend")
 	add("character", names.AsRace, "giant/hill giant", "", 131, "Brakk")
 	add("character", names.AsRace, "selkie", "half", 330, "Nyssa Brell")

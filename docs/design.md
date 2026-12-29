@@ -280,16 +280,34 @@ decided once for each name, like the question of which names belong together,
 and stored beside those decisions in `names.json`. It can be corrected with
 `sort`, and a new extraction does not touch it.
 
-The same record holds races, the wholes of factions and the factions that no chapter states as a tie,
+The same record holds races, what places and factions are inside of, and the factions that no chapter states as a tie,
 such as an order whose members only have its name as a title. A sort gives
 nothing away and holds from the start. A race or a membership can be a reveal,
 so it carries the chapter that states it.
 
-A faction can be a part of another: the knights of a kingdom, the branch of a
-guild. It keeps its own page, people and sort, and the whole names it. Its
-people are not counted for the whole, because the chapters say which of the two
-somebody belongs to. It stops being a part with a record labelled "former"
-from a later chapter. A word for the people of a faction at large, such as its
+A place or a faction can be inside of another in two ways. It *belongs to* what
+controls it: the knights of a kingdom, the branch of a guild, a city of a
+country. It *lies in* what surrounds it: a building in a city, a country on a
+continent. The two are apart because a conquered city changes its country and
+not its continent. Each side of both can be a place or a faction, because the
+chapters call countries either. For the same reason a link names the outer one
+by its name and the family of that name, and not by its kind. A link without a
+family names a faction.
+
+A link carries the chapter that states it, and an entity has one of each at a
+time: the latest counts. A record labelled "former" ends the link that it names,
+and an earlier one does not come back then. A link also ends when the outer
+entity does, such as a country that is destroyed. What belonged to it then
+belongs to nothing until a later chapter says to what, and not to the
+conqueror. The page of what ended still lists what belonged to it then, marked
+"until the end", also if that belongs to something else since. A link that would close a circle is refused, and left out of the
+pages if the chapters come to one. `sort` replaces all links of one field of a
+name, so it takes several at once, each with its chapter. The form in the edit
+mode adds and takes back one at a time.
+
+What is inside of something keeps its own page, people and sort. It is listed
+under the nearest one that it belongs to only, and its people are not counted
+for that, because the chapters say which of the two somebody belongs to. A word for the people of a faction at large, such as its
 followers, is another name of it and a decision about names.
 
 The novel tells of two worlds, the one in which the game is played and the one
@@ -298,7 +316,8 @@ faction is in is therefore stored beside its sort and does not multiply the
 sorts. A faction about which nothing is said is in the game. Titles and quests
 have no sort.
 
-The sorts go into `site-data` with the export, because the site needs them.
+The sorts go into `site-data` with the export, because the site needs them. A
+link to something that only a later chapter names is left out.
 `export` therefore refuses to write over a directory that has sorts from a
 database that has none.
 

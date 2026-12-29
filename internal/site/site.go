@@ -74,7 +74,15 @@ func Split(chapters []int, c *codex.Codex) (Index, map[string][]byte, error) {
 			index.Kinds = append(index.Kinds, f)
 		}
 	}
+	keys := map[string]bool{}
+	for name := range held {
+		keys[name.Key] = true
+	}
 	for _, s := range c.Sortings {
+		// A link to something of a later chapter would give its name away.
+		if names.IsLink(s.Field) && !keys[names.Of(s.Value, "place").Key] {
+			continue
+		}
 		if held[s.Name] && s.From <= last {
 			index.Sortings = append(index.Sortings, s)
 		}

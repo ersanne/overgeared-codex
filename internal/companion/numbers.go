@@ -151,6 +151,9 @@ func (v *view) pairs() []pairView {
 		if whole, ok := v.whole[i]; ok {
 			add(i, whole, v.entities[i].Part.From)
 		}
+		if outer, ok := v.lies[i]; ok {
+			add(i, outer, v.entities[i].Lies.From)
+		}
 	}
 	slices.SortFunc(all, func(x, y pairView) int { return cmp.Or(cmp.Compare(x.A, y.A), cmp.Compare(x.B, y.B)) })
 	return all

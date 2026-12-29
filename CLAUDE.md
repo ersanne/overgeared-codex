@@ -17,7 +17,7 @@ mise run recheck -- -results data/runs/A         # current checks on stored resu
 mise run build-db -- -results data/runs/A        # results into data/codex.db
 mise run resolve -- -send                        # ask a model which names belong together
 mise run names -- -upto 100                      # entities as a reader of chapter 100 knows them
-mise run sort -- "Ember Hammer" weapon            # correct a sort, a race (-race), a faction (-member) or its whole (-part)
+mise run sort -- "Ember Hammer" weapon            # correct a sort, a race (-race), a faction (-member), or what a place or faction belongs to (-part) or lies in (-in)
 mise run sort -- -take site-data                 # take over the sorts that the repository holds
 mise run companion                               # the pages for reading, on data/codex.db
 mise run edit                                    # the same with forms to correct
@@ -48,8 +48,9 @@ mise run verdicts -- FILE                        # record a model's verdicts in 
 - `internal/names`: decides which names belong to one entity. `candidates.go`
   finds pairs to ask about, `judge.md` is the question. `internal/judge` sends
   it. `heading.go` writes the name of an entity as the pages show it.
-  `sorting.go` holds the sorts of things, the races, the factions and their
-  wholes that were decided for names.
+  `sorting.go` holds the sorts of things, the races and the factions that were
+  decided for names, and `links.go` what places and factions lie in and belong
+  to.
 - `internal/codex`: what is known about a novel, with a number for each
   statement.
 - `internal/corrections`: the files with what a person corrected or decided.

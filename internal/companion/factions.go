@@ -69,6 +69,8 @@ type factionView struct {
 	// Whole is the faction that it is a part of, or nil, and Parts are its own.
 	Whole *refView
 	Parts []refView
+	// Lost are the parts that it had until its end.
+	Lost []refView
 	// Allies and Enemies are the factions it stands with and against.
 	Allies, Enemies []refView
 	// Stated is the number of members that the chapters state, or empty.
@@ -347,6 +349,9 @@ func (v *view) faction(i int) factionView {
 	}
 	for _, p := range v.parts[i] {
 		f.Parts = append(f.Parts, v.nameOf(p))
+	}
+	for _, p := range v.lost[i] {
+		f.Lost = append(f.Lost, v.nameOf(p))
 	}
 	for _, stat := range s.Stats {
 		if plain(stat.Attribute) == "members" && stat.About.Name == "" && !stat.Value.Claim() {

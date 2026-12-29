@@ -183,6 +183,17 @@ func (l *Library) Unsort(ctx context.Context, field string, of ...names.Name) er
 	return l.changeSortings(ctx, func(all []names.Sorting) []names.Sorting { return names.Unsort(all, field, of...) })
 }
 
+// Link stores a statement about what an entity is inside of, as names.Put puts
+// it among the earlier ones.
+func (l *Library) Link(ctx context.Context, s names.Sorting) error {
+	return l.changeSortings(ctx, func(all []names.Sorting) []names.Sorting { return names.Put(all, s) })
+}
+
+// Unlink takes back a statement that Link stored.
+func (l *Library) Unlink(ctx context.Context, s names.Sorting) error {
+	return l.changeSortings(ctx, func(all []names.Sorting) []names.Sorting { return names.Drop(all, s) })
+}
+
 func (l *Library) changeSortings(ctx context.Context, change func([]names.Sorting) []names.Sorting) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()

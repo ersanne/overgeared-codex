@@ -343,8 +343,9 @@ type Entity struct {
 	// latter in the order of the chapters.
 	Races  []Race
 	Member []Sorting
-	// Part names the faction that this one is a part of, or is nil.
-	Part *Sorting
+	// Part names what this place or faction belongs to, and Lies what it lies
+	// in. They are nil if nothing is said.
+	Part, Lies *Sorting
 	// Earth is true for a faction outside of the game.
 	Earth bool
 }

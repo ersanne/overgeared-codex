@@ -38,11 +38,14 @@ var upgrade4 string
 //go:embed upgrade5.sql
 var upgrade5 string
 
+//go:embed upgrade6.sql
+var upgrade6 string
+
 // upgrades holds what turns a database of each version into the next.
-var upgrades = map[int]string{1: upgrade1, 2: upgrade2, 3: upgrade3, 4: upgrade4, 5: upgrade5}
+var upgrades = map[int]string{1: upgrade1, 2: upgrade2, 3: upgrade3, 4: upgrade4, 5: upgrade5, 6: upgrade6}
 
 // version changes with the schema.
-const version = 6
+const version = 7
 
 // Store is an open database.
 type Store struct{ db *sql.DB }
@@ -313,9 +316,9 @@ func (s *Store) SetKind(ctx context.Context, f names.Filing) error {
 // Sortings returns the sorts, races and factions that were decided.
 func (s *Store) Sortings(ctx context.Context) ([]names.Sorting, error) {
 	var sortings []names.Sorting
-	err := s.query(ctx, "SELECT name, family, field, value, label, from_chapter, decided_by FROM sorting ORDER BY name, family, field, from_chapter, value", nil, func(rows *sql.Rows) error {
+	err := s.query(ctx, "SELECT name, family, field, value, label, from_chapter, decided_by, value_family FROM sorting ORDER BY name, family, field, from_chapter, value", nil, func(rows *sql.Rows) error {
 		var o names.Sorting
-		err := rows.Scan(&o.Key, &o.Family, &o.Field, &o.Value, &o.Label, &o.From, &o.By)
+		err := rows.Scan(&o.Key, &o.Family, &o.Field, &o.Value, &o.Label, &o.From, &o.By, &o.ValueFamily)
 		sortings = append(sortings, o)
 		return err
 	})
@@ -332,7 +335,7 @@ func setSortings(ctx context.Context, tx *sql.Tx, sortings []names.Sorting) erro
 		return err
 	}
 	for _, o := range sortings {
-		_, err := tx.ExecContext(ctx, "INSERT OR REPLACE INTO sorting VALUES (?, ?, ?, ?, ?, ?, ?)", o.Key, o.Family, o.Field, o.Value, o.Label, o.From, o.By)
+		_, err := tx.ExecContext(ctx, "INSERT OR REPLACE INTO sorting VALUES (?, ?, ?, ?, ?, ?, ?, ?)", o.Key, o.Family, o.Field, o.Value, o.Label, o.From, o.By, o.ValueFamily)
 		if err != nil {
 			return err
 		}

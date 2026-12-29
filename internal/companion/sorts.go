@@ -35,9 +35,9 @@ func worldOf(e names.Entity) string {
 	return names.Game
 }
 
-// belong finds the parts of each faction, and makes the factions that were
-// decided for somebody into events that state them, for both sides. These have no number, because no event of a
-// chapter stands behind them.
+// belong finds what each place and faction lies in and belongs to, and makes the
+// factions that were decided for somebody into events that state them, for both
+// sides. These have no number, because no event of a chapter stands behind them.
 func (k *known) belong() {
 	factions := map[string]int{}
 	for i, e := range k.entities {
@@ -50,18 +50,20 @@ func (k *known) belong() {
 			}
 		}
 	}
-	k.whole, k.parts = map[int]int{}, map[int][]int{}
-	for i, e := range k.entities {
-		if e.Part == nil {
-			continue
-		}
-		to, ok := factions[names.Of(e.Part.Value, "faction").Key]
-		if !ok || slices.Contains(k.wholes(to), i) || to == i {
-			continue
-		}
-		k.whole[i] = to
-		k.parts[to] = append(k.parts[to], i)
+	// What was inside of something that came to its end is inside of nothing,
+	// until a later chapter says of what.
+	ended := func(outer int, s names.Sorting) bool {
+		f := k.fate(outer)
+		return f.Gone() && s.From <= f.Dead
 	}
+	k.whole, k.parts = names.Enclosing(k.entities, names.AsPart, ended), map[int][]int{}
+	k.lies = names.Enclosing(k.entities, names.AsIn, ended)
+	for i := range k.entities {
+		if to, ok := k.whole[i]; ok {
+			k.parts[to] = append(k.parts[to], i)
+		}
+	}
+	k.lose()
 	k.decided, k.ranks = map[int][]codex.Event{}, map[[2]int]string{}
 	for i, e := range k.entities {
 		for _, m := range e.Member {
@@ -84,14 +86,44 @@ func (k *known) belong() {
 	}
 }
 
-// wholes returns what a faction is a part of, the nearest first.
-func (k *known) wholes(i int) []int {
-	var all []int
-	for to, ok := k.whole[i]; ok; to, ok = k.whole[to] {
-		all = append(all, to)
+// lose finds what belonged to each place and faction when it came to its end,
+// whatever it belongs to since.
+func (k *known) lose() {
+	k.lost = map[int][]int{}
+	said := map[names.Name][]names.Sorting{}
+	for _, s := range k.sortings {
+		if s.Field == names.AsPart {
+			said[s.Name] = append(said[s.Name], s)
+		}
 	}
-	return all
+	outer := names.OuterOf(k.entities)
+	for i, e := range k.entities {
+		if !names.Links(e.Kind) {
+			continue
+		}
+		var all []names.Sorting
+		for _, id := range e.Names {
+			all = append(all, said[id]...)
+		}
+		for _, s := range all {
+			to, ok := outer.Find(s)
+			if !ok || to == i || slices.Contains(k.parts[to], i) || slices.Contains(k.lost[to], i) {
+				continue
+			}
+			f := k.fate(to)
+			isIt := func(s names.Sorting) bool { at, ok := outer.Find(s); return ok && at == to }
+			if !f.Gone() {
+				continue
+			}
+			if held := names.AtTheEnd(all, f.Dead, isIt); held != nil && isIt(*held) {
+				k.lost[to] = append(k.lost[to], i)
+			}
+		}
+	}
 }
+
+// wholes returns what a place or a faction belongs to, the nearest first.
+func (k *known) wholes(i int) []int { return names.Around(k.whole, i) }
 
 // statedOf returns the events that name the entity, with the factions that
 // were decided.

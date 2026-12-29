@@ -34,6 +34,11 @@ type Editor interface {
 	Decide(ctx context.Context, decisions ...names.Decision) error
 	Forget(ctx context.Context, pair names.Pair) error
 	SetNarrator(ctx context.Context, id names.Name, chapters []int) error
+
+	// Link and Unlink store and take back what a place or a faction lies in or
+	// belongs to from a chapter on.
+	Link(ctx context.Context, s names.Sorting) error
+	Unlink(ctx context.Context, s names.Sorting) error
 }
 
 // editRoutes adds the pages on which a person corrects what the chapters say.
@@ -43,6 +48,7 @@ func (s *Server) editRoutes(mux *http.ServeMux) {
 		"/{upto}/edit/event":    s.page("edit-event.html", s.editEvent),
 		"/{upto}/edit/entity":   s.page("edit-entity.html", s.editEntity),
 		"/{upto}/edit/names":    s.page("edit-names.html", s.editNames),
+		"/{upto}/edit/links":    s.page("edit-links.html", s.editLinks),
 		"/{upto}/edit/narrator": s.page("edit-narrator.html", s.editNarrator),
 		"/{upto}/corrections":   s.page("corrections.html", s.corrections),
 	} {
@@ -79,6 +85,7 @@ type editView struct {
 	// Decided what was decided about them.
 	Own     []nameChoice
 	Decided []decisionView
+	Links   []linkView
 	Target  refView
 	Typed   string
 
@@ -87,6 +94,23 @@ type editView struct {
 
 type nameChoice struct {
 	Text, Kind string
+}
+
+// linkView is a statement about what an entity lies in or belongs to.
+type linkView struct {
+	Says  string
+	Outer refView
+	From  int
+	By    string
+	// Key is the statement as a form sends it.
+	Key string
+}
+
+// linkWords say what a statement about a link means, by its field and whether
+// it is over.
+var linkWords = map[string]map[bool]string{
+	names.AsIn:   {false: "lies in", true: "lies no more in"},
+	names.AsPart: {false: "belongs to", true: "belongs no more to"},
 }
 
 type decisionView struct {
@@ -417,6 +441,85 @@ func (s *Server) editNames(v *view, r *http.Request) error {
 		d.From = from
 	}
 	if err := s.Editor.Decide(r.Context(), d); err != nil {
+		return err
+	}
+	return back
+}
+
+// editLinks says what a place or a faction lies in and belongs to.
+func (s *Server) editLinks(v *view, r *http.Request) error {
+	id, err := strconv.ParseInt(r.URL.Query().Get("id"), 10, 64)
+	if err != nil {
+		return errUnknown
+	}
+	i, ok := v.owner[id]
+	if !ok || !names.Links(v.entities[i].Kind) {
+		return errUnknown
+	}
+	entity := v.entities[i]
+	e := &editView{ID: id, Target: v.nameOf(i)}
+	v.Edit = e
+	for j, other := range v.entities {
+		if j != i && names.Links(other.Kind) {
+			e.All = append(e.All, nameChoice{other.Name, other.Kind})
+		}
+	}
+	outer := names.OuterOf(v.entities)
+	stated := map[string]names.Sorting{}
+	for _, l := range v.sortings {
+		if !names.IsLink(l.Field) || !slices.Contains(entity.Names, l.Name) || l.From > v.Upto {
+			continue
+		}
+		// The name of something that no chapter up to this one has stays hidden.
+		to, ok := outer.Find(l)
+		if !ok {
+			continue
+		}
+		key := strings.Join([]string{l.Key, l.Family, l.Field, strconv.Itoa(l.From)}, "\n")
+		stated[key] = l
+		e.Links = append(e.Links, linkView{Says: linkWords[l.Field][l.Former()], Outer: v.nameOf(to), From: l.From, By: l.By, Key: key})
+	}
+	if r.Method != http.MethodPost {
+		return nil
+	}
+
+	back := redirect(pageAt(v.Upto, "/edit/links?id="+formatID(id)))
+	if forget := r.PostFormValue("forget"); forget != "" {
+		// A form sends line breaks as CR and LF.
+		if l, ok := stated[strings.ReplaceAll(forget, "\r\n", "\n")]; ok {
+			if err := s.Editor.Unlink(r.Context(), l); err != nil {
+				return err
+			}
+		}
+		return back
+	}
+	e.Typed = strings.TrimSpace(r.PostFormValue("other"))
+	field, over := strings.CutSuffix(r.PostFormValue("says"), " over")
+	from := 0
+	if value := strings.TrimSpace(r.PostFormValue("from")); value != "" {
+		if from, err = chapterNumber(value); err != nil {
+			e.Error = err.Error()
+			return nil
+		}
+	}
+	other, err := v.pick(e.Typed)
+	to := slices.IndexFunc(v.entities, func(e names.Entity) bool { return names.Links(e.Kind) && slices.Contains(e.Names, other) })
+	switch {
+	case !names.IsLink(field):
+		e.Error = "say whether it lies in the other or belongs to it"
+	case err != nil:
+		e.Error = err.Error()
+	case to < 0:
+		e.Error = fmt.Sprintf("%q is no place or faction", e.Typed)
+	case from > v.Upto:
+		e.Error = fmt.Sprintf("this page only takes what is known by chapter %d", v.Upto)
+	case !over && v.book.Circular(field, entity.Names[0], other, from):
+		e.Error = fmt.Sprintf("%s is the same or inside of %s already", v.entities[to].Name, entity.Name)
+	}
+	if e.Error != "" {
+		return nil
+	}
+	if err := s.Editor.Link(r.Context(), v.book.Linked(field, entity, v.entities[to], from, over)); err != nil {
 		return err
 	}
 	return back
