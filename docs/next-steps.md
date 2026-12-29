@@ -30,8 +30,7 @@ site runs everything in the browser.
 ### 1. Two links, each with the chapter that states it
 
 Built, and described in `design.md`: "lies in" and "belongs to", between places
-and factions, with `sort -in`, `sort -part` and a form. No link of a place is
-filled yet.
+and factions, with `sort -in`, `sort -part` and a form.
 
 ### 2. A page for places
 
@@ -40,12 +39,13 @@ without a place in it in a group of their own.
 
 ### 3. Fill the links
 
-- [ ] One continent first, to judge the result before the rest.
-- [ ] Then region by region, with agents that read the chapters of a region
-      together, and others that try to refute each link against the text.
-- [ ] The parent stays empty where the novel does not say.
-- [ ] The chapter of a link is the one that states it, so that a reveal stays
-      one.
+- [x] All places and countries. 334 of the 494 places lie in another one, and
+      31 more only have others in them. The links are 381 statements of "lies in"
+      and 91 of "belongs to". Agents read the passages that name each place, and
+      others tried to refute every link.
+- [ ] About 130 places stand alone although they are no world of their own. For about
+      100 no statement was found, 15 names stand for several places, and for 6
+      what surrounds them is not listed.
 - [ ] Look at the 125 factions in five chapters or more without a parent. A
       country or an independent guild has none, and that is right.
 

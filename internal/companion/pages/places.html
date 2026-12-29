@@ -8,9 +8,9 @@
     {{template "narrow" .Total}}
     <div class="rows" data-rows>
     {{range .Tree}}{{template "nest" (on $v .)}}{{end}}
-    {{if .Loose}}<section class="loose-ones" aria-label="Not placed yet">
-      {{if .Tree}}<h2>Not placed yet</h2>{{end}}
-      <p class="hint">Nothing is recorded of what these lie in.</p>
+    {{if .Loose}}<section class="loose-ones" aria-label="On their own">
+      {{if .Tree}}<h2>On their own</h2>{{end}}
+      <p class="hint">Nothing is recorded that these lie in. Some are worlds of their own, and of others the chapters do not say where they are.</p>
       {{range .Loose}}{{template "place-row" (on $v .)}}{{end}}
     </section>{{end}}
     <p class="empty" data-nothing hidden>No place fits.</p>

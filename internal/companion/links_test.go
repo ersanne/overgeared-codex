@@ -177,7 +177,7 @@ func TestPlacesPage(t *testing.T) {
 
 	page = get(t, web+"/2/places", 200)
 	inOrder(t, page, "data-nest", ">Morrowfen</span>", "1 in it", "<details open>", ">Saltmere</span>", "belongs to Tide Court", "data-pane", "In it", "Saltmere")
-	lacks(t, page, "Not placed yet")
+	lacks(t, page, "On their own")
 	path := find(t, web, "2", "Saltmere")
 	pane := after(t, get(t, web+"/2/places?of="+path[strings.LastIndex(path, "/")+1:], 200), "data-pane")
 	inOrder(t, pane, `data-page>Saltmere</a>`, "Lies in", "Morrowfen", "Belongs to", "Tide Court")
@@ -190,7 +190,7 @@ func TestPlacesStayInWhatEnded(t *testing.T) {
 	lies.Field = names.AsIn
 	_, web := realms(t, lies)
 	page := get(t, web+"/3/places", 200)
-	inOrder(t, page, "data-nest", ">Tide Court</span>", "destroyed as of ch. 3", ">Saltmere</span>", "Not placed yet", ">Morrowfen</span>")
+	inOrder(t, page, "data-nest", ">Tide Court</span>", "destroyed as of ch. 3", ">Saltmere</span>", "On their own", ">Morrowfen</span>")
 	path := find(t, web, "3", "Saltmere")
 	inOrder(t, get(t, web+path, 200), "Lies in", "Tide Court", "until the end")
 }
