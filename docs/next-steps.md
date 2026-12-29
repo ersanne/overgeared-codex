@@ -51,10 +51,10 @@ without a place in it in a group of their own.
 
 ### 4. Navigation
 
-- [ ] The path at the head of a page: continent, country, city.
-- [ ] What is inside an entity, listed on its page.
-- [ ] The index grouped the same way.
-- [ ] The factions page shows all levels, also where a part is of another sort
+- [x] The path at the head of a page: continent, country, city.
+- [x] What is inside an entity, listed on its page.
+- [x] The index grouped the same way.
+- [x] The factions page shows all levels, also where a part is of another sort
       than its whole.
 
 A drawn network is left out at first. A tree with paths is easier to use for

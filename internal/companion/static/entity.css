@@ -12,6 +12,11 @@
 .descriptions summary { color: var(--muted); }
 .page-head h1 { color: var(--rarity, inherit); }
 .page-head h1 a { text-decoration: none; }
+.path { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; font: 500 var(--t-15)/1.4 var(--font-data); }
+.path ol { display: contents; list-style: none; }
+.path li + li::before { content: "›"; margin-right: .5rem; color: var(--gold); }
+.page-head > .path { flex: 1 0 100%; margin-bottom: -.75rem; }
+.opening > .path { margin-bottom: .5rem; }
 @media (max-width: 62rem) { .columns { grid-template-columns: minmax(0, 1fr); } }
 
 /* The web of ties. The colour of a thread is the sort of the tie, and the

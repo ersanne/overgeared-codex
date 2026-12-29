@@ -15,8 +15,8 @@
   <section class="list hud" aria-label="Factions">
     {{template "narrow" (len .Factions)}}
     <div class="rows" data-rows>
-    {{range .Factions}}<a class="row{{if .Part}} branch{{end}}{{if .Fate.Gone}} gone{{end}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
-      {{template "mark" (on $v .)}}<span class="what"><span class="name">{{.Entity.Name}}</span>{{if .Fate.Gone}}<span class="sub">{{.Fate.Word}} {{.Fate.When}} ch. {{.Fate.Dead}}</span>{{end}}</span>
+    {{range .Factions}}<a class="row{{if .Depth}} branch deep-{{.Depth}}{{end}}{{if .Fate.Gone}} gone{{end}}" data-row="{{.ID}}" href="{{.Address}}"{{if .On}} aria-current="true"{{end}}>
+      {{template "mark" (on $v .)}}<span class="what"><span class="name">{{.Entity.Name}}</span>{{if or .Outer.Text .Fate.Gone}}<span class="sub">{{with .Outer.Text}}part of {{.}}{{end}}{{if .Fate.Gone}}{{if .Outer.Text}}, {{end}}{{.Fate.Word}} {{.Fate.When}} ch. {{.Fate.Dead}}{{end}}</span>{{end}}</span>
       <span class="gauge"><small>{{if .People}}{{plural .People "person" "people"}}{{else}}{{plural .Entity.Chapters "chapter" "chapters"}}{{end}}</small></span></a>
     {{end}}
     <p class="empty" data-nothing hidden>No faction fits.</p>

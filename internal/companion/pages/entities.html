@@ -34,11 +34,11 @@
 {{end}}
 
 {{define "roll"}}{{$v := .V}}{{$kind := (index .Item 0).Entity.Kind}}{{$being := or (eq $kind "character") (eq $kind "monster")}}{{$held := or (eq $kind "item") (eq $kind "skill")}}<table class="roll">
-  <thead><tr><th scope="col" class="nm">Name</th><th scope="col" class="trait">{{if $being}}Class{{else if $held}}Holder{{end}}</th><th scope="col" class="gauge">{{if $being}}Level{{else if eq $kind "item"}}Rating{{end}}</th><th scope="col" class="number in">Chapters</th><th scope="col" class="number first">First</th><th scope="col" class="number last">Last</th>{{if $v.Editable}}<th scope="col" class="number flags">Flags</th>{{end}}</tr></thead>
+  <thead><tr><th scope="col" class="nm">Name</th><th scope="col" class="trait">{{if $being}}Class{{else if $held}}Holder{{else if eq $kind "place"}}Lies in{{else if eq $kind "faction"}}Part of{{end}}</th><th scope="col" class="gauge">{{if $being}}Level{{else if eq $kind "item"}}Rating{{end}}</th><th scope="col" class="number in">Chapters</th><th scope="col" class="number first">First</th><th scope="col" class="number last">Last</th>{{if $v.Editable}}<th scope="col" class="number flags">Flags</th>{{end}}</tr></thead>
   <tbody>
-  {{range .Item}}<tr>
+  {{range .Item}}<tr{{if .Depth}} class="deep-{{.Depth}}"{{end}}>
     <td class="nm"><a href="/{{$v.Upto}}/entities/{{.ID}}">{{.Entity.Name}}</a>{{if .Aliases}}{{$also := .AliasList}}<span class="aka"{{if gt (len $also) 40}} title="{{$also}}"{{end}}>{{$also}}</span>{{end}}</td>
-    <td class="trait">{{if $being}}{{if .Now.Class.Text}}{{template "ref" (on $v .Now.Class)}}{{if .Now.ClassClaim}} <span class="note">claimed</span>{{end}}{{end}}{{else if and $held .Now.Holder.Text}}{{template "ref" (on $v .Now.Holder)}}{{if .Now.HolderClaim}} <span class="note">claimed</span>{{end}}{{end}}</td>
+    <td class="trait">{{if $being}}{{if .Now.Class.Text}}{{template "ref" (on $v .Now.Class)}}{{if .Now.ClassClaim}} <span class="note">claimed</span>{{end}}{{end}}{{else if and $held .Now.Holder.Text}}{{template "ref" (on $v .Now.Holder)}}{{if .Now.HolderClaim}} <span class="note">claimed</span>{{end}}{{else if .Outer.Text}}{{template "ref" (on $v .Outer)}}{{end}}</td>
     <td class="gauge">{{if $being}}{{template "gauge" .Now.Level}}{{else if eq $kind "item"}}{{template "gauge" .Now.Rating}}{{end}}</td>
     <td class="number in">{{.Entity.Chapters}}</td>
     <td class="number first">{{template "ch" (on $v .Entity.First)}}</td>

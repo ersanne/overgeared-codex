@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -193,4 +194,83 @@ func TestPlacesStayInWhatEnded(t *testing.T) {
 	inOrder(t, page, "data-nest", ">Tide Court</span>", "destroyed as of ch. 3", ">Saltmere</span>", "On their own", ">Morrowfen</span>")
 	path := find(t, web, "3", "Saltmere")
 	inOrder(t, get(t, web+path, 200), "Lies in", "Tide Court", "until the end")
+}
+
+func inside(field, inner, outer string) names.Sorting {
+	return names.Sorting{Name: names.Of(inner, "place"), Field: field, Value: outer, ValueFamily: "place", From: 1, By: names.ByPerson}
+}
+
+func TestPathAndListsOfWhatIsInside(t *testing.T) {
+	_, web := realms(t, inside(names.AsIn, "Saltmere", "Tide Court"), inside(names.AsIn, "Tide Court", "Morrowfen"))
+	path := func(page string) string {
+		_, rest, _ := strings.Cut(page, `<nav class="path"`)
+		nav, _, _ := strings.Cut(rest, "</nav>")
+		return nav
+	}
+	saltmere := web + find(t, web, "2", "Saltmere")
+	for _, show := range []string{"", "?show=events", "?show=has"} {
+		inOrder(t, path(get(t, saltmere+show, 200)), "Lies in", ">Morrowfen</a>", ">Tide Court</a>")
+	}
+	morrowfen := get(t, web+find(t, web, "2", "Morrowfen")+"?show=has", 200)
+	inOrder(t, morrowfen, `<span class="fold-name">In it</span>`, `id="inside"`, ">Tide Court</a>", "1 in it")
+	lacks(t, morrowfen, `class="path"`)
+	contains(t, path(get(t, web+find(t, web, "3", "Saltmere"), 200)), ">Tide Court</a>", "until the end")
+
+	// Without what surrounds it, the path names what it belongs to.
+	_, web = realms(t, belongs("Tide Court", 1))
+	inOrder(t, path(get(t, web+find(t, web, "2", "Saltmere"), 200)), "Belongs to", ">Tide Court</a>")
+}
+
+func TestIndexStandsAsTree(t *testing.T) {
+	_, web := realms(t, inside(names.AsIn, "Saltmere", "Tide Court"), inside(names.AsIn, "Tide Court", "Morrowfen"))
+	// The one between them is a faction, which the list of places leaves out.
+	page := get(t, web+"/2/entities?kind=place", 200)
+	inOrder(t, page, ">Lies in</th>", ">Morrowfen</a>", `<tr class="deep-1">`, ">Saltmere</a>", ">Tide Court</a>")
+}
+
+func TestAsTree(t *testing.T) {
+	in := map[int]int{1: 0, 2: 1, 4: 2, 5: 9}
+	for _, tt := range []struct {
+		listed []int
+		want   []branch
+	}{
+		{[]int{4, 3, 2, 1, 0}, []branch{{3, 0}, {0, 0}, {1, 1}, {2, 2}, {4, 3}}},
+		{[]int{0, 2, 4, 5}, []branch{{0, 0}, {2, 1}, {4, 2}, {5, 0}}},
+		{nil, nil},
+	} {
+		if got := asTree(in, tt.listed); !slices.Equal(got, tt.want) {
+			t.Errorf("asTree(%v) = %v, want %v", tt.listed, got, tt.want)
+		}
+	}
+}
+
+func TestFactionsShowAllLevels(t *testing.T) {
+	s, err := store.Create(t.Context(), filepath.Join(t.TempDir(), "codex.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	if err := s.Build(t.Context(), store.Origin{}, []novel.Extraction{{Chapter: 1, Entities: []novel.CheckedEntity{
+		entity("Lantern Scouts", "faction"), entity("Lanterns", "faction"), entity("Tide Court", "faction")}}}); err != nil {
+		t.Fatal(err)
+	}
+	record := func(name, field, value string) names.Sorting {
+		return names.Sorting{Name: names.Of(name, "faction"), Field: field, Value: value}
+	}
+	if err := s.SetSortings(t.Context(), []names.Sorting{
+		record("Lantern Scouts", names.AsPart, "Lanterns"), record("Lanterns", names.AsPart, "Tide Court"),
+		record("Lantern Scouts", names.AsSort, "guild"), record("Lanterns", names.AsSort, "order"), record("Tide Court", names.AsSort, "country"),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer((&Server{Source: s}).Handler())
+	t.Cleanup(server.Close)
+	rows := func(address string) string {
+		page, _, _ := strings.Cut(get(t, server.URL+address, 200), "data-pane")
+		return page
+	}
+	inOrder(t, rows("/1/factions"), ">Tide Court</span>", "branch deep-1", ">Lanterns</span>", "branch deep-2", ">Lantern Scouts</span>")
+	one := rows("/1/factions?sort=guild")
+	contains(t, one, ">Lantern Scouts</span>", "part of Lanterns")
+	lacks(t, one, "row branch")
 }

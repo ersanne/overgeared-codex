@@ -3,6 +3,7 @@
 {{define "main"}}{{$v := .}}{{with .Entity}}{{$e := .}}
 {{if .Show}}
 <header class="page-head{{with .Sheet.Tint}} rarity-{{.}}{{end}}">
+  {{template "path" (on $v .Path)}}
   {{if and .Level .Level.Exact (being .Entity.Kind)}}<p class="badge"><span class="sr-only">Level </span><span data-now>{{.Level.Value.Value}}</span></p>{{else}}{{template "mark" (on $v .)}}{{end}}
   <h1><a class="called" data-glide href="/{{$v.Upto}}/entities/{{.ID}}">{{.Entity.Name}}</a></h1>
   {{template "entity-parts" .}}
@@ -11,6 +12,7 @@
 {{else}}
 <header class="opening {{.Size}}{{with .Sheet.Tint}} rarity-{{.}}{{end}}">
   {{if marked .Entity.Kind}}<div class="mark">{{template "mark" (on $v .)}}</div>{{end}}
+  {{template "path" (on $v .Path)}}
   <h1><span class="called" data-glide>{{.Entity.Name}}</span></h1>
   <p class="is">{{template "kind-icon" .Entity.Kind}}{{with .Sheet.Rating}}<a class="rated" href="/{{$v.Upto}}/chapters/{{.Value.Chapter}}#event-{{.Value.Event}}" title="rated in chapter {{.Value.Chapter}}">{{.Value.Value}}</a> {{end}}{{template "what" (on $v .Entity)}}</p>
   {{template "who" (on $v .)}}
@@ -277,11 +279,17 @@
   <div class="fold-body"{{with .ID}} id="{{.}}"{{end}}>
   {{with .Hint}}<p class="hint">{{.}}</p>{{end}}
   {{if .Links}}{{template "capped" (on $v .Links)}}{{end}}
+  {{if .Inside}}{{template "insides" (on $v (firstOf 12 .Inside))}}{{if gt (len .Inside) 12}}<details class="more"><summary>{{add (len .Inside) -12}} more</summary>{{template "insides" (on $v (restOf 12 .Inside))}}</details>{{end}}{{end}}
   {{range .Groups}}<h3 class="fold-group">{{.Name}} <span class="soft">{{.Count}}</span></h3>{{template "capped" (on $v .Links)}}{{end}}
   {{with .Notes}}{{template "notes-of" (on $v (firstOf 12 .))}}{{if gt (len .) 12}}<details class="more"><summary>{{add (len .) -12}} earlier</summary>{{template "notes-of" (on $v (restOf 12 .))}}</details>{{end}}{{end}}
   {{with .Passing}}{{template "passing" (on $v (firstOf 12 .))}}{{if gt (len .) 12}}<details class="more"><summary>{{add (len .) -12}} earlier</summary>{{template "passing" (on $v (restOf 12 .))}}</details>{{end}}{{end}}
   </div>
 </details>{{end}}{{end}}
+
+{{define "insides"}}{{$v := .V}}<ul class="links">{{range .Item}}<li>{{template "ref" (on $v .)}}{{with .Says}} <span class="soft">{{.}}</span>{{end}}{{if .Inside}} <span class="soft">· {{.Inside}} in it</span>{{end}}</li>{{end}}</ul>{{end}}
+
+{{/* What a place or a faction is inside of, from the outermost to the nearest. */}}
+{{define "path"}}{{$v := .V}}{{with .Item}}<nav class="path" aria-label="{{.Says}}"><span class="soft">{{.Says}}</span> <ol>{{range .Links}}<li>{{template "ref" (on $v .)}}</li>{{end}}</ol>{{if .Ended}} <span class="label">until the end</span>{{end}}</nav>{{end}}{{end}}
 
 {{define "notes-of"}}{{$v := .V}}<ul class="notes">{{range .Item}}<li>{{or .Summary .Label}} {{template "ch" (on $v .Chapter)}}</li>{{end}}</ul>{{end}}
 

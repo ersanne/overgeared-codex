@@ -55,7 +55,7 @@ func (s *Server) places(v *view, r *http.Request) error {
 		p.Total++
 		n := &placeNode{rowView: v.row(i), Fate: v.fate(i)}
 		n.Address = withQuery(page, url.Values{"of": {formatID(n.ID)}})
-		n.Says = v.saysOfPlace(i, n.Fate)
+		n.Says = v.saysOfPlace(i, n.Fate, -1)
 		found := n.ID == of
 		if found {
 			picked, p.Opened = n, true
@@ -96,13 +96,14 @@ func (s *Server) places(v *view, r *http.Request) error {
 }
 
 // saysOfPlace returns what a line says about a place: its sort, its country or
-// whatever else it belongs to, and its end.
-func (v *view) saysOfPlace(i int, fate fateView) string {
+// whatever else it belongs to, and its end. It leaves out the entity on, whose
+// page the line stands on.
+func (v *view) saysOfPlace(i int, fate fateView, on int) string {
 	var says []string
 	if sort := v.entities[i].Sort; sort != "" && sort != "other" {
 		says = append(says, sort)
 	}
-	if to, ok := v.countryOf(i); ok {
+	if to, ok := v.countryOf(i); ok && to != on {
 		says = append(says, "belongs to "+v.entities[to].Name)
 	}
 	if fate.Gone() {

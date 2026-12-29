@@ -48,9 +48,7 @@ type factionsView struct {
 type factionRow struct {
 	rowView
 	// People is how many hold a place in it.
-	People int
-	// Part is true for one that stands below the faction it is a part of.
-	Part    bool
+	People  int
 	Fate    fateView
 	Address string
 	On      bool
@@ -170,25 +168,17 @@ func (s *Server) factions(v *view, r *http.Request) error {
 		listed = append(listed, i)
 	}
 	at := 0
-	var add func(i int, part bool)
-	add = func(i int, part bool) {
-		row := factionRow{rowView: v.row(i), People: v.people(i), Part: part, Fate: v.fate(i)}
+	for _, b := range asTree(v.whole, listed) {
+		row := factionRow{rowView: v.row(b.entity), People: v.people(b.entity), Fate: v.fate(b.entity)}
+		row.Depth = b.depth
+		if to, ok := v.whole[b.entity]; ok && !slices.Contains(listed, to) {
+			row.Outer = v.nameOf(to)
+		}
 		row.Address = address(f.World, f.Sort, row.ID)
 		if row.ID == of {
 			at, f.Opened = len(f.Factions), true
 		}
 		f.Factions = append(f.Factions, row)
-		for _, p := range v.parts[i] {
-			if slices.Contains(listed, p) {
-				add(p, true)
-			}
-		}
-	}
-	for _, i := range listed {
-		// A part whose whole is of another sort than the list stands by itself.
-		if whole, ok := v.whole[i]; !ok || !slices.Contains(listed, whole) {
-			add(i, false)
-		}
 	}
 	f.Sorts = sortChoices("faction", counts, f.Sort, func(sort string) string { return address(f.World, sort, 0) })
 	if f.World != "" || worlds[names.Earth] > 0 && worlds[names.Game] > 0 {

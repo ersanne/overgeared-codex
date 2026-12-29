@@ -130,8 +130,16 @@ func (s *Server) entities(v *view, r *http.Request) error {
 		if r.FormValue("all") == "" || v.Kind == "" {
 			found = found[:min(len(found), listedFirst)]
 		}
+		links := v.linksOf(k.Kind)
+		if links != nil && v.Kind != "" && len(found) == k.Listed {
+			found = v.arranged(links, found)
+		}
 		for n := range found {
-			found[n].Now = now[v.owner[found[n].ID]]
+			i := v.owner[found[n].ID]
+			found[n].Now = now[i]
+			if to, ok := links[i]; ok {
+				found[n].Outer = v.nameOf(to)
+			}
 		}
 		k.Rows = found
 		if len(found) < k.Listed {
@@ -139,6 +147,23 @@ func (s *Server) entities(v *view, r *http.Request) error {
 		}
 	}
 	return nil
+}
+
+// arranged returns the rows as a tree by the links.
+func (v *view) arranged(links map[int]int, rows []rowView) []rowView {
+	at := map[int]rowView{}
+	listed := make([]int, len(rows))
+	for n, row := range rows {
+		listed[n] = v.owner[row.ID]
+		at[listed[n]] = row
+	}
+	all := make([]rowView, 0, len(rows))
+	for _, b := range asTree(links, listed) {
+		row := at[b.entity]
+		row.Depth = b.depth
+		all = append(all, row)
+	}
+	return all
 }
 
 // AliasList returns the other names in one line.

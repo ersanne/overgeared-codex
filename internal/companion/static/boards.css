@@ -35,6 +35,9 @@
 .row[aria-current] { background: rgb(155 214 255 / .15); box-shadow: inset 3px 0 var(--line); }
 .row:focus-visible { outline-offset: -2px; }
 .row.branch { padding-left: 2rem; }
+.row.deep-2 { padding-left: 3.5rem; }
+.row.deep-3 { padding-left: 5rem; }
+.row:is(.deep-4, .deep-5, .deep-6) { padding-left: 6.5rem; }
 /* A tree: a row, and below it what lies in it. The diamond that folds it stands
    in the room before the row. */
 .nest { position: relative; }

@@ -549,6 +549,10 @@ type rowView struct {
 	Flagged int
 	// Now is what the list of entities shows beside the name.
 	Now rosterNow
+	// Outer is what a place lies in or a faction belongs to, and Depth how deep
+	// it stands below others in the list.
+	Outer refView
+	Depth int
 	// Hidden is true if the address asks for something else.
 	Hidden bool
 }
@@ -665,6 +669,8 @@ type entityView struct {
 	Hands  *handsView
 	// Follow is the button that puts it on the timeline, or nil.
 	Follow *followView
+	// Path is what a place or a faction is inside of, or nil.
+	Path *pathView
 	// Fate is what became of a being, a place, a faction or an item.
 	Fate fateView
 	// Intro says who somebody is in what the chapters state, or is nil. About is
@@ -750,6 +756,9 @@ func (s *Server) entity(v *view, r *http.Request) error {
 	show := r.FormValue("show")
 	if show == "" && (e.Type != "" || r.FormValue("before") != "") {
 		show = "events"
+	}
+	if names.Links(e.Entity.Kind) {
+		e.Path = v.path(i)
 	}
 	e.Folds = v.folds(e)
 	e.Parts, e.Show = v.partsOf(e, show)

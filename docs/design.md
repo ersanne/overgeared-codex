@@ -308,6 +308,11 @@ mode adds and takes back one at a time.
 On the page of the places, a tree by "lies in", a place also stays where it was
 when the outer one is destroyed, because the ground does not move.
 
+The index arranges a whole list of places by "lies in" and one of factions by
+"belongs to". An entity stands below the nearest one in the list, because the
+one between them can be of another kind or sort. A list that is cut short keeps
+the order by chapters, so that it starts with the most present ones.
+
 What is inside of something keeps its own page, people and sort. It is listed
 under the nearest one that it belongs to only, and its people are not counted
 for that, because the chapters say which of the two somebody belongs to. A word for the people of a faction at large, such as its

@@ -39,6 +39,8 @@ type factView struct {
 	Text  string
 	Note  string
 	Claim bool
+	// All leads to the whole list if Links are the first of it, or is empty.
+	All string
 }
 
 // foldView is a list that the reader opens. Closed, it shows its name, its
@@ -52,6 +54,7 @@ type foldView struct {
 	Hint    string
 	Open    bool
 	Links   []fold.Link
+	Inside  []insideRow
 	Notes   []codex.Event
 	Passing []codex.Event
 	// Groups are the lists of a fold that holds several.
@@ -141,6 +144,12 @@ func (v *view) facts(i int, e *entityView) []factView {
 			f.Note = strings.TrimPrefix(f.Note+", "+untilTheEnd, ", ")
 		}
 	}
+	// whole leads from the last fact to the list that it is the start of.
+	whole := func(id string, n int) {
+		if n > 3 {
+			all[len(all)-1].All = pageAt(v.Upto, "/entities/"+formatID(e.ID)+"?show=has#"+id)
+		}
+	}
 	// lies names what it lies in and what lies in it.
 	lies := func() {
 		if _, ok := v.lies[i]; ok {
@@ -149,12 +158,11 @@ func (v *view) facts(i int, e *entityView) []factView {
 			untilEnd("Lies in", v.outer(v.laid, i))
 		}
 		var inside []refView
-		for j := range v.entities {
-			if to, ok := v.laid[j]; ok && to == i {
-				inside = append(inside, v.nameOf(j))
-			}
+		for _, j := range v.within(v.laid, i) {
+			inside = append(inside, v.nameOf(j))
 		}
 		names("In it", inside)
+		whole("inside", len(inside))
 	}
 	// parts names what belongs to it, and what did until its end.
 	parts := func() {
@@ -166,6 +174,7 @@ func (v *view) facts(i int, e *entityView) []factView {
 			lost = append(lost, v.nameOf(p))
 		}
 		names("Parts", now)
+		whole("parts", len(now))
 		untilEnd("Parts", lost)
 	}
 	switch {
@@ -345,6 +354,11 @@ func (v *view) folds(e *entityView) []foldView {
 			add(links(heading(g.Type), id, g.Links))
 		}
 	}
+	if names.Links(e.Entity.Kind) {
+		for _, f := range v.insideFolds(v.owner[e.ID]) {
+			add(f)
+		}
+	}
 	if !being(e.Entity.Kind) {
 		add(foldView{Name: "What it does", Count: len(s.Does), Lead: events(s.Does), Notes: s.Does})
 		heldBy()
@@ -379,6 +393,15 @@ func (v *view) folds(e *entityView) []foldView {
 		all[i].Open = len(all) == 1 || total <= openLinks
 	}
 	return all
+}
+
+// leading names the first of what is inside of something.
+func leading(all []insideRow) string {
+	var lead []string
+	for _, row := range all[:min(len(all), leadNames)] {
+		lead = append(lead, row.Text)
+	}
+	return strings.Join(lead, ", ")
 }
 
 // attributes names the first attributes of a list, each once.
